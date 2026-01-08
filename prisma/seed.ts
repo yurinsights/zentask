@@ -2,147 +2,235 @@ import { PrismaClient } from "@/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
 
 const prisma = new PrismaClient({
-  adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }),
+  adapter: new PrismaPg({
+    connectionString: process.env.DATABASE_URL!,
+  }),
 });
-async function seedDatabase() {
-  try {
-    console.log("🌱 Seeding database...");
 
-    // ===== COMPANY =====
+async function seedDatabase() {
+  console.log("🌱 Seeding database (RESET MODE)...");
+
+  try {
+    /* ================= RESET ================= */
+    await prisma.ticketAssignment.deleteMany();
+    await prisma.ticket.deleteMany();
+    await prisma.rolePermission.deleteMany();
+    await prisma.permission.deleteMany();
+    await prisma.user.deleteMany();
+    await prisma.jobRole.deleteMany();
+    await prisma.role.deleteMany();
+    await prisma.sector.deleteMany();
+    await prisma.company.deleteMany();
+
+    /* ================= COMPANY ================= */
     const company = await prisma.company.create({
-      data: {
-        name: "Empresa Interna LTDA",
-      },
+      data: { name: "Empresa Interna LTDA" },
     });
 
-    // ===== SECTORS =====
-    const sectorsData = ["TI", "Suporte", "Financeiro", "RH"];
+    /* ================= SECTORS ================= */
+    const sectors = await Promise.all(
+      ["TI", "Suporte", "Financeiro", "RH"].map((name) =>
+        prisma.sector.create({
+          data: {
+            name,
+            companyId: company.id,
+          },
+        })
+      )
+    );
 
-    const sectors = [];
-    for (const name of sectorsData) {
-      const sector = await prisma.sector.create({
-        data: {
-          name,
-          companyId: company.id,
-        },
-      });
-      sectors.push(sector);
-    }
+    /* ================= ROLES ================= */
+    const [managerRole, agentRole, userRole] = await Promise.all([
+      prisma.role.create({
+        data: { name: "GESTOR", description: "Administrador do sistema" },
+      }),
+      prisma.role.create({
+        data: { name: "AGENT", description: "Técnico responsável por tickets" },
+      }),
+      prisma.role.create({
+        data: { name: "USER", description: "Usuário comum" },
+      }),
+    ]);
 
-    // ===== ROLES =====
-    const rolesData = [
-      { name: "GESTOR", description: "Visualiza todos os chamados" },
-      { name: "AGENT", description: "Técnico responsável pelo atendimento" },
-      { name: "USER", description: "Colaborador que abre chamados" },
+    /* ================= PERMISSIONS ================= */
+    const permissionKeys = [
+      "ticket:create",
+      "ticket:view",
+      "ticket:edit",
+      "ticket:assign",
+      "ticket:close",
+      "ticket:reopen",
+      "user:manage",
     ];
 
-    const roles = [];
-    for (const role of rolesData) {
-      const createdRole = await prisma.role.create({
-        data: role,
-      });
-      roles.push(createdRole);
-    }
+    const permissions = await Promise.all(
+      permissionKeys.map((key) =>
+        prisma.permission.upsert({
+          where: { key },
+          update: {},
+          create: { key },
+        })
+      )
+    );
 
-    const gestorRole = roles.find(r => r.name === "GESTOR")!;
-    const agentRole = roles.find(r => r.name === "AGENT")!;
-    const userRole = roles.find(r => r.name === "USER")!;
+    const permissionByKey = Object.fromEntries(
+      permissions.map((p) => [p.key, p])
+    );
 
-    // ===== USERS =====
-    const usersData = [
-      {
-        name: "Gestor Geral",
-        email: "gestor@empresa.com",
-        roleId: gestorRole.id,
-        sectorIndex: 0,
-      },
-      {
-        name: "Técnico TI",
-        email: "ti@empresa.com",
-        roleId: agentRole.id,
-        sectorIndex: 0,
-      },
-      {
-        name: "Técnico Suporte",
-        email: "suporte@empresa.com",
-        roleId: agentRole.id,
-        sectorIndex: 1,
-      },
-      {
-        name: "Colaborador Financeiro",
-        email: "financeiro@empresa.com",
-        roleId: userRole.id,
-        sectorIndex: 2,
-      },
-      {
-        name: "Colaborador RH",
-        email: "rh@empresa.com",
-        roleId: userRole.id,
-        sectorIndex: 3,
-      },
-    ];
+    /* ================= ROLE PERMISSIONS ================= */
+    await prisma.rolePermission.createMany({
+      data: [
+        // GESTOR 
+        ...permissions.map((p) => ({
+          roleId: managerRole.id,
+          permissionId: p.id,
+        })),
 
-    const users = [];
-    for (const user of usersData) {
-      const createdUser = await prisma.user.create({
-        data: {
-          name: user.name,
-          email: user.email,
-          companyId: company.id,
-          sectorId: sectors[user.sectorIndex].id,
-          roleId: user.roleId,
+        // AGENT
+        {
+          roleId: agentRole.id,
+          permissionId: permissionByKey["ticket:create"].id,
         },
-      });
-      users.push(createdUser);
-    }
-
-    const technicians = users.filter(u => u.roleId === agentRole.id);
-    const collaborators = users.filter(u => u.roleId === userRole.id);
-
-    // ===== TICKETS =====
-    const ticketsData = [
-      {
-        title: "Computador não liga",
-        description: "Ao apertar o botão, nada acontece.",
-        priority: "HIGH",
-        status: "OPEN",
-        sectorIndex: 0,
-      },
-      {
-        title: "Sistema fora do ar",
-        description: "Não consigo acessar o sistema interno.",
-        priority: "CRITICAL",
-        status: "OPEN",
-        sectorIndex: 1,
-      },
-      {
-        title: "Erro na folha de pagamento",
-        description: "Valores incorretos no salário.",
-        priority: "MEDIUM",
-        status: "OPEN",
-        sectorIndex: 2,
-      },
-    ];
-
-    const tickets = [];
-    for (const ticket of ticketsData) {
-      const createdTicket = await prisma.ticket.create({
-        data: {
-          title: ticket.title,
-          description: ticket.description,
-          priority: ticket.priority,
-          status: ticket.status,
-          companyId: company.id,
-          sectorId: sectors[ticket.sectorIndex].id,
-          createdById:
-            collaborators[Math.floor(Math.random() * collaborators.length)].id,
+        {
+          roleId: agentRole.id,
+          permissionId: permissionByKey["ticket:view"].id,
         },
-      });
+        {
+          roleId: agentRole.id,
+          permissionId: permissionByKey["ticket:assign"].id,
+        },
+        {
+          roleId: agentRole.id,
+          permissionId: permissionByKey["ticket:close"].id,
+        },
+        {
+          roleId: agentRole.id,
+          permissionId: permissionByKey["ticket:edit"].id,
+        },
 
-      tickets.push(createdTicket);
-    }
+        // USER
+        {
+          roleId: userRole.id,
+          permissionId: permissionByKey["ticket:create"].id,
+        },
+        {
+          roleId: userRole.id,
+          permissionId: permissionByKey["ticket:view"].id,
+        },
+        {
+          roleId: userRole.id,
+          permissionId: permissionByKey["ticket:edit"].id,
+        },
+      ],
+      skipDuplicates: true,
+    });
 
-    // ===== ASSIGNMENTS =====
+    /* ================= JOB ROLES ================= */
+    const [managerJob, tecnicoJob, colaboradorJob] = await Promise.all([
+      prisma.jobRole.create({ data: { name: "Gestor" } }),
+      prisma.jobRole.create({ data: { name: "Técnico" } }),
+      prisma.jobRole.create({ data: { name: "Colaborador" } }),
+    ]);
+
+    /* ================= USERS ================= */
+    const users = await Promise.all([
+      prisma.user.create({
+        data: {
+          name: "Gestor Geral",
+          email: "gestor@empresa.com",
+          companyId: company.id,
+          sectorId: sectors[0].id,
+          roleId: managerRole.id,
+          jobRoleId: managerJob.id,
+        },
+      }),
+      prisma.user.create({
+        data: {
+          name: "Técnico TI",
+          email: "ti@empresa.com",
+          companyId: company.id,
+          sectorId: sectors[0].id,
+          roleId: agentRole.id,
+          jobRoleId: tecnicoJob.id,
+        },
+      }),
+      prisma.user.create({
+        data: {
+          name: "Técnico Suporte",
+          email: "suporte@empresa.com",
+          companyId: company.id,
+          sectorId: sectors[1].id,
+          roleId: agentRole.id,
+          jobRoleId: tecnicoJob.id,
+        },
+      }),
+      prisma.user.create({
+        data: {
+          name: "Colaborador Financeiro",
+          email: "financeiro@empresa.com",
+          companyId: company.id,
+          sectorId: sectors[2].id,
+          roleId: userRole.id,
+          jobRoleId: colaboradorJob.id,
+        },
+      }),
+      prisma.user.create({
+        data: {
+          name: "Colaborador RH",
+          email: "rh@empresa.com",
+          companyId: company.id,
+          sectorId: sectors[3].id,
+          roleId: userRole.id,
+          jobRoleId: colaboradorJob.id,
+        },
+      }),
+    ]);
+
+    const technicians = users.filter((u) => u.roleId === agentRole.id);
+    const collaborators = users.filter((u) => u.roleId === userRole.id);
+
+    /* ================= TICKETS ================= */
+    const tickets = await Promise.all(
+      [
+        {
+          title: "Computador não liga",
+          description: "Ao apertar o botão, nada acontece.",
+          priority: "HIGH",
+          status: "OPEN",
+          sectorIndex: 0,
+        },
+        {
+          title: "Sistema fora do ar",
+          description: "Não consigo acessar o sistema interno.",
+          priority: "CRITICAL",
+          status: "OPEN",
+          sectorIndex: 1,
+        },
+        {
+          title: "Erro na folha de pagamento",
+          description: "Valores incorretos no salário.",
+          priority: "MEDIUM",
+          status: "OPEN",
+          sectorIndex: 2,
+        },
+      ].map((ticket) =>
+        prisma.ticket.create({
+          data: {
+            title: ticket.title,
+            description: ticket.description,
+            priority: ticket.priority,
+            status: ticket.status,
+            companyId: company.id,
+            sectorId: sectors[ticket.sectorIndex].id,
+            createdById:
+              collaborators[Math.floor(Math.random() * collaborators.length)]
+                .id,
+          },
+        })
+      )
+    );
+
+    /* ================= ASSIGNMENTS ================= */
     for (const ticket of tickets) {
       const technician =
         technicians[Math.floor(Math.random() * technicians.length)];
@@ -156,9 +244,10 @@ async function seedDatabase() {
     }
 
     console.log("✅ Seed finalizado com sucesso!");
-    await prisma.$disconnect();
   } catch (error) {
     console.error("❌ Erro ao executar seed:", error);
+    process.exit(1);
+  } finally {
     await prisma.$disconnect();
   }
 }

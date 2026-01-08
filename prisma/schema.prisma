@@ -28,13 +28,28 @@ model Sector {
   tickets Ticket[]
 }
 
+model Permission {
+  id              String           @id @default(cuid())
+  key             String           @unique
+  rolePermissions RolePermission[]
+}
+
+model JobRole {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  createdAt DateTime @default(now())
+
+  users User[]
+}
+
 model Role {
   id          String   @id @default(cuid())
   name        String
   description String?
   createdAt   DateTime @default(now())
 
-  users User[]
+  permissions RolePermission[]
+  users       User[]
 }
 
 model Ticket {
@@ -57,6 +72,16 @@ model Ticket {
   createdBy User    @relation("CreatedTickets", fields: [createdById], references: [id])
 
   assignments TicketAssignment[]
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  role       Role       @relation(fields: [roleId], references: [id])
+  permission Permission @relation(fields: [permissionId], references: [id])
+
+  @@id([roleId, permissionId])
 }
 
 model TicketAssignment {
@@ -86,4 +111,6 @@ model User {
 
   createdTickets Ticket[]           @relation("CreatedTickets")
   assignments    TicketAssignment[]
+  jobRole        JobRole?           @relation(fields: [jobRoleId], references: [id])
+  jobRoleId      String?
 }
