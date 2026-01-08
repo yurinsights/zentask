@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Company {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  sectors Sector[]
+  users   User[]
+  tickets Ticket[]
+}
+
+model Sector {
+  id        String   @id @default(cuid())
+  name      String
+  companyId String
+  createdAt DateTime @default(now())
+
+  company Company  @relation(fields: [companyId], references: [id])
+  users   User[]
+  tickets Ticket[]
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+
+  users User[]
+}
+
+model Ticket {
+  id          String @id @default(cuid())
+  title       String
+  description String
+  status      String
+  priority    String
+
+  companyId   String
+  sectorId    String
+  createdById String
+
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime?
+  finishedAt DateTime?
+
+  company   Company @relation(fields: [companyId], references: [id])
+  sector    Sector  @relation(fields: [sectorId], references: [id])
+  createdBy User    @relation("CreatedTickets", fields: [createdById], references: [id])
+
+  assignments TicketAssignment[]
+}
+
+model TicketAssignment {
+  id         String   @id @default(cuid())
+  ticketId   String
+  userId     String
+  assignedAt DateTime @default(now())
+
+  ticket Ticket @relation(fields: [ticketId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+
+  @@unique([ticketId, userId])
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  companyId String
+  sectorId  String
+  roleId    String
+  createdAt DateTime @default(now())
+
+  company Company @relation(fields: [companyId], references: [id])
+  sector  Sector  @relation(fields: [sectorId], references: [id])
+  role    Role    @relation(fields: [roleId], references: [id])
+
+  createdTickets Ticket[]           @relation("CreatedTickets")
+  assignments    TicketAssignment[]
+}
