@@ -1,0 +1,52 @@
+"use client";
+
+import * as React from "react";
+
+import { NavMain } from "@/components/common/sidebar/nav-main";
+import { NavUser } from "@/components/common/sidebar/nav-user";
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarFooter,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  SidebarRail,
+} from "@/components/ui/sidebar";
+import { navMain, data } from "@/constants/sidebar-links";
+import Image from "next/image";
+import { LogOut } from "lucide-react";
+import { Button } from "@/components/ui/button";
+
+export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  return (
+    <Sidebar className="ml-1 pr-4" {...props}>
+      <SidebarHeader className="px-3 space-y-3 pt-4 md:px-2 md:pt-2">
+        <Image
+          src={"/letter-logo.png"}
+          alt={"System logo"}
+          width={600}
+          height={600}
+          className="w-28"
+        />
+        <NavUser user={data.user} />
+      </SidebarHeader>
+      <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
+        <NavMain items={navMain} />
+      </SidebarContent>
+      <SidebarFooter className="px-0.5 pt-0 md:px-1.5 md:pt-0">
+        <SidebarMenu>
+          <SidebarMenuItem className="">
+            <SidebarMenuButton asChild>
+              <Button variant="ghost" className="w-full justify-start">
+                <LogOut /> Sair
+              </Button>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+        </SidebarMenu>
+      </SidebarFooter>
+      <SidebarRail />
+    </Sidebar>
+  );
+}
