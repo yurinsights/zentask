@@ -54,7 +54,7 @@ export const navMain = [
     items: [
       {
         title: "Colaboradores",
-        url: "/management/colaborators",
+        url: "/management/collaborators",
       },
       {
         title: "Setores",
