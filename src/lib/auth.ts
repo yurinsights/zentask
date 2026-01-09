@@ -13,16 +13,16 @@ export const auth = betterAuth({
     schema,
   }),
   user: {
-    modelName: "user",
+    modelName: "userTable",
   },
   session: {
-    modelName: "session",
+    modelName: "sessionTable",
   },
   account: {
-    modelName: "account",
+    modelName: "accountTable",
   },
   verification: {
-    modelName: "verification",
+    modelName: "verificationTable",
   },
   secret: process.env.BETTER_AUTH_SECRET,
 });

@@ -22,7 +22,7 @@ import { Button } from "@/components/ui/button";
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar className="ml-1 pr-4" {...props}>
-      <SidebarHeader className="px-3 space-y-3 pt-4 md:px-2 md:pt-2">
+      <SidebarHeader className="px-3 space-y-3 pt-5 md:px-2 md:pt-3">
         <Image
           src={"/letter-logo.png"}
           alt={"System logo"}
@@ -35,11 +35,11 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
         <NavMain items={navMain} />
       </SidebarContent>
-      <SidebarFooter className="px-0.5 pt-0 md:px-1.5 md:pt-0">
+      <SidebarFooter className="px-0.5 pb-5 md:px-1.5 md:pb-3">
         <SidebarMenu>
-          <SidebarMenuItem className="">
-            <SidebarMenuButton asChild>
-              <Button variant="ghost" className="w-full justify-start">
+          <SidebarMenuItem>
+            <SidebarMenuButton className="py-4.5" asChild>
+              <Button variant="destructive" className="w-full justify-start">
                 <LogOut /> Sair
               </Button>
             </SidebarMenuButton>

@@ -3,6 +3,7 @@ import "../globals.css";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/common/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/common/sidebar/site-header";
+import { ThemeProvider } from "@/components/ui/theme-provider";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -16,19 +17,26 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <SidebarProvider 
-      style={
-        {
-          "--header-height": "calc(var(--spacing) * 13)",
-          "--sidebar-width": "calc(var(--spacing) * 60)",
-        } as React.CSSProperties
-      }
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="dark"
+      enableSystem
+      disableTransitionOnChange
     >
-      <AppSidebar variant="inset" collapsible="icon"/>
-      <SidebarInset>
-        <SiteHeader />
-        <main className="p-4 md:p-6">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+      <SidebarProvider
+        style={
+          {
+            "--header-height": "calc(var(--spacing) * 13)",
+            "--sidebar-width": "calc(var(--spacing) * 60)",
+          } as React.CSSProperties
+        }
+      >
+        <AppSidebar variant="inset" collapsible="icon" />
+        <SidebarInset>
+          <SiteHeader />
+          <main className="p-4 md:p-6">{children}</main>
+        </SidebarInset>
+      </SidebarProvider>
+    </ThemeProvider>
   );
 }
