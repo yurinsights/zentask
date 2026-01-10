@@ -71,6 +71,7 @@ export const jobRoleTable = pgTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
+    companyId: text("company_id").notNull(),
   },
   (t) => ({
     nameIdx: uniqueIndex("job_role_name_unique").on(t.name),
