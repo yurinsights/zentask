@@ -1,62 +1,51 @@
+import { NavItem } from "@/types/navigation";
 import {
-  BookOpen,
+  SquareTerminal,
   Bot,
   Settings2,
-  SquareTerminal,
-
+  BookOpen,
 } from "lucide-react";
 
-export const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
-};
-
-export const navMain = [
+export const navMain: NavItem[] = [
   {
     title: "Dashboard",
     url: "/dashboard",
     icon: SquareTerminal,
-    roles: ["GESTOR", "AGENT", "USER"],
+    permissions: ["ticket:view"],
   },
-
   {
     title: "Chamados",
-    url: "#",
     icon: Bot,
-    roles: ["GESTOR", "AGENT", "USER"],
+    permissions: ["ticket:view"],
     items: [
       {
         title: "Todos os chamados",
         url: "/tickets",
-        roles: ["GESTOR", "AGENT"],
+        permissions: ["ticket:view"],
       },
       {
         title: "Meus chamados",
-        url: "/tickets/my-tickets",
-        roles: ["AGENT", "USER"],
+        url: "/tickets/assigned",
+        permissions: ["ticket:view"],
       },
       {
         title: "Novo chamado",
         url: "/tickets/new",
-        roles: ["USER", "GESTOR", "AGENT"],
+        permissions: ["ticket:create"],
       },
     ],
   },
-
   {
     title: "Gestão",
-    url: "#",
     icon: Settings2,
-    roles: ["GESTOR"],
+    permissions: ["user:manage"],
     items: [
       {
         title: "Colaboradores",
         url: "/management/collaborators",
+        permissions: ["user:manage"],
       },
-      {
+       {
         title: "Setores",
         url: "/management/sectors",
       },
@@ -64,27 +53,19 @@ export const navMain = [
         title: "Cargos",
         url: "/management/jobroles",
       },
+
     ],
   },
-
   {
     title: "Relatórios",
     url: "/reports",
     icon: BookOpen,
-    roles: ["GESTOR", "AGENT"],
+    permissions: ["ticket:view"],
   },
-
   {
     title: "Configurações",
-    url: "#",
+    url: "/settings",
     icon: Settings2,
-    roles: ["GESTOR"],
-    items: [
-      {
-        title: "Empresa",
-        url: "/settings/company",
-        roles: ["GESTOR"],
-      },
-    ],
-  },
+    permissions: ["user:manage"],
+  }
 ];

@@ -4,6 +4,7 @@ import * as React from "react";
 
 import { NavMain } from "@/components/common/sidebar/nav-main";
 import { NavUser } from "@/components/common/sidebar/nav-user";
+import type { PermissionKey } from "@/types/permissions";
 import {
   Sidebar,
   SidebarContent,
@@ -23,12 +24,14 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useState } from "react";
 import { ConfirmationDialog } from "../confirmation-dialog";
+import { filterNavByPermissions } from "@/lib/filter-nav";
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
   user: {
     name: string;
     email: string;
     image: string;
+    permissions: PermissionKey[];
   };
 };
 
@@ -41,6 +44,11 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     toast.success("Deslogado com sucesso");
     router.push("/login");
   };
+
+  const filteredNav = React.useMemo(
+    () => filterNavByPermissions(navMain, user.permissions),
+    [user.permissions]
+  );
   return (
     <>
       <Sidebar className="ml-1.25 pr-4" {...props}>
@@ -55,7 +63,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
           <NavUser user={user} />
         </SidebarHeader>
         <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
-          <NavMain items={navMain} />
+          <NavMain items={filteredNav} />
         </SidebarContent>
         <SidebarFooter className="px-0.5 pb-5 md:px-1.5 md:pb-3">
           <SidebarMenu>

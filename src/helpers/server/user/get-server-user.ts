@@ -4,9 +4,16 @@ import { eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
-import { userTable } from "@/db/schema";
+import {
+  userTable as user,
+  rolePermissionTable as rolePermission,
+  permissionTable as permission,
+} from "@/db/schema";
 
-export async function getServerUser() {
+import type { ServerUser } from "@/types/server-user";
+import type { PermissionKey } from "@/types/permissions";
+
+export async function getServerUser(): Promise<ServerUser> {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
@@ -15,29 +22,41 @@ export async function getServerUser() {
     redirect("/authentication");
   }
 
-  const user = await db.query.userTable.findFirst({
-    where: eq(userTable.id, session.user.id),
+  const dbUser = await db.query.userTable.findFirst({
+    where: eq(user.id, session.user.id),
     with: {
       company: true,
     },
   });
 
-  if (!user || !user.companyId) {
-    throw new Error("Usuário sem empresa associada");
+  if (!dbUser || !dbUser.companyId || !dbUser.roleId) {
+    throw new Error("Usuário inválido ou sem empresa/role");
   }
 
+  const rows = await db
+    .select({ key: permission.key })
+    .from(rolePermission)
+    .innerJoin(permission, eq(permission.id, rolePermission.permissionId))
+    .where(eq(rolePermission.roleId, dbUser.roleId));
+
+  const permissions = rows.map(
+    r => r.key as PermissionKey
+  );
+
   return {
-    id: user.id,
-    name: user.name,
-    email: user.email,
-    image: user.image ?? "",
-    companyId: user.companyId,
+    id: dbUser.id,
+    name: dbUser.name,
+    email: dbUser.email,
+    image: dbUser.image ?? "",
+    companyId: dbUser.companyId,
+    roleId: dbUser.roleId,
+    permissions,
 
     company: {
-      id: user.company?.id,
-      name: user.company?.name,
-      slug: user.company?.slug,
-      imageUrl: user.company?.imageUrl,
+      id: dbUser.company!.id,
+      name: dbUser.company!.name,
+      slug: dbUser.company!.slug,
+      imageUrl: dbUser.company!.imageUrl,
     },
   };
 }

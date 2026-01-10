@@ -1,5 +1,6 @@
 import { and, eq } from "drizzle-orm";
 import { db } from "@/db";
+
 import {
   userTable as user,
   rolePermissionTable as rolePermission,
@@ -7,30 +8,39 @@ import {
   ticketTable as ticket,
   ticketAssignmentTable as ticketAssignment,
 } from "@/db/schema";
+import { PermissionKey } from "@/types/permissions";
 
-type CanOptions = {
+
+export type CanOptions = {
   companyId?: string;
   ticketId?: string;
 };
 
 export async function can(
   userId: string,
-  permissionKey: string,
+  permissionKey: PermissionKey,
   options: CanOptions = {}
 ): Promise<boolean> {
   const { companyId, ticketId } = options;
 
   const [currentUser] = await db
-    .select()
+    .select({
+      id: user.id,
+      companyId: user.companyId,
+      roleId: user.roleId,
+    })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
 
-  if (!currentUser) return false;
-  if (companyId && currentUser.companyId !== companyId) return false;
+  if (!currentUser || !currentUser.roleId) return false;
+
+  if (companyId && currentUser.companyId !== companyId) {
+    return false;
+  }
 
   const [hasPermission] = await db
-    .select({ ok: rolePermission.roleId })
+    .select({ ok: permission.id })
     .from(rolePermission)
     .innerJoin(permission, eq(permission.id, rolePermission.permissionId))
     .where(
@@ -54,9 +64,10 @@ export async function can(
 
     if (!currentTicket) return false;
 
-    const isOwner = currentTicket.createdById === userId;
-
-    if (isOwner) return true;
+    // dono do ticket
+    if (currentTicket.createdById === userId) {
+      return true;
+    }
 
     const [isAssigned] = await db
       .select({ ok: ticketAssignment.id })
