@@ -1,8 +1,8 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { getServerUser } from "@/server/user/get-server-user";
-import { getUserCompany} from "@/server/user/get-user-company";
+import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { getUserCompany} from "@/helpers/server/user/get-user-company";
 
 export async function SiteHeader() {
   const user = await getServerUser();

@@ -46,7 +46,9 @@ export const userRelations = relations(user, ({ one, many }) => ({
   createdTickets: many(ticket, {
     relationName: "createdTickets",
   }),
-  assignments: many(ticketAssignment),
+  assignments: many(ticketAssignment, {
+    relationName: "userAssignments",
+  }),
   sessions: many(session),
   accounts: many(account),
 }));
@@ -67,3 +69,18 @@ export const ticketRelations = relations(ticket, ({ one, many }) => ({
   }),
   assignments: many(ticketAssignment),
 }));
+
+export const ticketAssignmentRelations = relations(
+  ticketAssignment,
+  ({ one }) => ({
+    ticket: one(ticket, {
+      fields: [ticketAssignment.ticketId],
+      references: [ticket.id],
+    }),
+    user: one(user, {
+      fields: [ticketAssignment.userId],
+      references: [user.id],
+      relationName: "userAssignments",
+    }),
+  })
+);

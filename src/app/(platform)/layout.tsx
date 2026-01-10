@@ -4,7 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/common/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/common/sidebar/site-header";
 import { ThemeProvider } from "@/components/ui/theme-provider";
-import { getServerUser } from "@/server/user/get-server-user";
+import { getServerUser } from "@/helpers/server/user/get-server-user";
 
 export const metadata: Metadata = {
   title: "Create Next App",
