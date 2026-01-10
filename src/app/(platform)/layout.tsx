@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/common/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/common/sidebar/site-header";
 import { ThemeProvider } from "@/components/ui/theme-provider";
+import { getServerUser } from "@/server/get-server-user";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -11,11 +12,12 @@ export const metadata: Metadata = {
     "Sistema de chamados de manutenção com fluxo de trabalho, técnicos, histórico e dashboards.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await getServerUser();
   return (
     <ThemeProvider
       attribute="class"
@@ -31,7 +33,7 @@ export default function RootLayout({
           } as React.CSSProperties
         }
       >
-        <AppSidebar variant="inset" collapsible="icon" />
+        <AppSidebar user={user} variant="inset" collapsible="icon" />
         <SidebarInset>
           <SiteHeader />
           <main className="p-4 md:p-6">{children}</main>

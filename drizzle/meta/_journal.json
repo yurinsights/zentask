@@ -8,6 +8,13 @@
       "when": 1767921301114,
       "tag": "0000_open_smiling_tiger",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1768002131764,
+      "tag": "0001_stiff_odin",
+      "breakpoints": true
     }
   ]
 }

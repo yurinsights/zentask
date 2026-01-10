@@ -83,9 +83,9 @@ export const userTable = pgTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     email: text("email").notNull(),
-    companyId: text("company_id").notNull(),
-    sectorId: text("sector_id").notNull(),
-    roleId: text("role_id").notNull(),
+    companyId: text("company_id"),
+    sectorId: text("sector_id"),
+    roleId: text("role_id"),
     jobRoleId: text("job_role_id"),
 
     emailVerified: boolean("email_verified").notNull().default(false),

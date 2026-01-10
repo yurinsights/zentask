@@ -14,7 +14,7 @@ export function NavUser({
   user: {
     name: string;
     email: string;
-    avatar: string;
+    image: string;
   };
 }) {
   return (
@@ -22,7 +22,7 @@ export function NavUser({
       <SidebarMenuItem>
         <SidebarMenuButton size="lg" className="hover:bg-transparent p-0">
           <Avatar className="h-8 w-8 rounded-full">
-            <AvatarImage src={user.avatar} alt={user.name} />
+            <AvatarImage src={user.image} alt={user.name} />
             <AvatarFallback className="rounded-lg bg-blue-600 text-white">CN</AvatarFallback>
           </Avatar>
           <div className="grid flex-1 text-left text-sm leading-tight">
