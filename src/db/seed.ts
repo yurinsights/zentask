@@ -104,10 +104,6 @@ async function seed() {
   });
 
   console.log("✅ Seed finalizado com sucesso");
-  console.log({
-    email: "admin@acme.com",
-    password: "admin123",
-  });
 
   process.exit(0);
 }

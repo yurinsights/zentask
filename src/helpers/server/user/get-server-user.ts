@@ -17,6 +17,9 @@ export async function getServerUser() {
 
   const user = await db.query.userTable.findFirst({
     where: eq(userTable.id, session.user.id),
+    with: {
+      company: true,
+    },
   });
 
   if (!user || !user.companyId) {
@@ -29,5 +32,12 @@ export async function getServerUser() {
     email: user.email,
     image: user.image ?? "",
     companyId: user.companyId,
+
+    company: {
+      id: user.company?.id,
+      name: user.company?.name,
+      slug: user.company?.slug,
+      imageUrl: user.company?.imageUrl,
+    },
   };
 }
