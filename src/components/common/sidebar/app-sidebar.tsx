@@ -43,7 +43,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   };
   return (
     <>
-      <Sidebar className="ml-1 pr-4" {...props}>
+      <Sidebar className="ml-1.25 pr-4" {...props}>
         <SidebarHeader className="px-3 space-y-3 pt-5 md:px-2 md:pt-3">
           <Image
             src={"/letter-logo.png"}
@@ -63,7 +63,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
               <SidebarMenuButton className="py-4.5" asChild>
                 <Button
                   onClick={() => setOpenConfirmationDialog(true)}
-                  variant="destructive"
+                  variant="ghost"
                   className="w-full justify-start"
                 >
                   <LogOut /> Sair

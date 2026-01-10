@@ -4,7 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/common/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/common/sidebar/site-header";
 import { ThemeProvider } from "@/components/ui/theme-provider";
-import { getServerUser } from "@/server/get-server-user";
+import { getServerUser } from "@/server/user/get-server-user";
 
 export const metadata: Metadata = {
   title: "Create Next App",
@@ -36,7 +36,7 @@ export default async function RootLayout({
         <AppSidebar user={user} variant="inset" collapsible="icon" />
         <SidebarInset>
           <SiteHeader />
-          <main className="p-4 md:p-6">{children}</main>
+          <main className="p-4 md:p-7">{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </ThemeProvider>

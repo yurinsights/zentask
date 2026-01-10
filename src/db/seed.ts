@@ -1,0 +1,118 @@
+import { randomUUID } from "crypto";
+import bcrypt from "bcryptjs";
+import { db } from "./index";
+
+import {
+  companyTable,
+  sectorTable,
+  roleTable,
+  permissionTable,
+  rolePermissionTable,
+  userTable,
+  accountTable,
+} from "./schema";
+
+const PERMISSIONS = [
+  "ticket:create",
+  "ticket:view",
+  "ticket:assign",
+  "ticket:close",
+  "user:manage",
+];
+
+const ROLE_PERMISSIONS: Record<string, string[]> = {
+  admin: [
+    "ticket:create",
+    "ticket:view",
+    "ticket:assign",
+    "ticket:close",
+    "user:manage",
+  ],
+};
+
+async function seed() {
+  console.log("🌱 Seeding database...");
+  console.log("SEED START");
+
+  const companyId = randomUUID();
+  const sectorId = randomUUID();
+  const roleId = randomUUID();
+  const userId = randomUUID();
+
+  // ---------------- Company ----------------
+  await db.insert(companyTable).values({
+    id: companyId,
+    name: "Acme Inc",
+    slug: "acme",
+  });
+
+  // ---------------- Sector ----------------
+  await db.insert(sectorTable).values({
+    id: sectorId,
+    name: "Suporte",
+    companyId,
+  });
+
+  // ---------------- Role ----------------
+  await db.insert(roleTable).values({
+    id: roleId,
+    name: "admin",
+    description: "Administrador do sistema",
+  });
+
+  // ---------------- Permissions ----------------
+  const permissionMap = new Map<string, string>();
+
+  for (const key of PERMISSIONS) {
+    const permissionId = randomUUID();
+
+    await db.insert(permissionTable).values({
+      id: permissionId,
+      key,
+    });
+
+    permissionMap.set(key, permissionId);
+  }
+
+  // ---------------- Role → Permissions ----------------
+  for (const permissionKey of ROLE_PERMISSIONS.admin) {
+    await db.insert(rolePermissionTable).values({
+      roleId,
+      permissionId: permissionMap.get(permissionKey)!,
+    });
+  }
+
+  // ---------------- User ----------------
+  await db.insert(userTable).values({
+    id: userId,
+    name: "Admin",
+    email: "admin@acme.com",
+    companyId,
+    sectorId,
+    roleId,
+    emailVerified: true,
+    isActive: true,
+  });
+
+  // ---------------- Account ----------------
+  await db.insert(accountTable).values({
+    id: randomUUID(),
+    userId,
+    providerId: "email",
+    accountId: userId,
+    password: await bcrypt.hash("admin123", 10),
+  });
+
+  console.log("✅ Seed finalizado com sucesso");
+  console.log({
+    email: "admin@acme.com",
+    password: "admin123",
+  });
+
+  process.exit(0);
+}
+
+seed().catch((err) => {
+  console.error("❌ Erro no seed", err);
+  process.exit(1);
+});
