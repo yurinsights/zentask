@@ -1,0 +1,73 @@
+'use client'
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm } from "react-hook-form";
+import { toast } from "sonner";
+import { z } from "zod";
+import { createCompanyJobRole } from "@/actions/jobrole/create-company-jobrole";
+
+const formSchema = z.object({
+  name: z.string().min(2, "O nome do cargo deve ter ao menos 2 caracteres"),
+});
+
+export const JobRoleManagementForm = () => {
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      name: "",
+    },
+  });
+
+  async function onSubmit(data: z.infer<typeof formSchema>) {
+    try {
+      await createCompanyJobRole(data);
+      toast.success("Cargo criado com sucesso!");
+      form.reset();
+    } catch (error) {
+      toast.error(
+        "Erro ao criar cargo",
+        error instanceof Error
+          ? { description: error.message }
+          : undefined
+      );
+    }
+  }
+
+  return (
+    <Card>
+      <CardContent>
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome do cargo</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Ex: Líder de produção" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <Button type="submit" className="w-full">
+              Criar setor
+            </Button>
+          </form>
+        </Form>
+      </CardContent>
+    </Card>
+  );
+};
