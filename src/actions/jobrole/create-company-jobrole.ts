@@ -17,17 +17,22 @@ const inputSchema = z.object({
 export const createCompanyJobRole = actionClient
   .inputSchema(inputSchema)
   .action(async ({ parsedInput: { name } }) => {
-    const currentUser = await getServerUser();
+    const manager = await getServerUser();
 
-    if (!currentUser) {
+    if (!manager) {
       returnValidationErrors(inputSchema, {
         _errors: ["Unauthorized"],
       });
     }
 
+    if (!(await can(manager.id, "user:manage", { companyId: manager.companyId }))) {
+      returnValidationErrors(inputSchema, {
+        _errors: ["Unauthorized"],
+      });
+    }
     const isExisting = await db.query.jobRoleTable.findFirst({
       where: and(
-        eq(jobRoleTable.companyId, currentUser.companyId),
+        eq(jobRoleTable.companyId, manager.companyId),
         eq(jobRoleTable.name, name)
       ),
     });
@@ -38,8 +43,8 @@ export const createCompanyJobRole = actionClient
       });
     }
 
-    const allowed = await can(currentUser.id, "user:manage", {
-      companyId: currentUser.companyId,
+    const allowed = await can(manager.id, "user:manage", {
+      companyId: manager.companyId,
     });
 
     if (!allowed) {
@@ -51,7 +56,7 @@ export const createCompanyJobRole = actionClient
     const jobRole = await db.insert(jobRoleTable).values({
       id: randomUUID(),
       name: name,
-      companyId: currentUser.companyId,
+      companyId: manager.companyId,
     });
 
     return jobRole;

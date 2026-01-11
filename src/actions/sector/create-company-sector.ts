@@ -17,9 +17,17 @@ const inputSchema = z.object({
 export const createCompanySector = actionClient
   .inputSchema(inputSchema)
   .action(async ({ parsedInput: { name } }) => {
-    const currentUser = await getServerUser();
+    const manager = await getServerUser();
 
-    if (!currentUser) {
+    if (!manager) {
+      returnValidationErrors(inputSchema, {
+        _errors: ["Unauthorized"],
+      });
+    }
+
+    if (
+      !(await can(manager.id, "user:manage", { companyId: manager.companyId }))
+    ) {
       returnValidationErrors(inputSchema, {
         _errors: ["Unauthorized"],
       });
@@ -27,7 +35,7 @@ export const createCompanySector = actionClient
 
     const isExisting = await db.query.sectorTable.findFirst({
       where: and(
-        eq(sectorTable.companyId, currentUser.companyId),
+        eq(sectorTable.companyId, manager.companyId),
         eq(sectorTable.name, name)
       ),
     });
@@ -38,8 +46,8 @@ export const createCompanySector = actionClient
       });
     }
 
-    const allowed = await can(currentUser.id, "user:manage", {
-      companyId: currentUser.companyId,
+    const allowed = await can(manager.id, "user:manage", {
+      companyId: manager.companyId,
     });
 
     if (!allowed) {
@@ -51,7 +59,7 @@ export const createCompanySector = actionClient
     const sector = await db.insert(sectorTable).values({
       id: randomUUID(),
       name: name,
-      companyId: currentUser.companyId,
+      companyId: manager.companyId,
     });
 
     return sector;

@@ -14,6 +14,7 @@ import {
 
 const PERMISSIONS = [
   "ticket:create",
+  "ticket:edit",
   "ticket:view",
   "ticket:assign",
   "ticket:close",
@@ -23,6 +24,7 @@ const PERMISSIONS = [
 const ROLE_PERMISSIONS: Record<string, string[]> = {
   admin: [
     "ticket:create",
+    "ticket:edit",
     "ticket:view",
     "ticket:assign",
     "ticket:close",

@@ -19,11 +19,11 @@ const updateCollaboratorSchema = z.object({
 export const updateCollaborator = actionClient
   .inputSchema(updateCollaboratorSchema)
   .action(async ({ parsedInput }) => {
-    const user = await getServerUser();
+    const manager = await getServerUser();
 
     if (
-      !(await can(user.id, "user:manage", {
-        companyId: user.companyId,
+      !(await can(manager.id, "user:manage", {
+        companyId: manager.companyId,
       }))
     ) {
       returnValidationErrors(updateCollaboratorSchema, {

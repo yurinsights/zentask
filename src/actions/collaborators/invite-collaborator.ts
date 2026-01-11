@@ -14,9 +14,9 @@ import { returnValidationErrors } from "next-safe-action";
 export const inviteCollaborator = actionClient
   .inputSchema(inviteCollaboratorSchema)
   .action(async ({ parsedInput }) => {
-    const admin = await getServerUser();
+    const manager = await getServerUser();
 
-    if (!(await can(admin.id, "user:manage", { companyId: admin.companyId }))) {
+    if (!(await can(manager.id, "user:manage", { companyId: manager.companyId }))) {
       returnValidationErrors(inviteCollaboratorSchema, {
         _errors: ["Unauthorized"],
       });
@@ -28,7 +28,7 @@ export const inviteCollaborator = actionClient
     await db.insert(inviteTable).values({
       id: randomUUID(),
       email: parsedInput.email,
-      companyId: admin.companyId,
+      companyId: manager.companyId,
       sectorId: parsedInput.sectorId,
       roleId: parsedInput.roleId,
       jobRoleId: parsedInput.jobRoleId,
@@ -41,8 +41,8 @@ export const inviteCollaborator = actionClient
         email: parsedInput.email,
         inviteUrl,
         company: {
-          id: admin.company.id,
-          name: admin.company.name,
+          id: manager.company.id,
+          name: manager.company.name,
         },
       });
     } catch {
