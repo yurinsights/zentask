@@ -101,6 +101,26 @@ export const userTable = pgTable(
   })
 );
 
+export const inviteTable = pgTable(
+  "invite",
+  {
+    id: text("id").primaryKey(),
+    email: text("email").notNull(),
+    companyId: text("company_id").notNull(),
+    roleId: text("role_id").notNull(),
+    jobRoleId: text("job_role_id").notNull(),
+    sectorId: text("sector_id"),
+    token: text("token").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    acceptedAt: timestamp("accepted_at"),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    tokenIdx: index("invite_token_idx").on(t.token),
+    emailIdx: index("invite_email_idx").on(t.email),
+  })
+);
+
 export const ticketTable = pgTable("ticket", {
   id: text("id").primaryKey(),
   title: text("title").notNull(),

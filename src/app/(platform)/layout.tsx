@@ -7,7 +7,10 @@ import { ThemeProvider } from "@/components/ui/theme-provider";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 
 export const metadata: Metadata = {
-  title: "Create Next App",
+   title: {
+    template: "%s | ZenTask - Sistema de Chamados",
+    default: "ZenTask - Sistema de Chamados",
+  },
   description:
     "Sistema de chamados de manutenção com fluxo de trabalho, técnicos, histórico e dashboards.",
 };

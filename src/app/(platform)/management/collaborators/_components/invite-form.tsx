@@ -1,0 +1,204 @@
+"use client";
+
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { toast } from "sonner";
+
+import {
+  InviteCollaboratorValues,
+  inviteCollaboratorSchema,
+} from "@/actions/collaborators/schema";
+import { inviteCollaborator } from "@/actions/collaborators/invite-collaborator";
+
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectItem,
+} from "@/components/ui/select";
+
+type Props = {
+  roles: { id: string; name: string }[];
+  jobRoles: { id: string; name: string }[];
+  companyId: string;
+  sectors: { id: string; name: string }[];
+};
+
+export function InviteCollaboratorForm({
+  roles,
+  jobRoles,
+  companyId,
+  sectors,
+}: Props) {
+  const form = useForm<InviteCollaboratorValues>({
+    resolver: zodResolver(inviteCollaboratorSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      sectorId: "",
+      roleId: "",
+      jobRoleId: "",
+      companyId,
+    },
+  });
+
+  async function onSubmit(values: InviteCollaboratorValues) {
+    try {
+      const payload: InviteCollaboratorValues = {
+        ...values,
+        companyId,
+      };
+
+      const result = await inviteCollaborator(payload);
+
+      if (result?.serverError) {
+        toast.error(result.serverError);
+        return;
+      }
+
+      toast.success("Convite enviado com sucesso!");
+      form.reset({ ...form.getValues(), companyId });
+    } catch (err) {
+      toast.error(
+        "Erro ao enviar convite",
+        err instanceof Error ? { description: err.message } : undefined
+      );
+    }
+  }
+
+  return (
+    <Card className="w-full">
+      <Form {...form}>
+        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <CardContent className="grid gap-4">
+            <FormField
+              control={form.control}
+              name="name"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Nome</FormLabel>
+                  <FormControl>
+                    <Input placeholder="Nome do colaborador" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="email"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input placeholder="email@empresa.com" {...field} />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="sectorId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Setor</FormLabel>
+
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecione o setor" />
+                      </SelectTrigger>
+                    </FormControl>
+
+                    <SelectContent>
+                      {sectors.map((sector) => (
+                        <SelectItem key={sector.id} value={sector.id}>
+                          {sector.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="roleId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Função</FormLabel>
+
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecione uma função" />
+                      </SelectTrigger>
+                    </FormControl>
+
+                    <SelectContent>
+                      {roles.map((role) => (
+                        <SelectItem key={role.id} value={role.id}>
+                          {role.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="jobRoleId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Cargo</FormLabel>
+
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecione o cargo" />
+                      </SelectTrigger>
+                    </FormControl>
+
+                    <SelectContent>
+                      {jobRoles.map((job) => (
+                        <SelectItem key={job.id} value={job.id}>
+                          {job.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <Button type="submit" className="w-full">
+              Enviar convite
+            </Button>
+          </CardContent>
+        </form>
+      </Form>
+    </Card>
+  );
+}

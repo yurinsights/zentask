@@ -42,7 +42,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   const handleLogout = async () => {
     await authClient.signOut();
     toast.success("Deslogado com sucesso");
-    router.push("/login");
+    router.push("/authentication");
   };
 
   const filteredNav = React.useMemo(
