@@ -22,12 +22,20 @@ import { EllipsisVertical } from "lucide-react";
 import { toast } from "sonner";
 import type { UserRow } from "../types/user-row";
 import { UpdateCollaboratorForm } from "./_components/update-form";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 type Props = {
   user: UserRow;
-  roles: {id: string, name: string}[],
-  jobRoles: {id: string, name: string}[],
-  sectors: {id: string, name: string}[]
+  roles: { id: string; name: string }[];
+  jobRoles: { id: string; name: string }[];
+  sectors: { id: string; name: string }[];
 };
 
 export function UserActions({ user, jobRoles, roles, sectors }: Props) {
@@ -46,22 +54,31 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
 
   return (
     <>
-      <Button size="icon" variant="outline" onClick={() => setOpenEdit(true)}>
-        <EllipsisVertical />
-      </Button>
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button size={"icon"} variant={"outline"}>
+            <EllipsisVertical />
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent>
+          <DropdownMenuLabel>Ações</DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          <DropdownMenuItem onClick={() => setOpenEdit(true)}>
+            Editar
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={() => setOpenDelete(true)}>
+            Excluir
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
 
       <Dialog open={openEdit} onOpenChange={setOpenEdit}>
-        <DialogContent>
-          <DialogHeader>
+        <DialogContent className="p-0 gap-0">
+          <DialogHeader className="border-b py-5 px-6">
             <DialogTitle>Editar Usuário</DialogTitle>
           </DialogHeader>
 
-          <div className="space-y-4">
-            <div className="rounded-md border p-3 text-sm">
-              <strong>{user.name}</strong>
-              <div className="text-muted-foreground">{user.email}</div>
-            </div>
-
+          <div className="p-6 pt-4.5">
             <UpdateCollaboratorForm
               user={user}
               roles={roles}
@@ -69,12 +86,6 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
               sectors={sectors}
               onSuccess={() => setOpenEdit(false)}
             />
-
-            <div className="flex justify-between gap-2">
-              <Button variant="outline" onClick={() => setOpenDelete(true)}>
-                Mais ações
-              </Button>
-            </div>
           </div>
         </DialogContent>
       </Dialog>
@@ -96,7 +107,7 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
             </AlertDialogAction>
 
             <AlertDialogAction
-              className="bg-destructive text-destructive-foreground"
+              className="bg-destructive text-white hover:bg-destructive/80 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60"
               onClick={handleDelete}
             >
               Excluir
