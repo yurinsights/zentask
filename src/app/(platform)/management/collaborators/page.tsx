@@ -1,31 +1,36 @@
+import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
-import { InviteCollaboratorForm } from "./_components/invite-form";
+import { UserTable } from "@/features/users/user-table";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
-import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
-import { getSectors } from "@/helpers/services/get-sectors";
+import { getCollaboratorsForTable } from "@/helpers/services/collaborators/get-collaborators";
+import { Plus } from "lucide-react";
+
 import { Metadata } from "next";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Chamados",
 };
 export default async function CollaboratorsPage() {
-  const admin = await getServerUser();
-  const { roles, jobRoles } = await getRolesAndJobRoles(admin.companyId);
-  const sectors = await getSectors();
+  const manager = await getServerUser();
+  const rows = await getCollaboratorsForTable(manager.companyId);
+
   return (
     <div className="grid gap-6">
-      <div className="space-y-1">
-        <HeadingTitle>Colaboradores</HeadingTitle>
-        <h2 className="text-md text-muted-foreground">
-          Veja todos os colaboradores da empresa
-        </h2>
+      <div className="flex justify-between items-center">
+        <div className="space-y-1">
+          <HeadingTitle>Colaboradores</HeadingTitle>
+          <h2 className="text-md text-muted-foreground">
+            Veja todos os colaboradores da empresa
+          </h2>
+        </div>
+        <Button size={"lg"} asChild>
+          <Link href={"/management/collaborators/create"}>
+            Adicionar Colaborador <Plus />
+          </Link>
+        </Button>
       </div>
-      <InviteCollaboratorForm
-        roles={roles}
-        jobRoles={jobRoles}
-        companyId={admin.companyId}
-        sectors={sectors}
-      />
+      <UserTable manager={manager} data={rows} />
     </div>
   );
 }

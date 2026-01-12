@@ -1,0 +1,32 @@
+import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
+import { getSectors } from "@/helpers/services/get-sectors";
+import { Metadata } from "next";
+import { InviteCollaboratorForm } from "../_components/invite-form";
+import { HeadingTitle } from "@/components/ui/texts";
+
+export const metadata: Metadata = {
+  title: "Criar Colaborador",
+};
+
+export default async function CreateCollaboratorPage() {
+  const manager = await getServerUser();
+  const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
+  const sectors = await getSectors();
+  return (
+    <div className="space-y-6">
+      <div className="space-y-1">
+        <HeadingTitle>Criar Colaborador</HeadingTitle>
+        <h2 className="text-md text-muted-foreground">
+          Adicione um colaborador à empresa {manager.company.name}
+        </h2>
+      </div>
+      <InviteCollaboratorForm
+        roles={roles}
+        jobRoles={jobRoles}
+        companyId={manager.companyId}
+        sectors={sectors}
+      />
+    </div>
+  );
+}
