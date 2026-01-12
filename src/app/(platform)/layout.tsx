@@ -31,8 +31,8 @@ export default async function RootLayout({
       <SidebarProvider
         style={
           {
-            "--header-height": "calc(var(--spacing) * 13)",
-            "--sidebar-width": "calc(var(--spacing) * 60)",
+            "--header-height": "calc(var(--spacing) * 13.5)",
+            "--sidebar-width": "calc(var(--spacing) * 62)",
           } as React.CSSProperties
         }
       >
