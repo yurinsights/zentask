@@ -1,6 +1,6 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
 import { db } from "@/db";
@@ -23,14 +23,20 @@ export async function getServerUser(): Promise<ServerUser> {
   }
 
   const dbUser = await db.query.userTable.findFirst({
-    where: eq(user.id, session.user.id),
+    where: and(eq(user.id, session.user.id), eq(user.isActive, true)),
     with: {
       company: true,
     },
   });
 
-  if (!dbUser || !dbUser.companyId || !dbUser.roleId) {
-    throw new Error("Usuário inválido ou sem empresa/role");
+  if (!dbUser) {
+    redirect("/authentication");
+  }
+  if (!dbUser.isActive) {
+    redirect("/inactive");
+  }
+  if (!dbUser.companyId || !dbUser.roleId) {
+    throw new Error("Usuário sem empresa ou role");
   }
 
   const rows = await db
@@ -39,9 +45,7 @@ export async function getServerUser(): Promise<ServerUser> {
     .innerJoin(permission, eq(permission.id, rolePermission.permissionId))
     .where(eq(rolePermission.roleId, dbUser.roleId));
 
-  const permissions = rows.map(
-    r => r.key as PermissionKey
-  );
+  const permissions = rows.map((r) => r.key as PermissionKey);
 
   return {
     id: dbUser.id,
@@ -49,6 +53,8 @@ export async function getServerUser(): Promise<ServerUser> {
     email: dbUser.email,
     image: dbUser.image ?? "",
     companyId: dbUser.companyId,
+    sectorId: dbUser.sectorId ?? "",
+    jobRoleId: dbUser.jobRoleId ?? "",
     roleId: dbUser.roleId,
     permissions,
 
