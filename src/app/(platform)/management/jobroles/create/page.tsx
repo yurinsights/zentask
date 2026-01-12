@@ -1,0 +1,25 @@
+import { HeadingTitle } from "@/components/ui/texts";
+import { JobRoleManagementForm } from "../_components/jobrole-management-form";
+import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+export default async function CreateJobRole() {
+  const manager = await getServerUser();
+  return (
+    <div className="space-y-6">
+      <div className="flex justify-between items-center">
+        <div className="space-y-1">
+          <HeadingTitle>Adicionar Cargo</HeadingTitle>
+          <h2 className="text-md text-muted-foreground">
+            Adicione um novo cargo à empresa {manager.company.name}.
+          </h2>
+        </div>
+        <Button asChild>
+          <Link href={"/management/jobroles"}>Voltar</Link>
+        </Button>
+      </div>
+      <JobRoleManagementForm />
+    </div>
+  );
+}

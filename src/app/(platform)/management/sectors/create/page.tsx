@@ -1,0 +1,27 @@
+import { HeadingTitle } from "@/components/ui/texts";
+import { SectorManagementForm } from "../_components/sector-management-form";
+import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+
+export default async function CreateSector() {
+  const manager = await getServerUser();
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div className="space-y-1">
+          <HeadingTitle>Adicionar Setor</HeadingTitle>
+          <h2 className="text-md text-muted-foreground">
+            Adicione um novo setor à empresa {manager.company.name}.{" "}
+          </h2>
+        </div>
+        <Button asChild>
+          <Link href={"/management/sectors"}>
+            Voltar
+          </Link>
+        </Button>
+      </div>
+      <SectorManagementForm />
+    </div>
+  );
+}

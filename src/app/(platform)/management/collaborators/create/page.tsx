@@ -4,6 +4,8 @@ import { getSectors } from "@/helpers/services/get-sectors";
 import { Metadata } from "next";
 import { InviteCollaboratorForm } from "../_components/invite-form";
 import { HeadingTitle } from "@/components/ui/texts";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Criar Colaborador",
@@ -15,11 +17,16 @@ export default async function CreateCollaboratorPage() {
   const sectors = await getSectors();
   return (
     <div className="space-y-6">
-      <div className="space-y-1">
-        <HeadingTitle>Criar Colaborador</HeadingTitle>
-        <h2 className="text-md text-muted-foreground">
-          Adicione um colaborador à empresa {manager.company.name}
-        </h2>
+      <div className="flex justify-between items-center">
+        <div className="space-y-1">
+          <HeadingTitle>Adicionar Colaborador</HeadingTitle>
+          <h2 className="text-md text-muted-foreground">
+            Adicione um colaborador à empresa {manager.company.name}
+          </h2>
+        </div>
+        <Button asChild>
+          <Link href={"/management/collaborators"}>Voltar</Link>
+        </Button>
       </div>
       <InviteCollaboratorForm
         roles={roles}
