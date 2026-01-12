@@ -3,6 +3,8 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { UserTable } from "@/features/users/user-table";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { getCollaboratorsForTable } from "@/helpers/services/collaborators/get-collaborators";
+import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
+import { listSectors } from "@/helpers/services/get-sectors";
 import { Plus } from "lucide-react";
 
 import { Metadata } from "next";
@@ -14,6 +16,8 @@ export const metadata: Metadata = {
 export default async function CollaboratorsPage() {
   const manager = await getServerUser();
   const rows = await getCollaboratorsForTable(manager.companyId);
+  const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
+  const sectors = await listSectors(manager.companyId)
 
   return (
     <div className="grid gap-6">
@@ -30,7 +34,13 @@ export default async function CollaboratorsPage() {
           </Link>
         </Button>
       </div>
-      <UserTable manager={manager} data={rows} />
+      <UserTable
+        manager={manager}
+        data={rows}
+        jobRoles={jobRoles}
+        roles={roles}
+        sectors={sectors}
+      />
     </div>
   );
 }

@@ -7,14 +7,8 @@ import { eq } from "drizzle-orm";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { can } from "@/lib/can";
 import { returnValidationErrors } from "next-safe-action";
-import z from "zod";
-
-const updateCollaboratorSchema = z.object({
-  id: z.string(),
-  name: z.string().min(2),
-  roleId: z.string(),
-  jobRoleId: z.string().optional(),
-});
+import { updateCollaboratorSchema } from "./schema";
+import { revalidateTag } from "next/cache";
 
 export const updateCollaborator = actionClient
   .inputSchema(updateCollaboratorSchema)
@@ -26,7 +20,7 @@ export const updateCollaborator = actionClient
         companyId: manager.companyId,
       }))
     ) {
-      returnValidationErrors(updateCollaboratorSchema, {
+      return returnValidationErrors(updateCollaboratorSchema, {
         _errors: ["Unauthorized"],
       });
     }
@@ -37,6 +31,9 @@ export const updateCollaborator = actionClient
         name: parsedInput.name,
         roleId: parsedInput.roleId,
         jobRoleId: parsedInput.jobRoleId,
+        sectorId: parsedInput.sectorId,
       })
       .where(eq(userTable.id, parsedInput.id));
+
+    revalidateTag("collaborators", {});
   });

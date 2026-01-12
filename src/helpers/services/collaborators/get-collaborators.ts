@@ -3,6 +3,7 @@ import { getServerUser } from "../../server/user/get-server-user";
 import { eq } from "drizzle-orm";
 import { userTable } from "@/db/schema";
 import { mapCollaboratorToUserRow } from "./collaborators-mapper";
+import { unstable_cache } from "next/cache";
 
 export async function listCollaborators(companyId: string) {
   return db.query.userTable.findMany({
@@ -22,7 +23,15 @@ export async function getCollaborators() {
   return listCollaborators(user.companyId);
 }
 
-export async function getCollaboratorsForTable(companyId: string) {
-  const collaborators = await listCollaborators(companyId);
-  return collaborators.map(mapCollaboratorToUserRow);
+export function getCollaboratorsForTable(companyId: string) {
+  return unstable_cache(
+    async () => {
+      const collaborators = await listCollaborators(companyId);
+      return collaborators.map(mapCollaboratorToUserRow);
+    },
+    ["collaborators", companyId],
+    {
+      tags: ["collaborators"],
+    }
+  )();
 }

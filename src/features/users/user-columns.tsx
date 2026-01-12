@@ -3,7 +3,12 @@ import type { ServerUser } from "@/types/server-user";
 import { UserRow } from "../types/user-row";
 import { UserActions } from "./user-actions-dialog";
 
-export function getUserColumns(currentUser: ServerUser): ColumnDef<UserRow>[] {
+export function getUserColumns(
+  currentUser: ServerUser,
+  roles: { id: string; name: string }[],
+  jobRoles: { id: string; name: string }[],
+  sectors: { id: string; name: string }[]
+): ColumnDef<UserRow>[] {
   const columns: ColumnDef<UserRow>[] = [
     {
       accessorKey: "name",
@@ -36,12 +41,12 @@ export function getUserColumns(currentUser: ServerUser): ColumnDef<UserRow>[] {
     },
     {
       accessorKey: "ticketsCount",
-      header: "Qtd. Tickets"
+      header: "Qtd. Tickets",
     },
     {
       accessorKey: "assignmentsCount",
-      header: "Qtd. Atribuições"
-    }
+      header: "Qtd. Atribuições",
+    },
   ];
 
   if (currentUser.permissions.includes("user:manage")) {
@@ -50,7 +55,12 @@ export function getUserColumns(currentUser: ServerUser): ColumnDef<UserRow>[] {
       header: "Ações",
       cell: ({ row }) => (
         <div className="flex justify-end gap-2">
-          <UserActions user={row.original} />
+          <UserActions
+            user={row.original}
+            roles={roles}
+            jobRoles={jobRoles}
+            sectors={sectors}
+          />
         </div>
       ),
     });

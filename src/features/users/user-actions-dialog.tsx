@@ -21,12 +21,16 @@ import { Button } from "@/components/ui/button";
 import { EllipsisVertical } from "lucide-react";
 import { toast } from "sonner";
 import type { UserRow } from "../types/user-row";
+import { UpdateCollaboratorForm } from "./_components/update-form";
 
 type Props = {
   user: UserRow;
+  roles: {id: string, name: string}[],
+  jobRoles: {id: string, name: string}[],
+  sectors: {id: string, name: string}[]
 };
 
-export function UserActions({ user }: Props) {
+export function UserActions({ user, jobRoles, roles, sectors }: Props) {
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -42,11 +46,7 @@ export function UserActions({ user }: Props) {
 
   return (
     <>
-      <Button
-        size="icon"
-        variant="outline"
-        onClick={() => setOpenEdit(true)}
-      >
+      <Button size="icon" variant="outline" onClick={() => setOpenEdit(true)}>
         <EllipsisVertical />
       </Button>
 
@@ -62,13 +62,17 @@ export function UserActions({ user }: Props) {
               <div className="text-muted-foreground">{user.email}</div>
             </div>
 
+            <UpdateCollaboratorForm
+              user={user}
+              roles={roles}
+              jobRoles={jobRoles}
+              sectors={sectors}
+              onSuccess={() => setOpenEdit(false)}
+            />
+
             <div className="flex justify-between gap-2">
               <Button variant="outline" onClick={() => setOpenDelete(true)}>
                 Mais ações
-              </Button>
-
-              <Button>
-                Salvar alterações
               </Button>
             </div>
           </div>

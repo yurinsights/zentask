@@ -3,7 +3,9 @@ export type UserRow = {
   name: string;
   email: string;
   role: string;
-  sector: string | null;
+  roleId: string,
+  sectorId: string;
+  sector: string;
   jobRole: string | null;
   emailVerified: boolean;
   isActive: boolean;

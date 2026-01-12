@@ -124,7 +124,7 @@ export function InviteCollaboratorForm({
                       </SelectTrigger>
                     </FormControl>
 
-                    <SelectContent>
+                    <SelectContent className="mt-10">
                       {sectors.map((sector) => (
                         <SelectItem key={sector.id} value={sector.id}>
                           {sector.name}
@@ -152,7 +152,7 @@ export function InviteCollaboratorForm({
                       </SelectTrigger>
                     </FormControl>
 
-                    <SelectContent>
+                    <SelectContent className="mt-10">
                       {roles.map((role) => (
                         <SelectItem key={role.id} value={role.id}>
                           {role.name}
