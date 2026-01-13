@@ -7,6 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
+import { useAction } from "next-safe-action/hooks";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -30,6 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { deactivateCollaborator } from "@/actions/collaborators/deactivate-collaborator";
 
 type Props = {
   user: UserRow;
@@ -42,14 +44,18 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
   const [openEdit, setOpenEdit] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
-  function handleDeactivate() {
-    toast.success("Usuário inativado");
-    setOpenDelete(false);
-  }
+  const { execute, isExecuting } = useAction(deactivateCollaborator, {
+    onSuccess() {
+      toast.success("Usuário inativado");
+      setOpenDelete(false);
+    },
+    onError() {
+      toast.error("Erro ao inativar usuário");
+    },
+  });
 
-  function handleDelete() {
-    toast.success("Usuário excluído");
-    setOpenDelete(false);
+  function handleDeactivate() {
+    execute({ id: user.id });
   }
 
   return (
@@ -102,15 +108,11 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
           <AlertDialogFooter className="gap-2">
             <AlertDialogCancel>Cancelar</AlertDialogCancel>
 
-            <AlertDialogAction onClick={handleDeactivate}>
-              Inativar
-            </AlertDialogAction>
-
             <AlertDialogAction
-              className="bg-destructive text-white hover:bg-destructive/80 focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40 dark:bg-destructive/60"
-              onClick={handleDelete}
+              onClick={handleDeactivate}
+              disabled={isExecuting}
             >
-              Excluir
+              Desativar Usuário
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
