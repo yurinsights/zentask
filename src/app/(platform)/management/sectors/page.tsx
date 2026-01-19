@@ -3,11 +3,16 @@ import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { SectorTable } from "@/features/sectors/sector-table";
+import { getSectorsForTable } from "@/helpers/services/get-sectors";
+import { getServerUser } from "@/helpers/server/user/get-server-user";
 
 export const metadata: Metadata = {
   title: "Setores",
 };
-export default function SectorManagementPage() {
+export default async function SectorManagementPage() {
+  const manager = await getServerUser();
+  const rows = await getSectorsForTable(manager.companyId);
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -19,10 +24,12 @@ export default function SectorManagementPage() {
         </div>{" "}
         <Button size={"lg"} asChild>
           <Link href={"/management/sectors/create"}>
-            Adicionar Colaborador <Plus />
+            Adicionar Setor <Plus />
           </Link>
         </Button>
       </div>
+
+      <SectorTable data={rows} manager={manager} />
     </div>
   );
 }

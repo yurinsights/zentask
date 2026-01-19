@@ -14,13 +14,19 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { cn } from "@/lib/utils";
 
 type DataTableProps<TData> = {
   data: TData[];
   columns: ColumnDef<TData>[];
+  rightColumn?: boolean;
 };
 
-export function DataTable<TData>({ data, columns }: DataTableProps<TData>) {
+export function DataTable<TData>({
+  data,
+  columns,
+  rightColumn,
+}: DataTableProps<TData>) {
   const table = useReactTable({
     data,
     columns,
@@ -34,12 +40,13 @@ export function DataTable<TData>({ data, columns }: DataTableProps<TData>) {
           {table.getHeaderGroups().map((group) => (
             <TableRow key={group.id}>
               {group.headers.map((header, index) => {
-                const isLast = index === group.headers.length - 1;
+                const isLast =
+                  rightColumn && index === group.headers.length - 1;
 
                 return (
                   <TableHead
                     key={header.id}
-                    className={isLast ? "text-right" : undefined}
+                    className={cn(isLast && "text-right")}
                   >
                     {flexRender(
                       header.column.columnDef.header,
@@ -56,12 +63,13 @@ export function DataTable<TData>({ data, columns }: DataTableProps<TData>) {
           {table.getRowModel().rows.map((row) => (
             <TableRow key={row.id}>
               {row.getVisibleCells().map((cell, index) => {
-                const isLast = index === row.getVisibleCells().length - 1;
+                const isLast =
+                  rightColumn && index === row.getVisibleCells().length - 1;
 
                 return (
                   <TableCell
                     key={cell.id}
-                    className={isLast ? "text-right" : undefined}
+                    className={cn(isLast && "text-right") || "h-13"}
                   >
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>

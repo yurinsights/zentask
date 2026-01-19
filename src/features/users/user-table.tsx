@@ -10,11 +10,11 @@ type Props = {
   manager: ServerUser;
   roles: { id: string; name: string }[];
   jobRoles: { id: string; name: string }[];
-  sectors: {id: string, name: string}[]
+  sectors: { id: string; name: string }[];
 };
 
 export function UserTable({ data, manager, jobRoles, roles, sectors }: Props) {
   const columns = getUserColumns(manager, roles, jobRoles, sectors);
 
-  return <DataTable data={data} columns={columns} />;
+  return <DataTable data={data} columns={columns} rightColumn />;
 }
