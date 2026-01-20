@@ -8,6 +8,7 @@ import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
 import { and, eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
+import { revalidateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -56,11 +57,11 @@ export const createCompanySector = actionClient
       });
     }
 
-    const sector = await db.insert(sectorTable).values({
+    await db.insert(sectorTable).values({
       id: randomUUID(),
       name: name,
       companyId: manager.companyId,
     });
 
-    return sector;
+    revalidateTag(`sectors:${manager.companyId}`, {});
   });

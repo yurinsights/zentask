@@ -48,7 +48,7 @@ export function getSectorsForTable(companyId: string) {
     },
     ["sectors", companyId],
     {
-      tags: ["sectors"],
+      tags: [`sectors:${companyId}`],
     }
   )();
 }

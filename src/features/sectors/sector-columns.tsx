@@ -19,6 +19,11 @@ export function getSectorColumns(
       accessorKey: "ticketsCount",
       header: "Qtd. Tickets",
     },
+    {
+      accessorKey: "createdAt",
+      header: "Criado em",
+      cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
+    },
   ];
 
   return isManager ? managerColumns : [];

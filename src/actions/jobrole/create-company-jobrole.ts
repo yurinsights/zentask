@@ -8,6 +8,7 @@ import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
 import { and, eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
+import { revalidateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -25,7 +26,9 @@ export const createCompanyJobRole = actionClient
       });
     }
 
-    if (!(await can(manager.id, "user:manage", { companyId: manager.companyId }))) {
+    if (
+      !(await can(manager.id, "user:manage", { companyId: manager.companyId }))
+    ) {
       returnValidationErrors(inputSchema, {
         _errors: ["Unauthorized"],
       });
@@ -53,11 +56,11 @@ export const createCompanyJobRole = actionClient
       });
     }
 
-    const jobRole = await db.insert(jobRoleTable).values({
+    await db.insert(jobRoleTable).values({
       id: randomUUID(),
       name: name,
       companyId: manager.companyId,
     });
 
-    return jobRole;
+    revalidateTag(`jobRoles:${manager.companyId}`, {});
   });
