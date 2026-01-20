@@ -32,7 +32,7 @@ export default async function RootLayout({
         style={
           {
             "--header-height": "calc(var(--spacing) * 13.5)",
-            "--sidebar-width": "calc(var(--spacing) * 62)",
+            "--sidebar-width": "calc(var(--spacing) * 64)",
           } as React.CSSProperties
         }
       >

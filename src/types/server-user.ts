@@ -17,4 +17,9 @@ export type ServerUser = {
     slug: string;
     imageUrl?: string | null;
   };
+
+  sector?: {
+    id: string;
+    name: string;
+  }
 };

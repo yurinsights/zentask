@@ -26,6 +26,9 @@ export async function getServerUser(): Promise<ServerUser> {
     where: and(eq(user.id, session.user.id), eq(user.isActive, true)),
     with: {
       company: true,
+      role: true,
+      sector: true,
+      jobRole: true,
     },
   });
 
@@ -63,6 +66,11 @@ export async function getServerUser(): Promise<ServerUser> {
       name: dbUser.company!.name,
       slug: dbUser.company!.slug,
       imageUrl: dbUser.company!.imageUrl,
+    },
+
+    sector: {
+      id: dbUser.sector!.id,
+      name: dbUser.sector!.name,
     },
   };
 }

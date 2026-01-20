@@ -4,7 +4,6 @@ import * as React from "react";
 
 import { NavMain } from "@/components/common/sidebar/nav-main";
 import { NavUser } from "@/components/common/sidebar/nav-user";
-import type { PermissionKey } from "@/types/permissions";
 import {
   Sidebar,
   SidebarContent,
@@ -13,7 +12,6 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
-  SidebarRail,
 } from "@/components/ui/sidebar";
 import { navMain } from "@/constants/sidebar-links";
 import Image from "next/image";
@@ -25,14 +23,10 @@ import { toast } from "sonner";
 import { useState } from "react";
 import { ConfirmationDialog } from "../confirmation-dialog";
 import { filterNavByPermissions } from "@/lib/filter-nav";
+import type { ServerUser } from "@/types/server-user"; 
 
 type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
-  user: {
-    name: string;
-    email: string;
-    image: string;
-    permissions: PermissionKey[];
-  };
+  user: ServerUser;
 };
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
@@ -52,14 +46,16 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
   return (
     <>
       <Sidebar className="ml-1.25 pr-4" {...props}>
-        <SidebarHeader className="px-3 space-y-3 pt-5 md:px-2 md:pt-3">
-          <Image
-            src={"/letter-logo.png"}
-            alt={"System logo"}
-            width={600}
-            height={600}
-            className="w-28"
-          />
+        <SidebarHeader className="space-y-3 pt-5 md:pt-3">
+          <div className="px-3 md:px-2">
+            <Image
+              src={"/letter-logo.png"}
+              alt={"System logo"}
+              width={600}
+              height={600}
+              className="w-28"
+            />
+          </div>
           <NavUser user={user} />
         </SidebarHeader>
         <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
@@ -80,7 +76,6 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
             </SidebarMenuItem>
           </SidebarMenu>
         </SidebarFooter>
-        <SidebarRail />
       </Sidebar>
       <ConfirmationDialog
         open={openConfirmationDialog}
