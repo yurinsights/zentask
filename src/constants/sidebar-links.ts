@@ -11,7 +11,7 @@ export const navMain: NavItem[] = [
     title: "Dashboard",
     url: "/dashboard",
     icon: SquareTerminal,
-    permissions: ["ticket:view"],
+    permissions: ["ticket:assign"],
   },
   {
     title: "Chamados",
@@ -21,12 +21,12 @@ export const navMain: NavItem[] = [
       {
         title: "Todos os chamados",
         url: "/tickets",
-        permissions: ["ticket:view"],
+        permissions: ["ticket:assign"],
       },
       {
         title: "Painel de chamados",
         url: "/tickets/board",
-        permissions: ["ticket:view"],
+        permissions: ["ticket:kanban:view"],
       },
       {
         title: "Meus chamados",
@@ -60,7 +60,7 @@ export const navMain: NavItem[] = [
     title: "Relatórios",
     url: "/reports",
     icon: BookOpen,
-    permissions: ["ticket:view"],
+    permissions: ["ticket:assign"],
   },
   {
     title: "Configurações",

@@ -5,6 +5,7 @@ export const PERMISSIONS = [
   "ticket:assign",
   "ticket:close",
   "ticket:kanban:view", 
+  
   "user:manage",
 
 ] as const;
