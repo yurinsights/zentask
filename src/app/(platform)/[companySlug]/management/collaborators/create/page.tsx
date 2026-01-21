@@ -6,6 +6,7 @@ import { InviteCollaboratorForm } from "../_components/invite-form";
 import { HeadingTitle } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { companyPath } from "@/utils/company-path";
 
 export const metadata: Metadata = {
   title: "Criar Colaborador",
@@ -25,7 +26,7 @@ export default async function CreateCollaboratorPage() {
           </h2>
         </div>
         <Button asChild>
-          <Link href={"/management/collaborators"}>Voltar</Link>
+          <Link href={companyPath(manager.company.slug, "/management/collaborators")}>Voltar</Link>
         </Button>
       </div>
       <InviteCollaboratorForm
@@ -33,6 +34,7 @@ export default async function CreateCollaboratorPage() {
         jobRoles={jobRoles}
         companyId={manager.companyId}
         sectors={sectors}
+        companySlug={manager.company.slug}
       />
     </div>
   );

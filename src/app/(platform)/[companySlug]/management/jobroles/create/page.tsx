@@ -3,6 +3,7 @@ import { JobRoleManagementForm } from "../_components/jobrole-management-form";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { companyPath } from "@/utils/company-path";
 
 export default async function CreateJobRole() {
   const manager = await getServerUser();
@@ -16,10 +17,14 @@ export default async function CreateJobRole() {
           </h2>
         </div>
         <Button asChild>
-          <Link href={"/management/jobroles"}>Voltar</Link>
+          <Link
+            href={companyPath(manager.company.slug, "/management/jobroles")}
+          >
+            Voltar
+          </Link>
         </Button>
       </div>
-      <JobRoleManagementForm />
+      <JobRoleManagementForm companySlug={manager.company.slug} />
     </div>
   );
 }

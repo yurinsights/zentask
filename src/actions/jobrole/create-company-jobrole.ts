@@ -8,7 +8,7 @@ import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
 import { and, eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import { revalidateTag } from "next/cache";
+import { revalidatePath } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -62,5 +62,6 @@ export const createCompanyJobRole = actionClient
       companyId: manager.companyId,
     });
 
-    revalidateTag(`jobRoles:${manager.companyId}`, {});
+    revalidatePath(`/${manager.company.slug}/management/jobroles`);
+    revalidatePath(`/${manager.company.slug}/dashboard`);
   });

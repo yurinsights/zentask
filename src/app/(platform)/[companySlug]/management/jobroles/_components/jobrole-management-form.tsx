@@ -15,12 +15,18 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
 import { createCompanyJobRole } from "@/actions/jobrole/create-company-jobrole";
+import { useRouter } from "next/navigation";
+import { companyPath } from "@/utils/company-path";
 
 const formSchema = z.object({
   name: z.string().min(2, "O nome do cargo deve ter ao menos 2 caracteres"),
 });
 
-export const JobRoleManagementForm = () => {
+interface JobRoleManagementFormProps {
+  companySlug: string;
+}
+
+export const JobRoleManagementForm = ({ companySlug }: JobRoleManagementFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -28,10 +34,13 @@ export const JobRoleManagementForm = () => {
     },
   });
 
+  const router = useRouter();
+
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
       await createCompanyJobRole(data);
       toast.success("Cargo criado com sucesso!");
+      router.push(companyPath(companySlug, "/management/jobroles"));
       form.reset();
     } catch (error) {
       toast.error(

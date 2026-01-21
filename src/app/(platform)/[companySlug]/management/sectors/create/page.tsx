@@ -3,6 +3,7 @@ import { SectorManagementForm } from "../_components/sector-management-form";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
+import { companyPath } from "@/utils/company-path";
 
 export default async function CreateSector() {
   const manager = await getServerUser();
@@ -16,12 +17,12 @@ export default async function CreateSector() {
           </h2>
         </div>
         <Button asChild>
-          <Link href={"/management/sectors"}>
+          <Link href={companyPath(manager.company.slug, "/management/sectors")}>
             Voltar
           </Link>
         </Button>
       </div>
-      <SectorManagementForm />
+      <SectorManagementForm companySlug={manager.company.slug} />
     </div>
   );
 }

@@ -15,12 +15,18 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { useRouter } from "next/navigation";
+import { companyPath } from "@/utils/company-path";
 
 const formSchema = z.object({
   name: z.string().min(2, "O nome do setor deve ter ao menos 2 caracteres"),
 });
 
-export const SectorManagementForm = () => {
+interface SectorManagementFormProps {
+  companySlug: string;
+}
+
+export const SectorManagementForm = ({ companySlug }: SectorManagementFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -28,10 +34,13 @@ export const SectorManagementForm = () => {
     },
   });
 
+  const router = useRouter();
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
       await createCompanySector(data);
       toast.success("Setor criado com sucesso!");
+      router.push(companyPath(companySlug, "/management/sectors"));
+      
       form.reset();
     } catch (error) {
       toast.error(

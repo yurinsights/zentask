@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { SectorTable } from "@/features/sectors/sector-table";
 import { getSectorsForTable } from "@/helpers/services/get-sectors";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { companyPath } from "@/utils/company-path";
 
 export const metadata: Metadata = {
   title: "Setores",
@@ -23,7 +24,7 @@ export default async function SectorManagementPage() {
           </h2>
         </div>{" "}
         <Button size={"lg"} asChild>
-          <Link href={"/management/sectors/create"}>
+          <Link href={companyPath(manager.company.slug, "/management/sectors/create")}>
             Adicionar Setor <Plus />
           </Link>
         </Button>

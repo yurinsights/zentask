@@ -28,12 +28,15 @@ import {
   SelectContent,
   SelectItem,
 } from "@/components/ui/select";
+import { useRouter } from "next/navigation";
+import { companyPath } from "@/utils/company-path";
 
 type Props = {
   roles: { id: string; name: string }[];
   jobRoles: { id: string; name: string }[];
   companyId: string;
   sectors: { id: string; name: string }[];
+  companySlug: string;
 };
 
 export function InviteCollaboratorForm({
@@ -41,6 +44,7 @@ export function InviteCollaboratorForm({
   jobRoles,
   companyId,
   sectors,
+  companySlug,
 }: Props) {
   const form = useForm<InviteCollaboratorValues>({
     resolver: zodResolver(inviteCollaboratorSchema),
@@ -53,6 +57,8 @@ export function InviteCollaboratorForm({
       companyId,
     },
   });
+
+  const router = useRouter();
 
   async function onSubmit(values: InviteCollaboratorValues) {
     try {
@@ -69,6 +75,7 @@ export function InviteCollaboratorForm({
       }
 
       toast.success("Convite enviado com sucesso!");
+      router.push(companyPath(companySlug, "/management/collaborators"));
       form.reset({ ...form.getValues(), companyId });
     } catch (err) {
       toast.error(

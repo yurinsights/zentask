@@ -5,6 +5,7 @@ import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { getCollaboratorsForTable } from "@/helpers/services/collaborators/get-collaborators";
 import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
 import { listSectors } from "@/helpers/services/get-sectors";
+import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 
 import { Metadata } from "next";
@@ -17,7 +18,7 @@ export default async function CollaboratorsPage() {
   const manager = await getServerUser();
   const rows = await getCollaboratorsForTable(manager.companyId);
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
-  const sectors = await listSectors(manager.companyId)
+  const sectors = await listSectors(manager.companyId);
 
   return (
     <div className="grid gap-6">
@@ -29,7 +30,12 @@ export default async function CollaboratorsPage() {
           </h2>
         </div>
         <Button size={"lg"} asChild>
-          <Link href={"/management/collaborators/create"}>
+          <Link
+            href={companyPath(
+              manager.company.slug,
+              "/management/collaborators/create",
+            )}
+          >
             Adicionar Colaborador <Plus />
           </Link>
         </Button>

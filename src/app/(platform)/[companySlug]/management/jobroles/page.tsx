@@ -3,6 +3,7 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { JobRoleTable } from "@/features/job-roles/job-role-table";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { getJobRolesForTable } from "@/helpers/services/get-job-roles";
+import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -23,7 +24,7 @@ export default async function JobRoleManagementPage() {
           </h2>
         </div>
         <Button asChild size={"lg"}>
-          <Link href={"/management/jobroles/create"}>
+          <Link href={companyPath(manager.company.slug, "/management/jobroles/create")}>
             Adicionar novo cargo <Plus />
           </Link>
         </Button>
