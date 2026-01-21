@@ -47,7 +47,7 @@ export function SignInForm() {
       password: values.password,
       fetchOptions: {
         onSuccess: () => {
-          router.push("/dashboard");
+          router.push("/post-login");
         },
         onError: (ctx) => {
           if (ctx.error.code === "INVALID_EMAIL_OR_PASSWORD") {

@@ -59,7 +59,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
           <NavUser user={user} />
         </SidebarHeader>
         <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
-          <NavMain items={filteredNav} />
+          <NavMain items={filteredNav} userCompanySlug={user.company.slug} />
         </SidebarContent>
         <SidebarFooter className="px-0.5 pb-5 md:px-1.5 md:pb-3">
           <SidebarMenu>

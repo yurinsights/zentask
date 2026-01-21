@@ -21,24 +21,34 @@ import {
 
 import { cn } from "@/lib/utils";
 import type { NavItem } from "@/types/navigation";
+import { companyPath } from "@/utils/company-path";
 
-export function NavMain({ items }: { items: NavItem[] }) {
+interface NavMainProps {
+  items: NavItem[];
+  userCompanySlug: string;
+}
+
+export function NavMain({ items, userCompanySlug }: NavMainProps) {
   const pathname = usePathname();
+
+  const buildUrl = (path: string) => companyPath(userCompanySlug, path);
 
   return (
     <SidebarGroup>
       <SidebarMenu className="space-y-1">
-        {items.map(item => {
+        {items.map((item) => {
           const hasSubItems = !!item.items?.length;
 
-          const isActive = item.url
-            ? pathname === item.url || pathname.startsWith(item.url + "/")
-            : item.items?.some(sub =>
-                pathname === sub.url ||
-                pathname.startsWith(sub.url + "/")
+          const itemUrl = item.url ? buildUrl(item.url) : undefined;
+          const isActive = itemUrl
+            ? pathname === itemUrl || pathname.startsWith(itemUrl + "/")
+            : item.items?.some(
+                (sub) =>
+                  pathname === buildUrl(sub.url!) ||
+                  pathname.startsWith(buildUrl(sub.url!) + "/"),
               );
 
-          if (!hasSubItems && item.url) {
+          if (!hasSubItems && itemUrl) {
             return (
               <SidebarMenuItem key={item.title}>
                 <SidebarMenuButton
@@ -47,11 +57,11 @@ export function NavMain({ items }: { items: NavItem[] }) {
                   className={cn(
                     "py-4.5 cursor-pointer transition-all",
                     isActive &&
-                      "bg-primary text-white font-semibold hover:bg-primary/90"
+                      "bg-primary text-white font-semibold hover:bg-primary/90",
                   )}
                 >
-                  <Link href={item.url}>
-                    {item.icon && <item.icon />}
+                  <Link href={itemUrl}>
+                    {item.icon && <item.icon className="mr-2" />}
                     <span>{item.title}</span>
                   </Link>
                 </SidebarMenuButton>
@@ -62,7 +72,6 @@ export function NavMain({ items }: { items: NavItem[] }) {
           return (
             <Collapsible
               key={item.title}
-              asChild
               defaultOpen={isActive}
               className="group/collapsible"
             >
@@ -70,9 +79,9 @@ export function NavMain({ items }: { items: NavItem[] }) {
                 <CollapsibleTrigger asChild>
                   <SidebarMenuButton
                     tooltip={item.title}
-                    className="cursor-pointer transition-all"
+                    className="cursor-pointer transition-all flex items-center"
                   >
-                    {item.icon && <item.icon />}
+                    {item.icon && <item.icon className="mr-2" />}
                     <span>{item.title}</span>
                     <ChevronRight className="ml-auto transition-all group-data-[state=open]/collapsible:rotate-90" />
                   </SidebarMenuButton>
@@ -80,21 +89,23 @@ export function NavMain({ items }: { items: NavItem[] }) {
 
                 <CollapsibleContent>
                   <SidebarMenuSub>
-                    {item.items?.map(subItem => {
+                    {item.items?.map((subItem) => {
+                      const subUrl = buildUrl(subItem.url!);
                       const subActive =
-                        pathname === subItem.url ||
-                        pathname.startsWith(subItem.url + "/");
+                        pathname === subUrl ||
+                        pathname.startsWith(subUrl + "/");
 
                       return (
                         <SidebarMenuSubItem key={subItem.title}>
                           <SidebarMenuSubButton
                             asChild
                             className={cn(
+                              "w-full",
                               subActive &&
-                                "bg-primary/10 text-primary font-medium"
+                                "bg-primary/10 text-primary font-medium",
                             )}
                           >
-                            <Link href={subItem.url!}>
+                            <Link href={subUrl}>
                               <span>{subItem.title}</span>
                             </Link>
                           </SidebarMenuSubButton>
