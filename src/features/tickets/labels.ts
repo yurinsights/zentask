@@ -1,7 +1,7 @@
 export const TICKET_STATUS_LABELS: Record<string, string> = {
   open: "Aberto",
   in_progress: "Em andamento",
-  closed: "Fechado",
+  closed: "Finalizado",
 };
 
 export const TICKET_PRIORITY_LABELS: Record<string, string> = {
