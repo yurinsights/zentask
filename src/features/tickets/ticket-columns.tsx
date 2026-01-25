@@ -7,6 +7,7 @@ import {
   STATUS_COLOR,
   PRIORITY_COLOR,
 } from "./labels";
+import { TicketDialog } from "./ticket-dialog";
 
 function Dot({ color }: { color: string }) {
   return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} />;
@@ -21,6 +22,9 @@ export function getTicketColumns(): ColumnDef<TicketRow>[] {
     {
       accessorKey: "description",
       header: "Descrição",
+      cell: ({ row }) => (
+        <TicketDialog description={row.original.description} />
+      ),
     },
     {
       accessorKey: "status",
@@ -33,7 +37,6 @@ export function getTicketColumns(): ColumnDef<TicketRow>[] {
         return (
           <div className="flex items-center gap-2">
             <Badge variant="outline">
-              {" "}
               <Dot color={color} />
               {label}
             </Badge>
