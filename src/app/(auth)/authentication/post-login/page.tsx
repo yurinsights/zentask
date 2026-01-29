@@ -1,8 +1,10 @@
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+export const dynamic = "force-dynamic";
+
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { redirect } from "next/navigation";
 
 export default async function Page() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
 
   const companySlug = user.company.slug;
 

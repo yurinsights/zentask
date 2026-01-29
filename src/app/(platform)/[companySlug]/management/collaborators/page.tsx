@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
 import { UserTable } from "@/features/users/user-table";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { getCollaboratorsForTable } from "@/helpers/services/collaborators/get-collaborators";
 import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
 import { listSectors } from "@/helpers/services/get-sectors";
@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   title: "Chamados",
 };
 export default async function CollaboratorsPage() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
   const rows = await getCollaboratorsForTable(manager.companyId);
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
   const sectors = await listSectors(manager.companyId);

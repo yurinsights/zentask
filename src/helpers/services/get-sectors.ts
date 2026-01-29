@@ -1,9 +1,9 @@
 import { db } from "@/db";
-import { getServerUser } from "../server/user/get-server-user";
 import { sectorTable, ticketTable, userTable } from "@/db/schema";
 
 import { eq, sql, and } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { requireServerUser } from "../server/user/require-server-user";
 
 export async function listSectors(companyId: string) {
   return db.query.sectorTable.findMany({
@@ -38,7 +38,7 @@ export async function listSectorsWithStats(companyId: string) {
   return rows;
 }
 export async function getSectors() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
   return listSectorsWithStats(user.companyId);
 }
 export function getSectorsForTable(companyId: string) {

@@ -1,9 +1,9 @@
 import { db } from "@/db";
-import { getServerUser } from "../../server/user/get-server-user";
 import { eq } from "drizzle-orm";
 import { userTable } from "@/db/schema";
 import { mapCollaboratorToUserRow } from "./collaborators-mapper";
 import { unstable_cache } from "next/cache";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export async function listCollaborators(companyId: string) {
   return db.query.userTable.findMany({
@@ -18,7 +18,7 @@ export async function listCollaborators(companyId: string) {
   });
 }
 export async function getCollaborators() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
 
   return listCollaborators(user.companyId);
 }

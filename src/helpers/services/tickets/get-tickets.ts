@@ -1,9 +1,9 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
-import { getServerUser } from "../../server/user/get-server-user";
 import { unstable_cache } from "next/cache";
 import { mapTicketsToRows } from "./tickets-mapper";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export const listTickets = async (companyId: string, userId?: string) => {
   return db.query.ticketTable.findMany({
@@ -24,7 +24,7 @@ export const listTickets = async (companyId: string, userId?: string) => {
 };
 
 export const getTickets = async () => {
-  const user = await getServerUser();
+  const user = await requireServerUser();
   return listTickets(user.companyId, user.id);
 };
 

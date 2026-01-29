@@ -4,7 +4,7 @@ import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppSidebar } from "@/components/common/sidebar/app-sidebar";
 import { SiteHeader } from "@/components/common/sidebar/site-header";
 import { ThemeProvider } from "@/components/ui/theme-provider";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export const metadata: Metadata = {
    title: {
@@ -20,7 +20,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const user = await getServerUser();
+  const user = await requireServerUser();
   return (
     <ThemeProvider
       attribute="class"

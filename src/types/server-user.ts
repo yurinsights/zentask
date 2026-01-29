@@ -18,8 +18,8 @@ export type ServerUser = {
     imageUrl?: string | null;
   };
 
-  sector?: {
+  sector: {
     id: string;
     name: string;
-  }
+  } | null;
 };

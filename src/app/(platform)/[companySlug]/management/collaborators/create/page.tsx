@@ -1,4 +1,3 @@
-import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
 import { getSectors } from "@/helpers/services/get-sectors";
 import { Metadata } from "next";
@@ -7,13 +6,14 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export const metadata: Metadata = {
   title: "Criar Colaborador",
 };
 
 export default async function CreateCollaboratorPage() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
   const sectors = await getSectors();
   return (

@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
 import { TicketsTable } from "@/features/tickets/ticket-table";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
 
   const rows = await getTicketsForTable(user.companyId, user.id);
   return (
