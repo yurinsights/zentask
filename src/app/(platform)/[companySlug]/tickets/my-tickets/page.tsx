@@ -3,6 +3,7 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { TicketsTable } from "@/features/tickets/ticket-table";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
+import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -25,13 +26,13 @@ export default async function Page() {
           </h2>
         </div>{" "}
         <Button size={"lg"} asChild>
-          <Link href={"/management/sectors/create"}>
+          <Link href={companyPath(user.company.slug, "/tickets/new")}>
             Criar Chamado <Plus />
           </Link>
         </Button>
       </div>
 
-       <TicketsTable data={rows} manager={user} />
+      <TicketsTable data={rows} manager={user} />
     </div>
   );
 }

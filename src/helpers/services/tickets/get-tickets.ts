@@ -41,8 +41,9 @@ export const getTicketsForTable = async (
     {
       tags: [
         `tickets:${companyId}`,
-        userId ? `itickets:${companyId}:${userId}` : `tickets:${companyId}:all`,
+        ...(userId ? [`tickets:${companyId}:user:${userId}`] : []),
       ],
     },
   )();
 };
+
