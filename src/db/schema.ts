@@ -85,7 +85,7 @@ export const userTable = pgTable(
     name: text("name").notNull(),
     email: text("email").notNull(),
     companyId: text("company_id").notNull(),
-    sectorId: text("sector_id").notNull(),
+    sectorId: text("sector_id"),
     roleId: text("role_id").notNull(),
     jobRoleId: text("job_role_id").notNull(),
 
@@ -123,6 +123,7 @@ export const inviteTable = pgTable(
 
 export const ticketTable = pgTable("ticket", {
   id: text("id").primaryKey(),
+  ticketNumber: text("ticket_number").unique(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   status: text("status").notNull(),

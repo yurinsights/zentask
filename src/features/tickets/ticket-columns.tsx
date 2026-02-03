@@ -8,24 +8,38 @@ import {
   PRIORITY_COLOR,
 } from "./labels";
 import { TicketDialog } from "./ticket-dialog";
+import { ServerUser } from "@/types/server-user";
+import { TicketActionsDropdown } from "./_components/actions";
+
+export interface Technician {
+  id: string;
+  name: string;
+}
 
 function Dot({ color }: { color: string }) {
   return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} />;
 }
 
-export function getTicketColumns(): ColumnDef<TicketRow>[] {
-  return [
+export function getTicketColumns(
+  currentUser: ServerUser,
+  technicians: Technician[],
+) {
+  const columns: ColumnDef<TicketRow>[] = [
+    {
+      accessorKey: "ticketNumber",
+      header: "N° do Ticket",
+    },
     {
       accessorKey: "title",
       header: "Título",
-    },
-    {
-      accessorKey: "description",
-      header: "Descrição",
       cell: ({ row }) => (
-        <TicketDialog description={row.original.description} />
+        <TicketDialog
+          title={row.original.title}
+          description={row.original.description}
+        />
       ),
     },
+
     {
       accessorKey: "status",
       header: "Status",
@@ -71,9 +85,35 @@ export function getTicketColumns(): ColumnDef<TicketRow>[] {
       header: "Criado por",
     },
     {
+      accessorKey: "assignedTo",
+      header: "Atendido por",
+    },
+    {
       accessorKey: "createdAt",
       header: "Criado em",
       cell: ({ row }) => new Date(row.original.createdAt).toLocaleDateString(),
     },
+    {
+      accessorKey: "finishedAt",
+      header: "Finalizado em",
+      cell: ({ row }) =>
+        row.original.finishedAt
+          ? new Date(row.original.finishedAt).toLocaleDateString()
+          : "-",
+    },
   ];
+
+  if (currentUser.permissions.includes("ticket:assign")) {
+    columns.push({
+      id: "actions",
+      header: "Ações",
+      cell: ({ row }) => (
+        <TicketActionsDropdown
+          ticketId={row.original.id}
+          technicians={technicians}
+        />
+      ),
+    });
+  }
+  return columns;
 }

@@ -12,7 +12,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 
 export const metadata: Metadata = {
-  title: "Chamados",
+  title: "Colaboradores",
 };
 export default async function CollaboratorsPage() {
   const manager = await requireServerUser();

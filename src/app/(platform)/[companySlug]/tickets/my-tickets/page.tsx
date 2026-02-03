@@ -32,7 +32,11 @@ export default async function Page() {
         </Button>
       </div>
 
-      <TicketsTable data={rows} manager={user} />
+      {rows.length > 0 ? (
+        <TicketsTable data={rows} manager={user} />
+      ) : (
+        <p className="text-muted-foreground">Você não criou nenhum chamado.</p>
+      )}
     </div>
   );
 }

@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
 import { TicketsTable } from "@/features/tickets/ticket-table";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { getTechnicians } from "@/helpers/services/get-technician";
 import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
@@ -16,6 +17,10 @@ export default async function Page() {
   const manager = await requireServerUser();
 
   const rows = await getTicketsForTable(manager.companyId);
+  const technicians = manager.permissions.includes("ticket:assign")
+    ? await getTechnicians()
+    : undefined;
+    
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -32,7 +37,7 @@ export default async function Page() {
         </Button>
       </div>
 
-      <TicketsTable data={rows} manager={manager} />
+      <TicketsTable data={rows} manager={manager} tecnicians={technicians} />
     </div>
   );
 }

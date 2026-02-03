@@ -38,11 +38,23 @@ export const createTicket = actionClient
       });
     }
 
+    const lastTicket = await db.query.ticketTable.findFirst({
+      where: (t, { eq }) => eq(t.companyId, user.companyId),
+      orderBy: (t, { desc }) => desc(t.createdAt),
+    });
+
+    const lastNumber = lastTicket
+      ? Number(lastTicket.ticketNumber?.replace("TCKT-", ""))
+      : 0;
+
+    const ticketNumber = `TCKT-${lastNumber + 1}`;
+
     await db
       .insert(ticketTable)
       .values({
         id: randomUUID(),
         title,
+        ticketNumber,
         description,
         companyId: user.companyId,
         sectorId: user.sectorId,

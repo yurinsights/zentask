@@ -9,22 +9,35 @@ import {
 } from "@/components/ui/dialog";
 
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 type Props = {
   description: string;
+  title?: string;
 };
 
-export function TicketDialog({ description }: Props) {
+export function TicketDialog({ description, title }: Props) {
   const [openDialog, setOpenDialog] = useState(false);
 
   return (
     <>
-      <Button variant="link" className="p-0" onClick={() => setOpenDialog(true)}>Ver descrição</Button>
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <Button
+            variant="link"
+            className="px-0"
+            onClick={() => setOpenDialog(true)}
+          >
+            {title}
+          </Button>
+        </TooltipTrigger>
+        <TooltipContent>Ver descrição</TooltipContent>
+      </Tooltip>
 
       <Dialog open={openDialog} onOpenChange={setOpenDialog}>
         <DialogContent className="p-0 gap-0">
           <DialogHeader className="border-b py-5 px-6">
-            <DialogTitle>Editar Usuário</DialogTitle>
+            <DialogTitle>Descrição do chamado</DialogTitle>
           </DialogHeader>
           <div className="p-6">
             <p>{description}</p>

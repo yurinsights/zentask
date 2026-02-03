@@ -1,5 +1,3 @@
-export const dynamic = "force-dynamic";
-
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { redirect } from "next/navigation";
 

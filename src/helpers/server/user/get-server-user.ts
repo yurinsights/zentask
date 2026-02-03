@@ -48,7 +48,7 @@ export async function getServerUser(): Promise<ServerUser | null> {
     email: dbUser.email,
     image: dbUser.image ?? "",
     companyId: dbUser.companyId,
-    sectorId: dbUser.sectorId,
+    sectorId: dbUser.sectorId || null,
     jobRoleId: dbUser.jobRoleId,
     roleId: dbUser.roleId,
     permissions,

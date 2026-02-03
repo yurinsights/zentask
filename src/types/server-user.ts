@@ -7,7 +7,7 @@ export type ServerUser = {
   image: string;
   companyId: string;
   roleId: string;
-  sectorId: string;
+  sectorId: string | null;
   jobRoleId: string,
   permissions: PermissionKey[];
 
