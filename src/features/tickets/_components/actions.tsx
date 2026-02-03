@@ -65,7 +65,7 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
           </Button>
         </DropdownMenuTrigger>
 
-        <DropdownMenuContent>
+        <DropdownMenuContent align="end">
           <DropdownMenuGroup>
             <DropdownMenuItem onClick={() => setOpen(true)}>
               Atribuir chamado

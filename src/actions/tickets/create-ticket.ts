@@ -5,6 +5,7 @@ import { ticketTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
 import { randomUUID } from "crypto";
+import { desc, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import z from "zod";
@@ -38,16 +39,39 @@ export const createTicket = actionClient
       });
     }
 
-    const lastTicket = await db.query.ticketTable.findFirst({
-      where: (t, { eq }) => eq(t.companyId, user.companyId),
-      orderBy: (t, { desc }) => desc(t.createdAt),
-    });
+    const [row] = await db
+      .select({
+        seq: sql<number>`
+          CAST(
+            NULLIF(
+              REGEXP_REPLACE(${ticketTable.ticketNumber}, '\\D', '', 'g'),
+              ''
+            ) AS INTEGER
+          )
+        `,
+      })
+      .from(ticketTable)
+      .where(eq(ticketTable.companyId, user.companyId))
+      .orderBy(
+        desc(sql`
+          CAST(
+            NULLIF(
+              REGEXP_REPLACE(${ticketTable.ticketNumber}, '\\D', '', 'g'),
+              ''
+            ) AS INTEGER
+          )
+        `),
+      )
+      .limit(1);
 
-    const lastNumber = lastTicket
-      ? Number(lastTicket.ticketNumber?.replace("TCKT-", ""))
-      : 0;
-
+    const lastNumber = row?.seq ?? 0;
     const ticketNumber = `TCKT-${lastNumber + 1}`;
+
+    if (!ticketNumber) {
+      return returnValidationErrors(inputSchema, {
+        _errors: ["Não foi possível gerar o número do chamado"],
+      });
+    }
 
     await db
       .insert(ticketTable)
