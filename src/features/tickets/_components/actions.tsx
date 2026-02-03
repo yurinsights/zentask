@@ -23,6 +23,10 @@ import { toast } from "sonner";
 interface Technician {
   id: string;
   name: string;
+  jobrole?: {
+    id: string;
+    name: string;
+  };
 }
 
 interface Props {
@@ -96,7 +100,12 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
                       className="ml-4"
                       onCheckedChange={() => toggleTechnician(tech.id)}
                     />
-                    <span className="text-sm font-medium">{tech.name}</span>
+                    <div className="grid">
+                      <span className="text-md font-medium">{tech.name}</span>
+                      <span className="text-xs text-muted-foreground">
+                        {tech.jobrole?.name ?? "Sem cargo"}
+                      </span>
+                    </div>
                   </label>
                 </div>
               );

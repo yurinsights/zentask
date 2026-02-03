@@ -8,16 +8,11 @@ export async function listTechnicians(companyId: string) {
 
   if (!technicianRole) return [];
 
-  return db.query.userTable.findMany({
+  const users = await db.query.userTable.findMany({
     where: (user, { eq, and }) =>
       and(eq(user.companyId, companyId), eq(user.roleId, technicianRole.id)),
     with: {
-      role: {
-        columns: {
-          id: true,
-          name: true,
-        },
-      },
+      jobRole: true,
     },
     columns: {
       id: true,
@@ -26,6 +21,12 @@ export async function listTechnicians(companyId: string) {
     },
     orderBy: (user, { asc }) => [asc(user.name)],
   });
+
+  return users.map((u) => ({
+    id: u.id,
+    name: u.name,
+    jobrole: u.jobRole, 
+  }));
 }
 
 export async function getTechnicians() {
