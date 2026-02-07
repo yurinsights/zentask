@@ -87,6 +87,7 @@ export function getTicketColumns(
     {
       accessorKey: "assignedTo",
       header: "Atendido por",
+      cell: ({ row }) => row.original.assignedTo ?? "-",
     },
     {
       accessorKey: "createdAt",

@@ -1,10 +1,9 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { z }from "zod";
+import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +22,8 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
-import { authClient } from "@/lib/auth-client";
+import { useState } from "react";
+import { signIn } from "@/actions/authentication";
 
 const formSchema = z.object({
   email: z.email("Insira um e-mail válido"),
@@ -32,7 +32,7 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 export function SignInForm() {
-  const router = useRouter();
+  const [isLoading, setIsLoading] = useState(false);
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -42,24 +42,12 @@ export function SignInForm() {
   });
 
   async function onSubmit(values: FormValues) {
-    await authClient.signIn.email({
-      email: values.email,
-      password: values.password,
-      fetchOptions: {
-        onSuccess: () => {
-          router.push("/post-login");
-        },
-        onError: (ctx) => {
-          if (ctx.error.code === "INVALID_EMAIL_OR_PASSWORD") {
-            toast.error("E-mail ou senha inválidos");
-            return form.setError("email", {
-              message: "E-mail ou senha inválidos",
-            });
-          }
-          toast.error(ctx.error.message);
-        },
-      },
-    });
+    setIsLoading(true);
+    const result = await signIn(values.email, values.password);
+
+    if (!result.ok) {
+      toast.error("E-mail ou senha inválidos");
+    }
   }
   return (
     <>
@@ -103,8 +91,12 @@ export function SignInForm() {
               />
             </CardContent>
             <CardFooter className="flex-col gap-2">
-              <Button type="submit" className="w-full">
-                Entrar
+              <Button
+                type="submit"
+                disabled={isLoading}
+                className="w-full"
+              >
+                {isLoading ? "Verificando credenciais..." : "Entrar"}
               </Button>
             </CardFooter>
           </form>

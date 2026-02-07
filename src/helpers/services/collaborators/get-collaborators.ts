@@ -29,9 +29,9 @@ export function getCollaboratorsForTable(companyId: string) {
       const collaborators = await listCollaborators(companyId);
       return collaborators.map(mapCollaboratorToUserRow);
     },
-    ["collaborators", companyId],
+    ["collaborators", `company:${companyId}`], 
     {
-      tags: ["collaborators"],
+      tags: [`collaborators:${companyId}`],
     }
   )();
 }
