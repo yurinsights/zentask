@@ -51,7 +51,6 @@ export function InviteCollaboratorForm({
     defaultValues: {
       name: "",
       email: "",
-      sectorId: "",
       roleId: "",
       jobRoleId: "",
       companyId,

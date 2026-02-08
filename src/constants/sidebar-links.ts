@@ -20,7 +20,7 @@ export const navMain: NavItem[] = [
     items: [
       {
         title: "Todos os chamados",
-        url: "/tickets",
+        url: "/tickets/all-tickets",
         permissions: ["ticket:assign"],
       },
       {
@@ -30,7 +30,7 @@ export const navMain: NavItem[] = [
       },
       {
         title: "Meus chamados",
-        url: "/tickets/assigned",
+        url: "/tickets/my-tickets",
         permissions: ["ticket:view"],
       },
     ],

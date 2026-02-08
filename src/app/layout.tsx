@@ -1,9 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
-  title: "Create Next App",
+  title: {
+    default: "ZenTask - Sistema de Chamados",
+    template: "%s | ZenTask - Sistema de Chamados",
+  },
   description:
     "Sistema de chamados de manutenção com fluxo de trabalho, técnicos, histórico e dashboards.",
 };

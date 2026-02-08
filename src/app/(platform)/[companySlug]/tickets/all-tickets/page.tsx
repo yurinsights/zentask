@@ -1,8 +1,10 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
 import { TicketsTable } from "@/features/tickets/ticket-table";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { getTechnicians } from "@/helpers/services/get-technician";
 import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
+import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
@@ -12,9 +14,13 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
 
   const rows = await getTicketsForTable(manager.companyId);
+  const technicians = manager.permissions.includes("ticket:assign")
+    ? await getTechnicians()
+    : undefined;
+    
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -25,13 +31,13 @@ export default async function Page() {
           </h2>
         </div>{" "}
         <Button size={"lg"} asChild>
-          <Link href={"/management/sectors/create"}>
+          <Link href={companyPath(manager.company.slug, "/tickets/new")}>
             Criar Chamado <Plus />
           </Link>
         </Button>
       </div>
 
-      <TicketsTable data={rows} manager={manager} />
+      <TicketsTable data={rows} manager={manager} tecnicians={technicians} />
     </div>
   );
 }

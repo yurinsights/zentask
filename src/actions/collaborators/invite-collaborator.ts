@@ -4,17 +4,17 @@ import { db } from "@/db";
 import { inviteTable } from "@/db/schema";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { inviteCollaboratorSchema } from "./schema";
 import { randomUUID } from "crypto";
 import { addDays } from "date-fns";
 import { sendInviteEmail } from "@/lib/email/send-invite";
 import { returnValidationErrors } from "next-safe-action";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export const inviteCollaborator = actionClient
   .inputSchema(inviteCollaboratorSchema)
   .action(async ({ parsedInput }) => {
-    const manager = await getServerUser();
+    const manager = await requireServerUser();
 
     if (!(await can(manager.id, "user:manage", { companyId: manager.companyId }))) {
       returnValidationErrors(inviteCollaboratorSchema, {

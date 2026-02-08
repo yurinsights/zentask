@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
 import { JobRoleTable } from "@/features/job-roles/job-role-table";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { getJobRolesForTable } from "@/helpers/services/get-job-roles";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   title: "Cargos",
 };
 export default async function JobRoleManagementPage() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
   const rows = await getJobRolesForTable(manager.companyId);
   return (
     <div className="space-y-6">

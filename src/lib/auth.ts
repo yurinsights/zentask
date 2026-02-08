@@ -3,6 +3,7 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
 import { db } from "@/db";
 import * as schema from "@/db/schema";
+import { nextCookies } from "better-auth/next-js";
 
 export const auth = betterAuth({
   emailAndPassword: {
@@ -25,4 +26,5 @@ export const auth = betterAuth({
     modelName: "verificationTable",
   },
   secret: process.env.BETTER_AUTH_SECRET,
+   plugins: [nextCookies()] 
 });

@@ -1,8 +1,8 @@
 import { db } from "@/db";
-import { getServerUser } from "../server/user/get-server-user";
 import { eq } from "drizzle-orm";
 import { jobRoleTable } from "@/db/schema";
 import { unstable_cache } from "next/cache";
+import { requireServerUser } from "../server/user/require-server-user";
 
 export async function listJobRoles(companyId: string) {
   return db.query.jobRoleTable.findMany({
@@ -11,7 +11,7 @@ export async function listJobRoles(companyId: string) {
   });
 }
 export async function getJobRoles() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
   return listJobRoles(user.companyId);
 }
 

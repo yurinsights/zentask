@@ -4,11 +4,11 @@ import { actionClient } from "@/lib/action-client";
 import { db } from "@/db";
 import { userTable } from "@/db/schema";
 import { eq } from "drizzle-orm";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { can } from "@/lib/can";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { returnValidationErrors } from "next-safe-action";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 const deactivateUserSchema = z.object({
   id: z.string().uuid(),
@@ -17,7 +17,7 @@ const deactivateUserSchema = z.object({
 export const deactivateCollaborator = actionClient
   .inputSchema(deactivateUserSchema)
   .action(async ({ parsedInput }) => {
-    const manager = await getServerUser();
+    const manager = await requireServerUser();
 
     if (
       !(await can(manager.id, "user:manage", {

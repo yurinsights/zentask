@@ -1,10 +1,10 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export async function SiteHeader() {
-  const user = await getServerUser();
+  const user = await requireServerUser();
 
   return (
     <header className="bg-sidebar flex h-(--header-height) shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-(--header-height)">

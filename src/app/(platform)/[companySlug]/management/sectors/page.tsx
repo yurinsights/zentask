@@ -5,14 +5,14 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { SectorTable } from "@/features/sectors/sector-table";
 import { getSectorsForTable } from "@/helpers/services/get-sectors";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { companyPath } from "@/utils/company-path";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export const metadata: Metadata = {
   title: "Setores",
 };
 export default async function SectorManagementPage() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
   const rows = await getSectorsForTable(manager.companyId);
   return (
     <div className="space-y-6">
