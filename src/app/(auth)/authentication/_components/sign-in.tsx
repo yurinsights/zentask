@@ -24,6 +24,7 @@ import {
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
 import { signIn } from "@/actions/authentication";
+import { Spinner } from "@/components/ui/spinner";
 
 const formSchema = z.object({
   email: z.email("Insira um e-mail válido"),
@@ -91,12 +92,9 @@ export function SignInForm() {
               />
             </CardContent>
             <CardFooter className="flex-col gap-2">
-              <Button
-                type="submit"
-                disabled={isLoading}
-                className="w-full"
-              >
-                {isLoading ? "Verificando credenciais..." : "Entrar"}
+              <Button type="submit" disabled={isLoading} className="w-full">
+                {isLoading && <Spinner />}{" "}
+                Entrar
               </Button>
             </CardFooter>
           </form>
