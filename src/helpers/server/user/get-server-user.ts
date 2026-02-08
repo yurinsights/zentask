@@ -1,5 +1,5 @@
 import { headers } from "next/headers";
-import { redirect } from "next/navigation";
+import { unstable_noStore as noStore } from "next/cache";
 import { and, eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
@@ -13,14 +13,14 @@ import {
 import type { ServerUser } from "@/types/server-user";
 import type { PermissionKey } from "@/types/permissions";
 
-export async function getServerUser(): Promise<ServerUser> {
+export async function getServerUser(): Promise<ServerUser | null> {
+  noStore();
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  if (!session?.user) {
-    redirect("/authentication");
-  }
+  if (!session?.user) return null;
 
   const dbUser = await db.query.userTable.findFirst({
     where: and(eq(user.id, session.user.id), eq(user.isActive, true)),
@@ -32,15 +32,7 @@ export async function getServerUser(): Promise<ServerUser> {
     },
   });
 
-  if (!dbUser) {
-    redirect("/authentication");
-  }
-  if (!dbUser.isActive) {
-    redirect("/inactive");
-  }
-  if (!dbUser.companyId || !dbUser.roleId) {
-    throw new Error("Usuário sem empresa ou role");
-  }
+  if (!dbUser || !dbUser.company || !dbUser.roleId) return null;
 
   const rows = await db
     .select({ key: permission.key })
@@ -56,21 +48,23 @@ export async function getServerUser(): Promise<ServerUser> {
     email: dbUser.email,
     image: dbUser.image ?? "",
     companyId: dbUser.companyId,
-    sectorId: dbUser.sectorId ?? "",
-    jobRoleId: dbUser.jobRoleId ?? "",
+    sectorId: dbUser.sectorId || null,
+    jobRoleId: dbUser.jobRoleId,
     roleId: dbUser.roleId,
     permissions,
 
     company: {
-      id: dbUser.company!.id,
-      name: dbUser.company!.name,
-      slug: dbUser.company!.slug,
-      imageUrl: dbUser.company!.imageUrl,
+      id: dbUser.company.id,
+      name: dbUser.company.name,
+      slug: dbUser.company.slug,
+      imageUrl: dbUser.company.imageUrl,
     },
 
-    sector: {
-      id: dbUser.sector!.id,
-      name: dbUser.sector!.name,
-    },
+    sector: dbUser.sector
+      ? {
+          id: dbUser.sector.id,
+          name: dbUser.sector.name,
+        }
+      : null,
   };
 }

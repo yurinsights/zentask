@@ -5,12 +5,7 @@ import { inviteTable, userTable } from "@/db/schema";
 import { actionClient } from "@/lib/action-client";
 import { eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import z from "zod";
-
-export const acceptInviteSchema = z.object({
-  token: z.string(),
-  name: z.string().min(2),
-});
+import { acceptInviteSchema } from "./accept-invite-schema";
 
 export const acceptInvite = actionClient
   .inputSchema(acceptInviteSchema)

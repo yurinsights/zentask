@@ -1,7 +1,7 @@
 export const TICKET_STATUS_LABELS: Record<string, string> = {
-  open: "Aberto",
-  in_progress: "Em andamento",
-  closed: "Fechado",
+  OPEN: "Aberto",
+  IN_PROGRESS: "Em andamento",
+  DONE: "Finalizado",
 };
 
 export const TICKET_PRIORITY_LABELS: Record<string, string> = {
@@ -11,9 +11,9 @@ export const TICKET_PRIORITY_LABELS: Record<string, string> = {
 };
 
 export const STATUS_COLOR: Record<string, string> = {
-  open: "bg-yellow-500",
-  in_progress: "bg-blue-500",
-  closed: "bg-green-600",
+  OPEN: "bg-yellow-500",
+  IN_PROGRESS: "bg-blue-500",
+  DONE: "bg-green-600",
 };
 
 export const PRIORITY_COLOR: Record<string, string> = {

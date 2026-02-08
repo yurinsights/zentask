@@ -1,12 +1,12 @@
 import { HeadingTitle } from "@/components/ui/texts";
 import { JobRoleManagementForm } from "../_components/jobrole-management-form";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
 
 export default async function CreateJobRole() {
-  const manager = await getServerUser();
+  const manager = await requireServerUser();
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
