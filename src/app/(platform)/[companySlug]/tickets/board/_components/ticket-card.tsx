@@ -10,6 +10,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { TicketCardActions } from "./ticket-card-actions";
 
 interface TicketCardProps {
   id: string;
@@ -25,8 +26,10 @@ interface TicketCardProps {
 export function TicketsCard({
   status,
   tickets,
+  canChangeStatus,
 }: {
   status: string;
+  canChangeStatus: boolean;
   tickets: TicketCardProps[];
 }) {
   return (
@@ -81,6 +84,11 @@ export function TicketsCard({
                   value={ticket.description}
                   readOnly
                   className="h-20 pt-4 resize-none"
+                />
+                <TicketCardActions
+                  canChangeStatus={canChangeStatus}
+                  status={status}
+                  ticket={ticket}
                 />
               </DialogContent>
             </Dialog>

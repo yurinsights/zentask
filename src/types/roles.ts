@@ -1,6 +1,6 @@
 import { PermissionKey } from "./permissions";
 
-export const ROLES = {
+export const ROLES: Record<string, PermissionKey[]> = {
   ADMIN: [
     "ticket:create",
     "ticket:view",
@@ -10,7 +10,6 @@ export const ROLES = {
     "ticket:close",
     "user:manage",
   ],
-
   TECHNICIAN: [
     "ticket:create",
     "ticket:view",
@@ -18,6 +17,5 @@ export const ROLES = {
     "ticket:edit",
     "ticket:assign",
   ],
-
   USER: ["ticket:create", "ticket:view"],
-} satisfies Record<string, PermissionKey[]>;
+};

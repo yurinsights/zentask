@@ -3,8 +3,13 @@ import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
 import { desc, inArray } from "drizzle-orm";
 import { TicketsCard } from "./_components/ticket-card";
+import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { can } from "@/lib/can";
 
 export default async function TicketsBoardPage() {
+  const user = await requireServerUser();
+
+  const canChangeStatus = user ? await can(user.id, "ticket:assign") : false;
   const tickets = await db.query.ticketTable.findMany({
     with: {
       company: true,
@@ -44,6 +49,7 @@ export default async function TicketsBoardPage() {
             key={status}
             status={status}
             tickets={ticketsByStatus[status] || []}
+            canChangeStatus={canChangeStatus}
           />
         ))}
       </div>

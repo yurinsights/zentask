@@ -36,6 +36,6 @@ export const deactivateCollaborator = actionClient
       })
       .where(eq(userTable.id, parsedInput.id));
 
-    revalidateTag("collaborators", {});
-    revalidateTag("sectors", {});
+    revalidateTag(`collaborators:${manager.companyId}`, {});
+    revalidateTag(`sectors:${manager.companyId}`, {});
   });
