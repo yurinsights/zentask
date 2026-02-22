@@ -9,9 +9,9 @@ import { can } from "@/lib/can";
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
 
 const allowedTransitions: Record<TicketStatus, TicketStatus[]> = {
-  OPEN: ["IN_PROGRESS"],
-  IN_PROGRESS: ["DONE"],
-  DONE: [],
+  OPEN: ["IN_PROGRESS", "DONE"],
+  IN_PROGRESS: ["DONE", "OPEN"],
+  DONE: ["OPEN", "IN_PROGRESS"],
 };
 
 export async function changeTicketStatus(
@@ -35,12 +35,17 @@ export async function changeTicketStatus(
     companyId: ticket.companyId,
   });
 
+  const currentStatus = ticket.status.toUpperCase() as TicketStatus;
   if (!allowed) throw new Error("Sem permissão para alterar status");
 
-  const currentStatus = ticket.status as TicketStatus;
+  if (!(currentStatus in allowedTransitions)) {
+    throw new Error("Status atual inválido");
+  }
 
-  if (!allowedTransitions[currentStatus]?.includes(newStatus)) {
-    throw new Error("Transição de status inválida");
+  if (!allowedTransitions[currentStatus].includes(newStatus)) {
+    throw new Error(
+      `Transição de status inválida: ${currentStatus} para ${newStatus}`,
+    );
   }
 
   await db

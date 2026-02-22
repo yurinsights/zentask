@@ -1,58 +1,79 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { changeTicketStatus } from "@/actions/tickets/change-ticket-status";
 import { toast } from "sonner";
+import { changeTicketStatus } from "@/actions/tickets/change-ticket-status";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
+import { EllipsisVertical } from "lucide-react";
+
+type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
 
 interface TicketCardActionsProps {
   canChangeStatus: boolean;
   status: string;
   ticket: { id: string };
+  stopPropagation?: boolean;
 }
 
 export const TicketCardActions = ({
   canChangeStatus,
   status,
   ticket,
-}: TicketCardActionsProps) => {
+  stopPropagation = false,
+}: TicketCardActionsProps & { stopPropagation?: boolean }) => {
   const router = useRouter();
 
   if (!canChangeStatus) return null;
 
-  const handleStart = async () => {
+  const handleChangeStatus = async (newStatus: TicketStatus) => {
     try {
-      await changeTicketStatus(ticket.id, "IN_PROGRESS");
+      await changeTicketStatus(ticket.id, newStatus);
       toast.success("Alteração de status realizada com sucesso!");
       router.refresh();
     } catch (err) {
       console.error(err);
+      toast.error("Erro ao alterar status do ticket");
     }
   };
 
-  const handleFinish = async () => {
-    try {
-      await changeTicketStatus(ticket.id, "DONE");
-      toast.success("Finalização de ticket realizada com sucesso!");
-      router.refresh();
-    } catch (err) {
-      console.error(err);
-    }
-  };
+  const statusOptions: { label: string; value: TicketStatus }[] = [
+    { label: "Aberto", value: "OPEN" },
+    { label: "Em andamento", value: "IN_PROGRESS" },
+    { label: "Finalizado", value: "DONE" },
+  ];
 
   return (
-    <div className="flex gap-2 mt-4">
-      {status === "OPEN" && (
-        <Button size="sm" onClick={handleStart}>
-          Iniciar
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button
+          onClick={(e) => stopPropagation && e.stopPropagation()}
+          size="icon"
+          variant="outline"
+        >
+          <EllipsisVertical />
         </Button>
-      )}
-
-      {status === "IN_PROGRESS" && (
-        <Button size="sm" variant="destructive" onClick={handleFinish}>
-          Finalizar
-        </Button>
-      )}
-    </div>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent>
+        {statusOptions
+          .filter((option) => option.value !== status)
+          .map((option) => (
+            <DropdownMenuItem
+              key={option.value}
+              onClick={(e) => {
+                e.stopPropagation();
+                handleChangeStatus(option.value);
+              }}
+            >
+              {option.label}
+            </DropdownMenuItem>
+          ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };

@@ -38,7 +38,7 @@ export function TicketsCard({
         <span
           className={`w-3 h-3 rounded-full ${
             status === "OPEN"
-              ? "bg-red-500"
+              ? "bg-green-500"
               : status === "IN_PROGRESS"
                 ? "bg-yellow-500"
                 : "bg-primary"
@@ -64,32 +64,63 @@ export function TicketsCard({
             <Dialog key={ticket.id}>
               <DialogTrigger asChild>
                 <div className="p-3 border rounded-md transition-all hover:bg-muted-foreground/10 cursor-pointer">
-                  <p className="text-xs text-muted-foreground">
-                    #{ticket.ticketNumber}
-                  </p>
-                  <h3 className="font-medium">{ticket.title}</h3>
+                  <div className="flex items-center justify-between">
+                    <div className="grid gap-0.5">
+                      <p className="text-xs text-muted-foreground">
+                        #{ticket.ticketNumber}
+                      </p>
+                      <h3 className="font-medium">{ticket.title}</h3>
+                    </div>
+                    <TicketCardActions
+                      canChangeStatus={canChangeStatus}
+                      status={status}
+                      ticket={ticket}
+                      stopPropagation={true}
+                    />
+                  </div>
                   <p className="text-sm text-muted-foreground">
                     {ticket.sector.name}
                   </p>
+                  <p className="text-xs text-muted-foreground">
+                    Criado por {ticket.createdBy.name}
+                  </p>
+                  <p className="text-xs text-primary mt-1">
+                    Atendido por{" "}
+                    {ticket.assignments.map((a) => a.user.name).join(", ") ||
+                      "Nenhum"}
+                  </p>
                 </div>
               </DialogTrigger>
+
               <DialogContent>
-                <DialogHeader>
-                  <span className="text-xs text-muted-foreground">
-                    Chamado #{ticket.ticketNumber}
-                  </span>
-                  <DialogTitle>{ticket.title}</DialogTitle>
+                <DialogHeader className="flex flex-row items-center justify-between">
+                  <div className="grid gap-2">
+                    <span className="text-xs text-muted-foreground">
+                      Chamado #{ticket.ticketNumber}
+                    </span>
+                    <DialogTitle>{ticket.title}</DialogTitle>
+                  </div>
+                  <TicketCardActions
+                    canChangeStatus={canChangeStatus}
+                    status={status}
+                    ticket={ticket}
+                  />
                 </DialogHeader>
                 <Textarea
                   value={ticket.description}
                   readOnly
                   className="h-20 pt-4 resize-none"
                 />
-                <TicketCardActions
-                  canChangeStatus={canChangeStatus}
-                  status={status}
-                  ticket={ticket}
-                />
+                <div className="flex flex-row items-center justify-between">
+                  <p className="text-xs text-muted-foreground">
+                    Criado por {ticket.createdBy.name}
+                  </p>
+                  <p className="text-xs text-primary">
+                    Atendido por{" "}
+                    {ticket.assignments.map((a) => a.user.name).join(", ") ||
+                      "Nenhum"}
+                  </p>
+                </div>
               </DialogContent>
             </Dialog>
           ))
