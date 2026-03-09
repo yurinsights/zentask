@@ -32,14 +32,26 @@ export const TicketCardActions = ({
   if (!canChangeStatus) return null;
 
   const handleChangeStatus = async (newStatus: TicketStatus) => {
-    try {
-      await changeTicketStatus(ticket.id, newStatus);
-      toast.success("Alteração de status realizada com sucesso!");
-      router.refresh();
-    } catch (err) {
-      console.error(err);
-      toast.error("Erro ao alterar status do ticket");
+    const result = await changeTicketStatus({
+      ticketId: ticket.id,
+      newStatus,
+    });
+
+    if (result?.data?.success === false) {
+      toast.error(result.data.error?.[0] ?? "Erro ao alterar status");
+      return;
     }
+
+    if (result?.serverError) {
+      toast.error(result.serverError, {
+        duration: 5000,
+        description: result?.data?.description,
+      });
+      return;
+    }
+
+    toast.success("Status atualizado com sucesso!");
+    router.refresh();
   };
 
   const statusOptions: { label: string; value: TicketStatus }[] = [

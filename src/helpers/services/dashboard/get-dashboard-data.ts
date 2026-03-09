@@ -283,5 +283,6 @@ export const getCachedDashboardData = (companySlug: string) =>
     [`dashboard-${companySlug}`],
     {
       tags: [`dashboard:${companySlug}`],
+      revalidate: 10,
     },
   )();

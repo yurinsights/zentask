@@ -89,19 +89,19 @@ export default async function DashboardPage({ params }: { params: Params }) {
             <QuickActionCard
               title="Ver Tickets"
               icon={Ticket}
-              href={`/${companySlug}/tickets`}
+              href={`/${companySlug}/tickets/all-tickets`}
             />
 
             <QuickActionCard
               title="Gerenciar Setores"
               icon={Building2}
-              href={`/${companySlug}/sectors`}
+              href={`/${companySlug}/management/sectors`}
             />
 
             <QuickActionCard
               title="Colaboradores"
               icon={Users}
-              href={`/${companySlug}/collaborators`}
+              href={`/${companySlug}/management/collaborators`}
             />
           </div>
 

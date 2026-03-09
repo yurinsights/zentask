@@ -1,10 +1,12 @@
 "use server";
 
 import { db } from "@/db";
-import { ticketTable } from "@/db/schema";
+import { ticketAssignmentTable, ticketTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
+import z from "zod";
+import { actionClient } from "@/lib/action-client";
 import { revalidateTag } from "next/cache";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
@@ -15,46 +17,69 @@ const allowedTransitions: Record<TicketStatus, TicketStatus[]> = {
   DONE: ["OPEN", "IN_PROGRESS"],
 };
 
-export async function changeTicketStatus(
-  ticketId: string,
-  newStatus: TicketStatus,
-) {
-  const user = await getServerUser();
+const inputSchema = z.object({
+  ticketId: z.string(),
+  newStatus: z.enum(["OPEN", "IN_PROGRESS", "DONE"]),
+});
+export const changeTicketStatus = actionClient
+  .inputSchema(inputSchema)
+  .action(async ({ parsedInput }) => {
+    const user = await getServerUser();
 
-  if (!user) throw new Error("Unauthorized");
+    if (!user) throw new Error("Unauthorized");
 
-  const ticket = await db.query.ticketTable.findFirst({
-    where: eq(ticketTable.id, ticketId),
+    const ticket = await db.query.ticketTable.findFirst({
+      where: and(eq(ticketTable.id, parsedInput.ticketId)),
+    });
+
+    if (!ticket) throw new Error("Chamado não encontrado");
+
+    const assignments = await db.query.ticketAssignmentTable.findFirst({
+      where: and(eq(ticketAssignmentTable.ticketId, parsedInput.ticketId)),
+    });
+
+    if (
+      ticket.status === "OPEN" &&
+      !assignments &&
+      parsedInput.newStatus !== "OPEN"
+    ) {
+      return {
+        success: false,
+        error: [
+          "Este chamado precisa de um responsável antes de alterar o status",
+        ],
+        description:
+          "Não é possível alterar o status de um ticket sem que ele tivesse um responsável atribuído",
+      };
+    }
+
+    if (ticket.companyId !== user.companyId)
+      throw new Error("Empresa inválida");
+
+    const allowed = await can(user.id, "ticket:close", {
+      ticketId: ticket.id,
+      companyId: ticket.companyId,
+    });
+
+    const currentStatus = ticket.status.toUpperCase() as TicketStatus;
+    if (!allowed) throw new Error("Sem permissão para alterar status");
+
+    if (!(currentStatus in allowedTransitions)) {
+      throw new Error("Status atual inválido");
+    }
+
+    if (!allowedTransitions[currentStatus].includes(parsedInput.newStatus)) {
+      throw new Error(
+        `Transição de status inválida: ${currentStatus} para ${parsedInput.newStatus}`,
+      );
+    }
+
+    await db
+      .update(ticketTable)
+      .set({ status: parsedInput.newStatus })
+      .where(eq(ticketTable.id, parsedInput.ticketId));
+
+    revalidateTag(`ticket:${parsedInput.ticketId}`, {});
+    revalidateTag(`tickets:${ticket.companyId}`, {});
+    revalidateTag(`dashboard:${ticket.companyId}`, {});
   });
-
-  if (!ticket) throw new Error("Chamado não encontrado");
-
-  if (ticket.companyId !== user.companyId) throw new Error("Empresa inválida");
-
-  const allowed = await can(user.id, "ticket:close", {
-    ticketId: ticket.id,
-    companyId: ticket.companyId,
-  });
-
-  const currentStatus = ticket.status.toUpperCase() as TicketStatus;
-  if (!allowed) throw new Error("Sem permissão para alterar status");
-
-  if (!(currentStatus in allowedTransitions)) {
-    throw new Error("Status atual inválido");
-  }
-
-  if (!allowedTransitions[currentStatus].includes(newStatus)) {
-    throw new Error(
-      `Transição de status inválida: ${currentStatus} para ${newStatus}`,
-    );
-  }
-
-  await db
-    .update(ticketTable)
-    .set({ status: newStatus })
-    .where(eq(ticketTable.id, ticketId));
-
-  revalidateTag(`ticket:${ticketId}`, {});
-  revalidateTag(`tickets:${ticket.companyId}`, {});
-  revalidateTag(`dashboard:${ticket.companyId}`, {});
-}
