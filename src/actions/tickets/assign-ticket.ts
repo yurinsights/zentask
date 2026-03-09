@@ -4,7 +4,7 @@ import { db } from "@/db";
 import { ticketAssignmentTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, refresh } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -45,8 +45,11 @@ export const assignTicket = actionClient
 
     await db.insert(ticketAssignmentTable).values(values);
 
-    revalidateTag(`tickets:${technician.companyId}`, {});
-    revalidateTag(`tickets:${technician.companyId}:user:${technician.id}`, {});
+    revalidateTag(`tickets:${technician.companyId}`, 'max');
+    revalidateTag(`tickets:${technician.companyId}:user:${technician.id}`, 'max');
+    revalidateTag(`dashboard:${technician.companyId}`, 'max');
+    revalidateTag(`sectors:${technician.companyId}`, 'max');
+    refresh();
     
     return { success: true };
   });

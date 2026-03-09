@@ -20,7 +20,7 @@ export function getJobRolesForTable(companyId: string) {
     async () => {
       return listJobRoles(companyId);
     },
-    ["jobRoles", companyId],
+    [`jobRoles:${companyId}`],
     {
       tags: [`jobRoles:${companyId}`],
     }

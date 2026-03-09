@@ -20,7 +20,7 @@ export default function RootLayout({
     <html lang="pt-BR" suppressHydrationWarning>
       <body>
         <main>{children}</main>
-        <Toaster />
+        <Toaster position="top-center" richColors />
       </body>
     </html>
   );
