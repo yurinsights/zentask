@@ -7,7 +7,7 @@ import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
 import z from "zod";
 import { actionClient } from "@/lib/action-client";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, refresh } from "next/cache";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
 
@@ -79,7 +79,9 @@ export const changeTicketStatus = actionClient
       .set({ status: parsedInput.newStatus })
       .where(eq(ticketTable.id, parsedInput.ticketId));
 
-    revalidateTag(`ticket:${parsedInput.ticketId}`, {});
-    revalidateTag(`tickets:${ticket.companyId}`, {});
-    revalidateTag(`dashboard:${ticket.companyId}`, {});
+    revalidateTag(`ticket:${parsedInput.ticketId}`, 'max');
+    revalidateTag(`tickets:${ticket.companyId}`, 'max');
+    revalidateTag(`dashboard:${ticket.companyId}`, 'max');
+    revalidateTag(`sectors:${ticket.companyId}`, 'max');
+    refresh();
   });

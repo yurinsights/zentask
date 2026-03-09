@@ -63,5 +63,5 @@ export const createCompanySector = actionClient
       companyId: manager.companyId,
     });
 
-    revalidateTag(`sectors:${manager.companyId}`, {});
+    revalidateTag(`sectors:${manager.companyId}`, 'max');
   });

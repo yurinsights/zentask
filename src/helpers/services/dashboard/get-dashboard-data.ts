@@ -280,9 +280,9 @@ async function getResolutionTimeData(
 export const getCachedDashboardData = (companySlug: string) =>
   unstable_cache(
     async () => getDashboardData(companySlug),
-    [`dashboard-${companySlug}`],
+    [`dashboard:${companySlug}`],
     {
       tags: [`dashboard:${companySlug}`],
-      revalidate: 10,
+      revalidate: 3600,
     },
   )();

@@ -7,7 +7,7 @@ import { actionClient } from "@/lib/action-client";
 import { randomUUID } from "crypto";
 import { desc, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import { revalidateTag } from "next/cache";
+import { revalidateTag, refresh } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -90,7 +90,9 @@ export const createTicket = actionClient
       })
       .returning();
 
-    revalidateTag(`tickets:${user.companyId}`, {});
-    revalidateTag(`dashboard:${user.companyId}`, {});
-    revalidateTag(`tickets:${user.companyId}:user:${user.id}`, {});
+    revalidateTag(`tickets:${user.companyId}`, 'max');
+    revalidateTag(`dashboard:${user.companyId}`, 'max');
+    revalidateTag(`tickets:${user.companyId}:user:${user.id}`, 'max');
+    revalidateTag(`sectors:${user.companyId}`, 'max');
+    refresh();
   });
