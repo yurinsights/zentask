@@ -1,0 +1,287 @@
+import { db } from "@/db";
+import {
+  ticketTable,
+  ticketAssignmentTable,
+  userTable,
+  sectorTable,
+  companyTable,
+} from "@/db/schema";
+
+import { and, eq, count, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
+
+import {
+  DashboardData,
+  TicketStatusData,
+  TicketPriorityData,
+  CollaboratorProductivityData,
+  SectorTicketsData,
+  TimelineData,
+  ResolutionTimeData,
+} from "./dashboard-types";
+
+export async function getDashboardData(
+  companySlug: string,
+): Promise<DashboardData> {
+  const result = await db
+    .select({ id: companyTable.id })
+    .from(companyTable)
+    .where(eq(companyTable.slug, companySlug))
+    .limit(1);
+
+  if (!result.length) {
+    throw new Error("Company not found");
+  }
+
+  const companyId = result[0].id;
+
+  const [
+    ticketStatusData,
+    ticketPriorityData,
+    collaboratorProductivityData,
+    sectorTicketsData,
+    timelineData,
+    resolutionTimeData,
+  ] = await Promise.all([
+    getTicketStatusData(companyId),
+    getTicketPriorityData(companyId),
+    getCollaboratorProductivityData(companyId),
+    getSectorTicketsData(companyId),
+    getTimelineData(companyId),
+    getResolutionTimeData(companyId),
+  ]);
+
+  const totalTickets = ticketStatusData.reduce(
+    (sum, item) => sum + item.count,
+    0,
+  );
+
+  const openTickets =
+    ticketStatusData.find((item) => item.status === "OPEN")?.count ?? 0;
+
+  const completedTickets =
+    ticketStatusData.find((item) => item.status === "DONE")?.count ?? 0;
+
+  const avgResolutionTime =
+    resolutionTimeData.length > 0
+      ? resolutionTimeData.reduce((sum, item) => sum + item.avgTime, 0) /
+        resolutionTimeData.length
+      : 0;
+
+  return {
+    ticketStatus: ticketStatusData,
+    ticketPriorities: ticketPriorityData,
+    collaboratorProductivity: collaboratorProductivityData,
+    sectorTickets: sectorTicketsData,
+    timeline: timelineData,
+    resolutionTime: resolutionTimeData,
+    totalTickets,
+    openTickets,
+    completedTickets,
+    avgResolutionTime,
+  };
+}
+
+async function getTicketStatusData(
+  companyId: string,
+): Promise<TicketStatusData[]> {
+  const result = await db
+    .select({
+      status: ticketTable.status,
+      count: count(ticketTable.id),
+    })
+    .from(ticketTable)
+    .where(eq(ticketTable.companyId, companyId))
+    .groupBy(ticketTable.status);
+
+  return result.map((item) => ({
+    status: item.status,
+    count: Number(item.count),
+    
+  }));
+}
+
+async function getTicketPriorityData(
+  companyId: string,
+): Promise<TicketPriorityData[]> {
+  const result = await db
+    .select({
+      priority: ticketTable.priority,
+      count: count(ticketTable.id),
+    })
+    .from(ticketTable)
+    .where(eq(ticketTable.companyId, companyId))
+    .groupBy(ticketTable.priority);
+
+  return result.map((item) => ({
+    priority: item.priority,
+    count: Number(item.count),
+  }));
+}
+
+async function getCollaboratorProductivityData(
+  companyId: string,
+): Promise<CollaboratorProductivityData[]> {
+  const assignedResult = await db
+    .select({
+      userId: ticketAssignmentTable.userId,
+      userName: userTable.name,
+      count: count(ticketAssignmentTable.ticketId),
+    })
+    .from(ticketAssignmentTable)
+    .innerJoin(userTable, eq(ticketAssignmentTable.userId, userTable.id))
+    .innerJoin(ticketTable, eq(ticketAssignmentTable.ticketId, ticketTable.id))
+    .where(eq(ticketTable.companyId, companyId))
+    .groupBy(ticketAssignmentTable.userId, userTable.name);
+
+  const resolvedResult = await db
+    .select({
+      userId: ticketAssignmentTable.userId,
+      userName: userTable.name,
+      count: count(ticketTable.id),
+    })
+    .from(ticketAssignmentTable)
+    .innerJoin(userTable, eq(ticketAssignmentTable.userId, userTable.id))
+    .innerJoin(ticketTable, eq(ticketAssignmentTable.ticketId, ticketTable.id))
+    .where(
+      and(
+        eq(ticketTable.companyId, companyId),
+        eq(ticketTable.status, "DONE"),
+      ),
+    )
+    .groupBy(ticketAssignmentTable.userId, userTable.name);
+
+  const collaboratorMap = new Map<string, CollaboratorProductivityData>();
+
+  assignedResult.forEach((item) => {
+    collaboratorMap.set(item.userId, {
+      name: item.userName,
+      assigned: Number(item.count),
+      resolved: 0,
+    });
+  });
+
+  resolvedResult.forEach((item) => {
+    const existing = collaboratorMap.get(item.userId);
+
+    if (existing) {
+      existing.resolved = Number(item.count);
+    } else {
+      collaboratorMap.set(item.userId, {
+        name: item.userName,
+        assigned: 0,
+        resolved: Number(item.count),
+      });
+    }
+  });
+
+  return Array.from(collaboratorMap.values());
+}
+
+async function getSectorTicketsData(
+  companyId: string,
+): Promise<SectorTicketsData[]> {
+  const result = await db
+    .select({
+      sectorName: sectorTable.name,
+      status: ticketTable.status,
+      count: count(ticketTable.id),
+    })
+    .from(ticketTable)
+    .innerJoin(sectorTable, eq(ticketTable.sectorId, sectorTable.id))
+    .where(eq(ticketTable.companyId, companyId))
+    .groupBy(sectorTable.name, ticketTable.status);
+
+  const sectorMap = new Map<string, SectorTicketsData>();
+
+  result.forEach((item) => {
+    if (!sectorMap.has(item.sectorName)) {
+      sectorMap.set(item.sectorName, {
+        sector: item.sectorName,
+        open: 0,
+        inProgress: 0,
+        completed: 0,
+      });
+    }
+
+    const sector = sectorMap.get(item.sectorName)!;
+
+    switch (item.status) {
+      case "OPEN":
+        sector.open = Number(item.count);
+        break;
+      case "IN_PROGRESS":
+        sector.inProgress = Number(item.count);
+        break;
+      case "COMPLETED":
+        sector.completed = Number(item.count);
+        break;
+    }
+  });
+
+  return Array.from(sectorMap.values());
+}
+
+async function getTimelineData(companyId: string): Promise<TimelineData[]> {
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+  const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
+
+  const result = await db
+    .select({
+      date: sql<string>`DATE(${ticketTable.createdAt})`,
+      created: count(ticketTable.id),
+      resolved: count(
+        sql`CASE WHEN ${ticketTable.finishedAt} IS NOT NULL THEN 1 END`,
+      ),
+    })
+    .from(ticketTable)
+    .where(
+      and(
+        eq(ticketTable.companyId, companyId),
+        sql`${ticketTable.createdAt} >= ${thirtyDaysAgoISO}`,
+      ),
+    )
+    .groupBy(sql`DATE(${ticketTable.createdAt})`)
+    .orderBy(sql`DATE(${ticketTable.createdAt})`);
+
+  return result.map((item) => ({
+    date: item.date,
+    created: Number(item.created),
+    resolved: Number(item.resolved),
+  }));
+}
+
+async function getResolutionTimeData(
+  companyId: string,
+): Promise<ResolutionTimeData[]> {
+  const result = await db
+    .select({
+      period: sql<string>`DATE_TRUNC('week', ${ticketTable.finishedAt})`,
+      avgTime: sql<number>`AVG(EXTRACT(EPOCH FROM (${ticketTable.finishedAt} - ${ticketTable.createdAt})) / 3600)`,
+    })
+    .from(ticketTable)
+    .where(
+      and(
+        eq(ticketTable.companyId, companyId),
+        sql`${ticketTable.finishedAt} IS NOT NULL`,
+      ),
+    )
+    .groupBy(sql`DATE_TRUNC('week', ${ticketTable.finishedAt})`)
+    .orderBy(sql`DATE_TRUNC('week', ${ticketTable.finishedAt})`);
+
+  return result.map((item) => ({
+    period: item.period,
+    avgTime: Math.round(Number(item.avgTime) * 100) / 100,
+  }));
+}
+
+export const getCachedDashboardData = (companySlug: string) =>
+  unstable_cache(
+    async () => getDashboardData(companySlug),
+    [`dashboard-${companySlug}`],
+    {
+      tags: [`dashboard:${companySlug}`],
+    },
+  )();

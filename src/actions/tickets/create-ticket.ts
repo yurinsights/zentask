@@ -16,11 +16,12 @@ const inputSchema = z.object({
     .string()
     .min(10, "A descrição deve ter ao menos 10 caracteres"),
   priority: z.enum(["low", "medium", "high"]),
+  sectorId: z.string().uuid("Setor inválido"),
 });
 
 export const createTicket = actionClient
   .inputSchema(inputSchema)
-  .action(async ({ parsedInput: { title, description, priority } }) => {
+  .action(async ({ parsedInput: { title, description, priority, sectorId } }) => {
     const user = await getServerUser();
 
     if (!user) {
@@ -81,7 +82,7 @@ export const createTicket = actionClient
         ticketNumber,
         description,
         companyId: user.companyId,
-        sectorId: user.sectorId,
+        sectorId,
         status: "OPEN",
         createdById: user.id,
         priority,
@@ -90,5 +91,6 @@ export const createTicket = actionClient
       .returning();
 
     revalidateTag(`tickets:${user.companyId}`, {});
+    revalidateTag(`dashboard:${user.companyId}`, {});
     revalidateTag(`tickets:${user.companyId}:user:${user.id}`, {});
   });

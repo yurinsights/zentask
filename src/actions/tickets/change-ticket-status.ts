@@ -5,6 +5,7 @@ import { ticketTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { eq } from "drizzle-orm";
 import { can } from "@/lib/can";
+import { revalidateTag } from "next/cache";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
 
@@ -52,4 +53,8 @@ export async function changeTicketStatus(
     .update(ticketTable)
     .set({ status: newStatus })
     .where(eq(ticketTable.id, ticketId));
+
+  revalidateTag(`ticket:${ticketId}`, {});
+  revalidateTag(`tickets:${ticket.companyId}`, {});
+  revalidateTag(`dashboard:${ticket.companyId}`, {});
 }

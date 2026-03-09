@@ -47,6 +47,7 @@ export const assignTicket = actionClient
 
     revalidateTag(`tickets:${technician.companyId}`, {});
     revalidateTag(`tickets:${technician.companyId}:user:${technician.id}`, {});
+    revalidateTag(`dashboard:${technician.companyId}`, {});
     
     return { success: true };
   });
