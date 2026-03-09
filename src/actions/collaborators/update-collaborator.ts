@@ -35,5 +35,5 @@ export const updateCollaborator = actionClient
       })
       .where(eq(userTable.id, parsedInput.id));
 
-    revalidateTag("collaborators", {});
+    revalidateTag(`collaborators:${manager.companyId}`, 'max');
   });

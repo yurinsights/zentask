@@ -10,6 +10,7 @@ import { addDays } from "date-fns";
 import { sendInviteEmail } from "@/lib/email/send-invite";
 import { returnValidationErrors } from "next-safe-action";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { revalidateTag } from "next/cache";
 
 export const inviteCollaborator = actionClient
   .inputSchema(inviteCollaboratorSchema)
@@ -48,6 +49,8 @@ export const inviteCollaborator = actionClient
     } catch {
       return { serverError: "Falha ao enviar email" };
     }
+
+    revalidateTag(`invites:${manager.companyId}`, 'max');
 
     return { success: true };
   });

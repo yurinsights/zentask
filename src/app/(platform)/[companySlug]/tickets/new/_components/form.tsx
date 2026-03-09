@@ -19,7 +19,13 @@ import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { companyPath } from "@/utils/company-path";
 import { createTicket } from "@/actions/tickets/create-ticket";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 
 const formSchema = z.object({
   title: z.string().min(3, "O título deve ter ao menos 3 caracteres"),
@@ -27,18 +33,21 @@ const formSchema = z.object({
     .string()
     .min(10, "A descrição deve ter ao menos 10 caracteres"),
   priority: z.enum(["low", "medium", "high"]),
+  sectorId: z.string().uuid("Setor inválido"),
 });
 
 interface NewTicketFormProps {
   companySlug: string;
+  sectors: { id: string; name: string }[];
 }
 
-export const NewTicketForm = ({ companySlug }: NewTicketFormProps) => {
+export const NewTicketForm = ({ companySlug, sectors }: NewTicketFormProps) => {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       title: "",
       description: "",
+      sectorId: "",
     },
   });
 
@@ -94,6 +103,31 @@ export const NewTicketForm = ({ companySlug }: NewTicketFormProps) => {
                       {...field}
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+
+            <FormField
+              control={form.control}
+              name="sectorId"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Setor</FormLabel>
+                  <Select value={field.value} onValueChange={field.onChange}>
+                    <FormControl>
+                      <SelectTrigger className="w-full">
+                        <SelectValue placeholder="Selecione o setor" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      {sectors.map((sector) => (
+                        <SelectItem key={sector.id} value={sector.id}>
+                          {sector.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

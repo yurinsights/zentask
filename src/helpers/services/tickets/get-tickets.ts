@@ -37,7 +37,7 @@ export const getTicketsForTable = async (
       const tickets = await listTickets(companyId, userId);
       return mapTicketsToRows(tickets);
     },
-    ["tickets", companyId, userId ?? "all"],
+    [`tickets:${companyId}${userId ? `:user:${userId}` : ""}`],
     {
       tags: [
         `tickets:${companyId}`,

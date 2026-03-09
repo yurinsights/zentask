@@ -97,7 +97,6 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
                   >
                     <Checkbox
                       checked={checked}
-                      className="ml-4"
                       onCheckedChange={() => toggleTechnician(tech.id)}
                     />
                     <div className="grid">

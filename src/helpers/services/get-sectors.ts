@@ -24,14 +24,14 @@ export async function listSectorsWithStats(companyId: string) {
 
       usersCount: sql<number>`count(distinct ${userTable.id})`.mapWith(Number),
 
-      ticketsCount: sql<number>`count(${ticketTable.id})`.mapWith(Number),
+      ticketsCount: sql<number>`count(distinct ${ticketTable.id})`.mapWith(Number),
     })
     .from(sectorTable)
     .leftJoin(
       userTable,
       and(eq(userTable.sectorId, sectorTable.id), eq(userTable.isActive, true))
     )
-    .leftJoin(ticketTable, eq(ticketTable.createdById, userTable.id))
+    .leftJoin(ticketTable, eq(ticketTable.sectorId, sectorTable.id))
     .where(eq(sectorTable.companyId, companyId))
     .groupBy(sectorTable.id);
 
@@ -46,7 +46,7 @@ export function getSectorsForTable(companyId: string) {
     async () => {
       return listSectorsWithStats(companyId);
     },
-    ["sectors", companyId],
+    [`sectors:${companyId}`],
     {
       tags: [`sectors:${companyId}`],
     }
