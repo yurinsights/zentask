@@ -9,10 +9,9 @@ export const metadata = {
 export default function Authentication() {
   return (
     <div className="flex min-h-screen justify-center mx-auto max-w-lg p-6 flex-col gap-6">
-      <Tabs defaultValue="sign-in">
+      <Tabs defaultValue="sign-up">
         <TabsList>
-          <TabsTrigger value="sign-in">Entrar</TabsTrigger>
-          <TabsTrigger value="sign-up">Criar conta</TabsTrigger>
+          <TabsTrigger value="sign-up">Entrar</TabsTrigger>
         </TabsList>
         <TabsContent value="sign-up">
           <SignInForm />

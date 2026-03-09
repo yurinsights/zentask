@@ -2,7 +2,9 @@
 
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
-import { getServerUser } from "@/helpers/server/user/get-server-user";
+import { eq } from "drizzle-orm";
+import { db } from "@/db";
+import { userTable } from "@/db/schema";
 
 type SignInResult =
   | { ok: true }
@@ -20,7 +22,16 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     return { ok: false, error: "INVALID_CREDENTIALS" };
   }
 
-  const user = await getServerUser()
+ const dbUser = await db.query.userTable.findFirst({
+    where: eq(userTable.id, result.user.id),
+    with: {
+      company: true,
+    },
+  });
 
-  redirect(`/${user?.company.slug}/dashboard`);
+  if (!dbUser?.company?.slug) {
+    throw new Error("Company slug not found");
+  }
+
+  redirect(`/${dbUser?.company.slug}/dashboard`);
 }
