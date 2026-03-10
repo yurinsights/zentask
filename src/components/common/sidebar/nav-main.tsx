@@ -57,7 +57,7 @@ export function NavMain({ items, userCompanySlug }: NavMainProps) {
                   className={cn(
                     "py-4.5 cursor-pointer transition-all",
                     isActive &&
-                      "bg-primary text-white font-semibold hover:bg-primary/90",
+                      "bg-primary/5 text-primary font-semibold hover:bg-primary/90",
                   )}
                 >
                   <Link href={itemUrl}>
