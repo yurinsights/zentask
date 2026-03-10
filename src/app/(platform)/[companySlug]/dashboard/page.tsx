@@ -13,6 +13,7 @@ import {
 import { HeadingTitle } from "@/components/ui/texts";
 import { Plus, Ticket, Building2, Users } from "lucide-react";
 import { QuickActionCard } from "./_components/quick-action-card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 type Params = Promise<{ companySlug: string }>;
 
@@ -51,15 +52,21 @@ export default async function DashboardPage({ params }: { params: Params }) {
     <div className="space-y-6">
       <div>
         <HeadingTitle>Dashboard</HeadingTitle>
-        <p className="text-muted-foreground">
+        <p className="text-sm md:text-md text-muted-foreground">
           Visão geral dos tickets e métricas de performance
         </p>
       </div>
 
-      {/* LEFT CONTENT */ }
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
-        <div className="lg:col-span-3 space-y-6">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      {/* MOBILE TABS */}
+      <div className="2xl:hidden">
+        <Tabs defaultValue="overview" className="space-y-4">
+          <TabsList className="grid grid-cols-3 w-full">
+            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
+            <TabsTrigger value="charts">Gráficos</TabsTrigger>
+            <TabsTrigger value="actions">Ações</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="space-y-4">
             <StatsCard
               title="Total de Tickets"
               value={data.totalTickets}
@@ -77,9 +84,91 @@ export default async function DashboardPage({ params }: { params: Params }) {
               value={data.completedTickets}
               description="Tickets finalizados com sucesso"
             />
+          </TabsContent>
+
+          <TabsContent value="actions">
+            <div className="grid grid-cols-2 gap-3">
+              <QuickActionCard
+                title="Novo Ticket"
+                icon={Plus}
+                href={`/${companySlug}/tickets/new`}
+              />
+
+              <QuickActionCard
+                title="Ver Tickets"
+                icon={Ticket}
+                href={`/${companySlug}/tickets/all-tickets`}
+              />
+
+              <QuickActionCard
+                title="Gerenciar Setores"
+                icon={Building2}
+                href={`/${companySlug}/management/sectors`}
+              />
+
+              <QuickActionCard
+                title="Colaboradores"
+                icon={Users}
+                href={`/${companySlug}/management/collaborators`}
+              />
+            </div>
+          </TabsContent>
+
+          <TabsContent value="charts" className="space-y-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Status dos Tickets</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CustomPieChart
+                  data={statusChartData}
+                  dataKeys={[{ key: "value", label: "Tickets" }]}
+                />
+              </CardContent>
+            </Card>
+
+            <Card>
+              <CardHeader>
+                <CardTitle>Prioridades</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <CustomPieChart
+                  data={priorityChartData}
+                  dataKeys={[{ key: "value", label: "Tickets" }]}
+                />
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
+      </div>
+
+      {/* DESKTOP CONTENT */}
+      <div className="2xl:grid grid-cols-1 2xl:grid-cols-4 gap-6 hidden">
+        {/* LEFT CONTENT */}
+        <div className="lg:col-span-3 space-y-6">
+          <div className="grid grid-cols-2 md:grid-cols-2 2xl:grid-cols-3 gap-4">
+            <StatsCard
+              title="Total de Tickets"
+              value={data.totalTickets}
+              description="Todos os tickets registrados no sistema"
+            />
+
+            <StatsCard
+              title="Tickets Abertos"
+              value={data.openTickets}
+              description="Tickets aguardando atendimento"
+            />
+
+            <div className="col-span-2 2xl:col-span-1">
+              <StatsCard
+                title="Tickets Concluídos"
+                value={data.completedTickets}
+                description="Tickets finalizados com sucesso"
+              />
+            </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-2 2xl:grid-cols-4 gap-3 md:gap-4">
             <QuickActionCard
               title="Novo Ticket"
               icon={Plus}

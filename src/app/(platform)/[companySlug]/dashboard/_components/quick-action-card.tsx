@@ -16,7 +16,7 @@ export function QuickActionCard({
   return (
     <Link href={href}>
       <Card className="hover:bg-muted/40 transition cursor-pointer">
-        <CardContent className="flex items-center gap-3">
+        <CardContent className="flex flex-col md:flex-row items-center gap-3">
           <Icon className="w-5 h-5 text-primary" />
           <span className="text-sm font-medium">{title}</span>
         </CardContent>
