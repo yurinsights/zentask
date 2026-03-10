@@ -117,24 +117,62 @@ export default async function DashboardPage({ params }: { params: Params }) {
           <TabsContent value="charts" className="space-y-4">
             <Card>
               <CardHeader>
-                <CardTitle>Status dos Tickets</CardTitle>
+                <CardTitle>Evolução de Tickets</CardTitle>
+                <CardDescription>
+                  Timeline dos últimos 30 dias mostrando tickets criados vs
+                  resolvidos
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <CustomPieChart
-                  data={statusChartData}
-                  dataKeys={[{ key: "value", label: "Tickets" }]}
+                <CustomLineChart
+                  data={timelineChartData}
+                  dataKeys={[
+                    { key: "criados", label: "Criados" },
+                    { key: "resolvidos", label: "Resolvidos" },
+                  ]}
                 />
               </CardContent>
             </Card>
+            <div className="grid grid-cols-2 gap-4">
+              <Card>
+                <CardHeader>
+                  <CardTitle>Status dos Tickets</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CustomPieChart
+                    data={statusChartData}
+                    dataKeys={[{ key: "value", label: "Tickets" }]}
+                  />
+                </CardContent>
+              </Card>
 
+              <Card>
+                <CardHeader>
+                  <CardTitle>Prioridades</CardTitle>
+                </CardHeader>
+                <CardContent>
+                  <CustomPieChart
+                    data={priorityChartData}
+                    dataKeys={[{ key: "value", label: "Tickets" }]}
+                  />
+                </CardContent>
+              </Card>
+            </div>
             <Card>
               <CardHeader>
-                <CardTitle>Prioridades</CardTitle>
+                <CardTitle>Tickets por Setor</CardTitle>
+                <CardDescription>
+                  Distribuição por setor organizacional
+                </CardDescription>
               </CardHeader>
               <CardContent>
-                <CustomPieChart
-                  data={priorityChartData}
-                  dataKeys={[{ key: "value", label: "Tickets" }]}
+                <CustomBarChart
+                  data={sectorChartData}
+                  dataKeys={[
+                    { key: "abertos", label: "Abertos" },
+                    { key: "emAndamento", label: "Em Andamento" },
+                    { key: "concluídos", label: "Concluídos" },
+                  ]}
                 />
               </CardContent>
             </Card>
@@ -194,24 +232,44 @@ export default async function DashboardPage({ params }: { params: Params }) {
             />
           </div>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Evolução de Tickets</CardTitle>
-              <CardDescription>
-                Timeline dos últimos 30 dias mostrando tickets criados vs
-                resolvidos
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <CustomLineChart
-                data={timelineChartData}
-                dataKeys={[
-                  { key: "criados", label: "Criados" },
-                  { key: "resolvidos", label: "Resolvidos" },
-                ]}
-              />
-            </CardContent>
-          </Card>
+          <div className="grid grid-cols-2 gap-4">
+            <Card>
+              <CardHeader>
+                <CardTitle>Evolução de Tickets</CardTitle>
+                <CardDescription>
+                  Timeline dos últimos 30 dias mostrando tickets criados vs
+                  resolvidos
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CustomLineChart
+                  data={timelineChartData}
+                  dataKeys={[
+                    { key: "criados", label: "Criados" },
+                    { key: "resolvidos", label: "Resolvidos" },
+                  ]}
+                />
+              </CardContent>
+            </Card>
+            <Card>
+              <CardHeader>
+                <CardTitle>Tickets por Setor</CardTitle>
+                <CardDescription>
+                  Distribuição por setor organizacional
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <CustomBarChart
+                  data={sectorChartData}
+                  dataKeys={[
+                    { key: "abertos", label: "Abertos" },
+                    { key: "emAndamento", label: "Em Andamento" },
+                    { key: "concluídos", label: "Concluídos" },
+                  ]}
+                />
+              </CardContent>
+            </Card>
+          </div>
         </div>
 
         {/* RIGHT COLUMN */}
@@ -240,25 +298,6 @@ export default async function DashboardPage({ params }: { params: Params }) {
               <CustomPieChart
                 data={priorityChartData}
                 dataKeys={[{ key: "value", label: "Tickets" }]}
-              />
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Tickets por Setor</CardTitle>
-              <CardDescription>
-                Distribuição por setor organizacional
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <CustomBarChart
-                data={sectorChartData}
-                dataKeys={[
-                  { key: "abertos", label: "Abertos" },
-                  { key: "emAndamento", label: "Em Andamento" },
-                  { key: "concluídos", label: "Concluídos" },
-                ]}
               />
             </CardContent>
           </Card>

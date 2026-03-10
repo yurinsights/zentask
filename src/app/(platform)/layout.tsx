@@ -39,7 +39,7 @@ export default async function RootLayout({
         <AppSidebar user={user} variant="inset" collapsible="icon" />
         <SidebarInset>
           <SiteHeader />
-          <main className="p-4 md:p-8">{children}</main>
+          <main className="p-5 md:p-8">{children}</main>
         </SidebarInset>
       </SidebarProvider>
     </ThemeProvider>
