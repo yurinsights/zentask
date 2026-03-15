@@ -20,8 +20,11 @@ import {
   ResolutionTimeData,
 } from "./dashboard-types";
 
+type TimelineFilter = "last30days" | "year";
+
 export async function getDashboardData(
   companySlug: string,
+  timelineFilter: TimelineFilter = "year",
 ): Promise<DashboardData> {
   const result = await db
     .select({ id: companyTable.id })
@@ -47,7 +50,7 @@ export async function getDashboardData(
     getTicketPriorityData(companyId),
     getCollaboratorProductivityData(companyId),
     getSectorTicketsData(companyId),
-    getTimelineData(companyId),
+    getTimelineData(companyId, timelineFilter),
     getResolutionTimeData(companyId),
   ]);
 
@@ -97,7 +100,6 @@ async function getTicketStatusData(
   return result.map((item) => ({
     status: item.status,
     count: Number(item.count),
-    
   }));
 }
 
@@ -144,10 +146,7 @@ async function getCollaboratorProductivityData(
     .innerJoin(userTable, eq(ticketAssignmentTable.userId, userTable.id))
     .innerJoin(ticketTable, eq(ticketAssignmentTable.ticketId, ticketTable.id))
     .where(
-      and(
-        eq(ticketTable.companyId, companyId),
-        eq(ticketTable.status, "DONE"),
-      ),
+      and(eq(ticketTable.companyId, companyId), eq(ticketTable.status, "DONE")),
     )
     .groupBy(ticketAssignmentTable.userId, userTable.name);
 
@@ -192,8 +191,8 @@ async function getSectorTicketsData(
     .where(
       and(
         eq(ticketTable.companyId, companyId),
-        inArray(ticketTable.status, ["OPEN", "DONE"])
-      )
+        inArray(ticketTable.status, ["OPEN", "DONE"]),
+      ),
     )
     .groupBy(sectorTable.name, ticketTable.status);
 
@@ -227,29 +226,57 @@ async function getSectorTicketsData(
   return Array.from(sectorMap.values());
 }
 
-async function getTimelineData(companyId: string): Promise<TimelineData[]> {  
+async function getTimelineData(
+  companyId: string,
+  filter: TimelineFilter = "last30days",
+): Promise<TimelineData[]> {
+  const dateFilter =
+    filter === "last30days"
+      ? sql`${ticketTable.createdAt} >= NOW() - INTERVAL '30 days'`
+      : sql`DATE_PART('year', ${ticketTable.createdAt}) = DATE_PART('year', NOW())`;
+
+  const resolvedDateFilter =
+    filter === "last30days"
+      ? sql`${ticketTable.finishedAt} >= NOW() - INTERVAL '30 days'`
+      : sql`DATE_PART('year', ${ticketTable.finishedAt}) = DATE_PART('year', NOW())`;
+
   const createdResult = await db
     .select({
-      day: sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`,
+      day:
+        filter === "last30days"
+          ? sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
+          : sql<string>`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
       count: count(ticketTable.id),
     })
     .from(ticketTable)
-    .where(eq(ticketTable.companyId, companyId))
-    .groupBy(sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`);
+    .where(and(eq(ticketTable.companyId, companyId), dateFilter))
+    .groupBy(
+      filter === "last30days"
+        ? sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
+        : sql`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
+    );
 
   const resolvedResult = await db
     .select({
-      day: sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`,
+      day:
+        filter === "last30days"
+          ? sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
+          : sql<string>`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
       count: count(ticketTable.id),
     })
     .from(ticketTable)
     .where(
       and(
         eq(ticketTable.companyId, companyId),
-        sql`${ticketTable.finishedAt} IS NOT NULL`
-      )
+        sql`${ticketTable.finishedAt} IS NOT NULL`,
+        resolvedDateFilter,
+      ),
     )
-    .groupBy(sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`);
+    .groupBy(
+      filter === "last30days"
+        ? sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
+        : sql`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
+    );
 
   const map = new Map<string, TimelineData>();
 
@@ -275,9 +302,7 @@ async function getTimelineData(companyId: string): Promise<TimelineData[]> {
     }
   });
 
-  return Array.from(map.values()).sort((a, b) =>
-    a.date.localeCompare(b.date)
-  );
+  return Array.from(map.values()).sort((a, b) => a.date.localeCompare(b.date));
 }
 
 async function getResolutionTimeData(
@@ -304,11 +329,15 @@ async function getResolutionTimeData(
   }));
 }
 
-export const getCachedDashboardData = (companyId: string) =>
+export const getCachedDashboardData = (
+  companyId: string,
+  timelineFilter: TimelineFilter = "last30days",
+) =>
   unstable_cache(
-    async () => getDashboardData(companyId),
-    [`dashboard:${companyId}`],
+    async () => getDashboardData(companyId, timelineFilter),
+    [`dashboard:${companyId}:${timelineFilter}`],
     {
       tags: [`dashboard:${companyId}`],
+      revalidate: 3,
     },
   )();
