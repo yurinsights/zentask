@@ -63,4 +63,5 @@ export const createCompanyJobRole = actionClient
     });
 
     revalidateTag(`job-roles:${manager.companyId}`, 'max');
+    revalidateTag(`dashboard:${manager.companyId}`, 'max');
   });

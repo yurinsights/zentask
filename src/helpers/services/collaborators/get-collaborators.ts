@@ -17,6 +17,7 @@ export async function listCollaborators(companyId: string) {
     },
   });
 }
+
 export async function getCollaborators() {
   const user = await requireServerUser();
 

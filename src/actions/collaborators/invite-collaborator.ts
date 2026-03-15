@@ -51,6 +51,7 @@ export const inviteCollaborator = actionClient
     }
 
     revalidateTag(`invites:${manager.companyId}`, 'max');
+    revalidateTag(`dashboard:${manager.companyId}`, 'max');
 
     return { success: true };
   });

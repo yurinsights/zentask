@@ -7,7 +7,7 @@ import {
   companyTable,
 } from "@/db/schema";
 
-import { and, eq, count, sql } from "drizzle-orm";
+import { and, eq, count, sql, inArray } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 
 import {
@@ -189,7 +189,12 @@ async function getSectorTicketsData(
     })
     .from(ticketTable)
     .innerJoin(sectorTable, eq(ticketTable.sectorId, sectorTable.id))
-    .where(eq(ticketTable.companyId, companyId))
+    .where(
+      and(
+        eq(ticketTable.companyId, companyId),
+        inArray(ticketTable.status, ["OPEN", "DONE"])
+      )
+    )
     .groupBy(sectorTable.name, ticketTable.status);
 
   const sectorMap = new Map<string, SectorTicketsData>();
@@ -200,7 +205,7 @@ async function getSectorTicketsData(
         sector: item.sectorName,
         open: 0,
         inProgress: 0,
-        completed: 0,
+        done: 0,
       });
     }
 
@@ -213,8 +218,8 @@ async function getSectorTicketsData(
       case "IN_PROGRESS":
         sector.inProgress = Number(item.count);
         break;
-      case "COMPLETED":
-        sector.completed = Number(item.count);
+      case "DONE":
+        sector.done = Number(item.count);
         break;
     }
   });
@@ -222,35 +227,57 @@ async function getSectorTicketsData(
   return Array.from(sectorMap.values());
 }
 
-async function getTimelineData(companyId: string): Promise<TimelineData[]> {
-  const thirtyDaysAgo = new Date();
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-
-  const thirtyDaysAgoISO = thirtyDaysAgo.toISOString();
-
-  const result = await db
+async function getTimelineData(companyId: string): Promise<TimelineData[]> {  
+  const createdResult = await db
     .select({
-      date: sql<string>`DATE(${ticketTable.createdAt})`,
-      created: count(ticketTable.id),
-      resolved: count(
-        sql`CASE WHEN ${ticketTable.finishedAt} IS NOT NULL THEN 1 END`,
-      ),
+      day: sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`,
+      count: count(ticketTable.id),
+    })
+    .from(ticketTable)
+    .where(eq(ticketTable.companyId, companyId))
+    .groupBy(sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`);
+
+  const resolvedResult = await db
+    .select({
+      day: sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`,
+      count: count(ticketTable.id),
     })
     .from(ticketTable)
     .where(
       and(
         eq(ticketTable.companyId, companyId),
-        sql`${ticketTable.createdAt} >= ${thirtyDaysAgoISO}`,
-      ),
+        sql`${ticketTable.finishedAt} IS NOT NULL`
+      )
     )
-    .groupBy(sql`DATE(${ticketTable.createdAt})`)
-    .orderBy(sql`DATE(${ticketTable.createdAt})`);
+    .groupBy(sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`);
 
-  return result.map((item) => ({
-    date: item.date,
-    created: Number(item.created),
-    resolved: Number(item.resolved),
-  }));
+  const map = new Map<string, TimelineData>();
+
+  createdResult.forEach((item) => {
+    map.set(item.day, {
+      date: item.day,
+      created: Number(item.count),
+      resolved: 0,
+    });
+  });
+
+  resolvedResult.forEach((item) => {
+    const existing = map.get(item.day);
+
+    if (existing) {
+      existing.resolved = Number(item.count);
+    } else {
+      map.set(item.day, {
+        date: item.day,
+        created: 0,
+        resolved: Number(item.count),
+      });
+    }
+  });
+
+  return Array.from(map.values()).sort((a, b) =>
+    a.date.localeCompare(b.date)
+  );
 }
 
 async function getResolutionTimeData(
@@ -277,12 +304,11 @@ async function getResolutionTimeData(
   }));
 }
 
-export const getCachedDashboardData = (companySlug: string) =>
+export const getCachedDashboardData = (companyId: string) =>
   unstable_cache(
-    async () => getDashboardData(companySlug),
-    [`dashboard:${companySlug}`],
+    async () => getDashboardData(companyId),
+    [`dashboard:${companyId}`],
     {
-      tags: [`dashboard:${companySlug}`],
-      revalidate: 3600,
+      tags: [`dashboard:${companyId}`],
     },
   )();

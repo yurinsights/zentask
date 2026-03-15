@@ -18,7 +18,7 @@ export interface SectorTicketsData {
   sector: string;
   open: number;
   inProgress: number;
-  completed: number;
+  done: number;
 }
 
 export interface TimelineData {

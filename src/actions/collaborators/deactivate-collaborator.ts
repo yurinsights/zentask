@@ -38,4 +38,5 @@ export const deactivateCollaborator = actionClient
 
     revalidateTag(`collaborators:${manager.companyId}`, 'max');
     revalidateTag(`sectors:${manager.companyId}`, 'max');
+    revalidateTag(`dashboard:${manager.companyId}`, 'max');
   });

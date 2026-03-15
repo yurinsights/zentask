@@ -1,7 +1,6 @@
 import { getCachedDashboardData } from "@/helpers/services/dashboard/get-dashboard-data";
 import { CustomPieChart } from "@/components/charts/pie-chart";
 import { CustomBarChart } from "@/components/charts/bar-chart";
-import { CustomLineChart } from "@/components/charts/line-chart";
 import { StatsCard } from "@/components/charts/stats-card";
 import {
   Card,
@@ -14,6 +13,7 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { Plus, Ticket, Building2, Users } from "lucide-react";
 import { QuickActionCard } from "./_components/quick-action-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { CustomLineChart } from "@/components/charts/line-chart";
 
 type Params = Promise<{ companySlug: string }>;
 
@@ -35,18 +35,18 @@ export default async function DashboardPage({ params }: { params: Params }) {
   const sectorChartData = data.sectorTickets.map((item) => ({
     name: item.sector,
     abertos: item.open,
-    emAndamento: item.inProgress,
-    concluídos: item.completed,
+    done: item.done,
   }));
 
-  const timelineChartData = data.timeline.map((item) => ({
-    name: new Date(item.date).toLocaleDateString("pt-BR", {
-      day: "2-digit",
-      month: "2-digit",
-    }),
-    criados: item.created,
-    resolvidos: item.resolved,
-  }));
+  const timelineChartData = data.timeline.map((item) => {
+    const [, month, day] = item.date.split("-");
+
+    return {
+      name: `${day}/${month}`,
+      criados: item.created,
+      resolvidos: item.resolved,
+    };
+  });
 
   return (
     <div className="space-y-6">
@@ -124,7 +124,7 @@ export default async function DashboardPage({ params }: { params: Params }) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <CustomLineChart
+                <CustomBarChart
                   data={timelineChartData}
                   dataKeys={[
                     { key: "criados", label: "Criados" },
@@ -263,8 +263,7 @@ export default async function DashboardPage({ params }: { params: Params }) {
                   data={sectorChartData}
                   dataKeys={[
                     { key: "abertos", label: "Abertos" },
-                    { key: "emAndamento", label: "Em Andamento" },
-                    { key: "concluídos", label: "Concluídos" },
+                    { key: "done", label: "Concluídos" },
                   ]}
                 />
               </CardContent>
