@@ -6,6 +6,7 @@ import { actionClient } from "@/lib/action-client";
 import { eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { acceptInviteSchema } from "./accept-invite-schema";
+import { revalidateTag } from "next/cache";
 
 export const acceptInvite = actionClient
   .inputSchema(acceptInviteSchema)

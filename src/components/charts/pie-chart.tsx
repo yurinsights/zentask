@@ -24,12 +24,26 @@ interface PieChartProps {
   }[];
 }
 
+const translateLabel = (label: string): string => {
+  const translations: Record<string, string> = {
+    "OPEN": "Abertos",
+    "DONE": "Concluídos", 
+    "IN_PROGRESS": "Em Andamento",
+    "low": "Baixa",
+    "medium": "Média",
+    "high": "Alta",
+    "Tickets": "Tickets"
+  };
+  
+  return translations[label] || label;
+};
+
 export function CustomPieChart({ data, title, dataKeys }: PieChartProps) {
   const chartConfig = Object.fromEntries(
     data.map((item, index) => [
       item.name,
       {
-        label: item.name,
+        label: translateLabel(item.name),
         color: `var(--chart-${index + 1})`,
       },
     ]),

@@ -30,6 +30,9 @@ export const changeTicketStatus = actionClient
 
     const ticket = await db.query.ticketTable.findFirst({
       where: and(eq(ticketTable.id, parsedInput.ticketId)),
+      with: {
+        company: true,
+      },
     });
 
     if (!ticket) throw new Error("Chamado não encontrado");
@@ -76,7 +79,11 @@ export const changeTicketStatus = actionClient
 
     await db
       .update(ticketTable)
-      .set({ status: parsedInput.newStatus })
+      .set({
+        status: parsedInput.newStatus,
+        finishedAt:
+          parsedInput.newStatus === "DONE" ? new Date() : null,
+      })
       .where(eq(ticketTable.id, parsedInput.ticketId));
 
     revalidateTag(`ticket:${parsedInput.ticketId}`, 'max');
