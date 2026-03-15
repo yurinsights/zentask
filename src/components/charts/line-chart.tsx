@@ -1,28 +1,28 @@
-"use client"
+"use client";
 
-import { CartesianGrid, Line, LineChart, XAxis } from "recharts"
+import { CartesianGrid, Line, LineChart, XAxis } from "recharts";
 
 import {
   ChartContainer,
   ChartTooltip,
   ChartTooltipContent,
   type ChartConfig,
-} from "@/components/ui/chart"
+} from "@/components/ui/chart";
 
 interface LineChartData {
-  name: string
-  [key: string]: string | number
+  name: string;
+  [key: string]: string | number;
 }
 
 interface LineChartProps {
-  data: LineChartData[]
-  title?: string
-  description?: string
+  data: LineChartData[];
+  title?: string;
+  description?: string;
   dataKeys: {
-    key: string
-    label: string
-    color?: string
-  }[]
+    key: string;
+    label: string;
+    color?: string;
+  }[];
 }
 
 export function CustomLineChart({
@@ -31,7 +31,6 @@ export function CustomLineChart({
   description,
   dataKeys,
 }: LineChartProps) {
-
   const chartConfig = Object.fromEntries(
     dataKeys.map((item, index) => [
       item.key,
@@ -39,8 +38,8 @@ export function CustomLineChart({
         label: item.label,
         color: item.color ?? `var(--chart-${index + 1})`,
       },
-    ])
-  ) satisfies ChartConfig
+    ]),
+  ) satisfies ChartConfig;
 
   return (
     <div className="w-full">
@@ -49,16 +48,20 @@ export function CustomLineChart({
           <h3 className="text-lg font-semibold tracking-tight">{title}</h3>
         </div>
       )}
+
       {description && (
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
       )}
+
       <ChartContainer config={chartConfig}>
         <LineChart
           accessibilityLayer
           data={data}
           margin={{
+            top: 10,
             left: 12,
             right: 12,
+            bottom: 27,
           }}
         >
           <CartesianGrid vertical={false} />
@@ -67,13 +70,10 @@ export function CustomLineChart({
             dataKey="name"
             tickLine={false}
             axisLine={false}
-            tickMargin={8}
+            tickMargin={40}
           />
 
-          <ChartTooltip
-            cursor={false}
-            content={<ChartTooltipContent />}
-          />
+          <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
 
           {dataKeys.map((item) => (
             <Line
@@ -88,5 +88,5 @@ export function CustomLineChart({
         </LineChart>
       </ChartContainer>
     </div>
-  )
+  );
 }

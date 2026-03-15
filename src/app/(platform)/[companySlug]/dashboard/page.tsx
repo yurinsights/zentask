@@ -14,13 +14,14 @@ import { Plus, Ticket, Building2, Users } from "lucide-react";
 import { QuickActionCard } from "./_components/quick-action-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomLineChart } from "@/components/charts/line-chart";
+import { months } from "@/utils/months";
 
 type Params = Promise<{ companySlug: string }>;
 
 export default async function DashboardPage({ params }: { params: Params }) {
   const { companySlug } = await params;
 
-  const data = await getCachedDashboardData(companySlug);
+  const data = await getCachedDashboardData(companySlug, "year");
 
   const statusChartData = data.ticketStatus.map((item) => ({
     name: item.status,
@@ -38,13 +39,30 @@ export default async function DashboardPage({ params }: { params: Params }) {
     done: item.done,
   }));
 
-  const timelineChartData = data.timeline.map((item) => {
-    const [, month, day] = item.date.split("-");
+  
+
+  const timelineMap = new Map(
+    data.timeline.map((item) => {
+      const parts = item.date.split("-");
+      const monthIndex = Number(parts[1]) - 1;
+
+      return [
+        monthIndex,
+        {
+          criados: item.created,
+          resolvidos: item.resolved,
+        },
+      ];
+    }),
+  );
+
+  const timelineChartData = months.map((month, index) => {
+    const data = timelineMap.get(index);
 
     return {
-      name: `${day}/${month}`,
-      criados: item.created,
-      resolvidos: item.resolved,
+      name: month,
+      criados: data?.criados ?? 0,
+      resolvidos: data?.resolvidos ?? 0,
     };
   });
 
@@ -124,7 +142,7 @@ export default async function DashboardPage({ params }: { params: Params }) {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <CustomBarChart
+                <CustomLineChart
                   data={timelineChartData}
                   dataKeys={[
                     { key: "criados", label: "Criados" },
