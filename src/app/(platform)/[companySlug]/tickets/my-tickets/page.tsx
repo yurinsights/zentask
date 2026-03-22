@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
-import { TicketsTable } from "@/features/tickets/ticket-table";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
-import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
+import MyTicketsContent from "./_components/my-tickets-content";
+import { Fallback } from "@/components/common/fallback";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Meus Chamados",
@@ -15,7 +16,6 @@ export const metadata: Metadata = {
 export default async function Page() {
   const user = await requireServerUser();
 
-  const rows = await getTicketsForTable(user.companyId, user.id);
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -32,11 +32,13 @@ export default async function Page() {
         </Button>
       </div>
 
-      {rows.length > 0 ? (
-        <TicketsTable data={rows} manager={user} />
-      ) : (
-        <p className="text-muted-foreground">Você não criou nenhum chamado.</p>
-      )}
+      <Suspense fallback={<Fallback />}>
+        <MyTicketsContent
+          companyId={user.companyId}
+          userId={user.id}
+          manager={user}
+        />
+      </Suspense>
     </div>
   );
 }

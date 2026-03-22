@@ -1,19 +1,19 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
-import { JobRoleTable } from "@/features/job-roles/job-role-table";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
-import { getJobRolesForTable } from "@/helpers/services/get-job-roles";
 import { companyPath } from "@/utils/company-path";
+import { Fallback } from "@/components/common/fallback";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
+import { JobRolesContent } from "./_components/jobrole-content";
 
 export const metadata: Metadata = {
   title: "Cargos",
 };
 export default async function JobRoleManagementPage() {
   const manager = await requireServerUser();
-  const rows = await getJobRolesForTable(manager.companyId);
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -24,13 +24,20 @@ export default async function JobRoleManagementPage() {
           </h2>
         </div>
         <Button asChild size={"lg"}>
-          <Link href={companyPath(manager.company.slug, "/management/jobroles/create")}>
+          <Link
+            href={companyPath(
+              manager.company.slug,
+              "/management/jobroles/create",
+            )}
+          >
             Adicionar novo cargo <Plus />
           </Link>
         </Button>
       </div>
 
-      <JobRoleTable data={rows} manager={manager} />
+      <Suspense fallback={<Fallback />}>
+        <JobRolesContent manager={manager} />
+      </Suspense>
     </div>
   );
 }
