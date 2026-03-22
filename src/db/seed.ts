@@ -10,6 +10,7 @@ import {
   rolePermissionTable,
   userTable,
   accountTable,
+  jobRoleTable,
 } from "./schema";
 
 const PERMISSIONS = [
@@ -40,12 +41,20 @@ async function seed() {
   const sectorId = randomUUID();
   const roleId = randomUUID();
   const userId = randomUUID();
+  const jobRoleId = randomUUID();
 
   // ---------------- Company ----------------
   await db.insert(companyTable).values({
     id: companyId,
     name: "Acme Inc",
     slug: "acme",
+  });
+
+  // ---------------- Job Role ----------------
+  await db.insert(jobRoleTable).values({
+    id: jobRoleId,
+    name: "Gestor",
+    companyId,
   });
 
   // ---------------- Sector ----------------
@@ -90,6 +99,7 @@ async function seed() {
     name: "Admin",
     email: "admin@acme.com",
     companyId,
+    jobRoleId,
     sectorId,
     roleId,
     emailVerified: true,

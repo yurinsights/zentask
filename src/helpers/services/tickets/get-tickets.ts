@@ -12,11 +12,28 @@ export const listTickets = async (companyId: string, userId?: string) => {
       userId ? eq(ticketTable.createdById, userId) : undefined,
     ),
     with: {
-      sector: true,
-      createdBy: true,
+      sector: {
+        columns: {
+          id: true,
+          name: true,
+        },
+      },
+      createdBy: {
+        columns: {
+          id: true,
+          name: true,
+        },
+      },
       assignments: {
         with: {
-          user: true,
+          user: {
+            columns: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
         },
       },
     },

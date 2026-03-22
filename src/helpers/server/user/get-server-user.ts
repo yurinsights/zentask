@@ -1,5 +1,4 @@
 import { headers } from "next/headers";
-import { unstable_noStore as noStore } from "next/cache";
 import { and, eq } from "drizzle-orm";
 
 import { auth } from "@/lib/auth";
@@ -12,18 +11,18 @@ import {
 
 import type { ServerUser } from "@/types/server-user";
 import type { PermissionKey } from "@/types/permissions";
+import { cache } from "react";
 
-export async function getServerUser(): Promise<ServerUser | null> {
-  noStore();
-
+export const getSessionUser = cache(async () => {
   const session = await auth.api.getSession({
     headers: await headers(),
   });
+  return session;
+});
 
-  if (!session?.user) return null;
-
-  const dbUser = await db.query.userTable.findFirst({
-    where: and(eq(user.id, session.user.id), eq(user.isActive, true)),
+export const getUserById = cache(async (userId: string) => {
+  return db.query.userTable.findFirst({
+    where: eq(user.id, userId),
     with: {
       company: true,
       role: true,
@@ -31,16 +30,26 @@ export async function getServerUser(): Promise<ServerUser | null> {
       jobRole: true,
     },
   });
+});
 
-  if (!dbUser || !dbUser.company || !dbUser.roleId) return null;
-
+export const getPermissionsByRoleId = cache(async (roleId: string) => {
   const rows = await db
     .select({ key: permission.key })
     .from(rolePermission)
     .innerJoin(permission, eq(permission.id, rolePermission.permissionId))
-    .where(eq(rolePermission.roleId, dbUser.roleId));
+    .where(eq(rolePermission.roleId, roleId));
+  return rows.map((r) => r.key as PermissionKey);
+});
 
-  const permissions = rows.map((r) => r.key as PermissionKey);
+export const getServerUser = cache(async (): Promise<ServerUser | null> => {
+  const session = await getSessionUser();
+  if (!session?.user) return null;
+  const dbUser = await getUserById(session.user.id);
+  if (!dbUser) return null;
+
+  if (!dbUser || !dbUser.company || !dbUser.roleId) return null;
+
+  const permissions = await getPermissionsByRoleId(dbUser.roleId);
 
   return {
     id: dbUser.id,
@@ -67,4 +76,4 @@ export async function getServerUser(): Promise<ServerUser | null> {
         }
       : null,
   };
-}
+});

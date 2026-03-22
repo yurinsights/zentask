@@ -18,7 +18,6 @@ import Image from "next/image";
 import { LogOut } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
-import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { useState } from "react";
 import { ConfirmationDialog } from "../confirmation-dialog";
@@ -30,14 +29,12 @@ type AppSidebarProps = React.ComponentProps<typeof Sidebar> & {
 };
 
 export function AppSidebar({ user, ...props }: AppSidebarProps) {
-  const router = useRouter();
   const [openConfirmationDialog, setOpenConfirmationDialog] = useState(false);
 
   const handleLogout = async () => {
     await authClient.signOut();
     toast.success("Deslogado com sucesso");
-    router.replace("/authentication");
-    router.refresh();
+    window.location.href = "/authentication";
   };
 
   const filteredNav = React.useMemo(

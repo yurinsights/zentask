@@ -40,8 +40,8 @@ export default async function ReportsPage({ params }: { params: Params }) {
     name: item.sector,
     abertos: item.open,
     emAndamento: item.inProgress,
-    concluídos: item.completed,
-    total: item.open + item.inProgress + item.completed,
+    concluídos: item.done,
+    total: item.open + item.inProgress + item.done,
   }));
 
   return (
