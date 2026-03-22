@@ -5,9 +5,9 @@ import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
-import AllTicketsContent from "./_components/all-tickets-content";
-import { Fallback } from "@/components/common/fallback";
+import TicketsContent from "./_components/tickets-content";
 import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 
 export const metadata: Metadata = {
   title: "Chamados",
@@ -32,8 +32,12 @@ export default async function Page() {
         </Button>
       </div>
 
-      <Suspense fallback={<Fallback />}>
-        <AllTicketsContent companyId={manager.companyId} manager={manager} />
+      <Suspense fallback={<Fallback/>}>
+        <TicketsContent
+          companyId={manager.companyId}
+          userId={manager.id}
+          manager={manager}
+        />
       </Suspense>
     </div>
   );
