@@ -11,5 +11,5 @@ export type TicketRow = {
   createdBy: string;
   assignedTo: string | null;
   assignedToId: string | null;
-  finishedAt: string;
+  finishedAt: string | null;
 };

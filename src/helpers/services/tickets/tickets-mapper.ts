@@ -19,7 +19,9 @@ export function mapTicketsToRows(
       updatedAt: t.updatedAt
         ? t.updatedAt.toISOString()
         : t.createdAt.toISOString(),
-      finishedAt: t.finishedAt,
+      finishedAt: t.finishedAt
+        ? t.finishedAt.toISOString()
+        : null,
 
       companyId: t.companyId,
 

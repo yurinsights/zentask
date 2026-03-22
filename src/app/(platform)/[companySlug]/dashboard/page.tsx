@@ -15,13 +15,21 @@ import { QuickActionCard } from "./_components/quick-action-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { CustomLineChart } from "@/components/charts/line-chart";
 import { months } from "@/utils/months";
+import type { TimelineFilter } from "@/helpers/services/dashboard/dashboard-types";
 
 type Params = Promise<{ companySlug: string }>;
 
-export default async function DashboardPage({ params }: { params: Params }) {
+export default async function DashboardPage({ 
+  params, 
+  searchParams 
+}: { 
+  params: Params; 
+  searchParams: Promise<{ filter?: TimelineFilter }>;
+}) {
   const { companySlug } = await params;
+  const { filter = "year" } = await searchParams;
 
-  const data = await getCachedDashboardData(companySlug, "year");
+  const data = await getCachedDashboardData(companySlug, filter);
 
   const statusChartData = data.ticketStatus.map((item) => ({
     name: item.status,
@@ -39,32 +47,52 @@ export default async function DashboardPage({ params }: { params: Params }) {
     done: item.done,
   }));
 
-  
+  let timelineChartData;
 
-  const timelineMap = new Map(
-    data.timeline.map((item) => {
-      const parts = item.date.split("-");
-      const monthIndex = Number(parts[1]) - 1;
+  if (filter === "last30days") {
+    const now = new Date();
+    const currentMonth = String(now.getMonth() + 1).padStart(2, '0');
+    
+    timelineChartData = data.timeline
+      .filter((item) => {
+        const [, month] = item.date.split("-");
+        return month === currentMonth;
+      })
+      .map((item) => {
+        const [, month, day] = item.date.split("-");
 
-      return [
-        monthIndex,
-        {
+        return {
+          name: `${day}/${month}`,
           criados: item.created,
           resolvidos: item.resolved,
-        },
-      ];
-    }),
-  );
+        };
+      });
+  } else {
+    const timelineMap = new Map(
+      data.timeline.map((item) => {
+        const parts = item.date.split("-");
+        const monthIndex = Number(parts[1]) - 1;
 
-  const timelineChartData = months.map((month, index) => {
-    const data = timelineMap.get(index);
+        return [
+          monthIndex,
+          {
+            criados: item.created,
+            resolvidos: item.resolved,
+          },
+        ];
+      }),
+    );
 
-    return {
-      name: month,
-      criados: data?.criados ?? 0,
-      resolvidos: data?.resolvidos ?? 0,
-    };
-  });
+    timelineChartData = months.map((month, index) => {
+      const values = timelineMap.get(index);
+
+      return {
+        name: month,
+        criados: values?.criados ?? 0,
+        resolvidos: values?.resolvidos ?? 0,
+      };
+    });
+  }
 
   return (
     <div className="space-y-6">

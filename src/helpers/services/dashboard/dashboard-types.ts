@@ -44,3 +44,5 @@ export interface DashboardData {
   completedTickets: number;
   avgResolutionTime: number;
 }
+
+export type TimelineFilter = "last30days" | "year";
