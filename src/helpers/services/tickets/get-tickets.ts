@@ -11,6 +11,7 @@ export const listTickets = async (companyId: string, userId?: string) => {
       eq(ticketTable.companyId, companyId),
       userId ? eq(ticketTable.createdById, userId) : undefined,
     ),
+    orderBy: (ticket, { desc }) => [desc(ticket.createdAt)],
     with: {
       sector: true,
       createdBy: true,
