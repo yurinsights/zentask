@@ -3,17 +3,17 @@ import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
-import { SectorTable } from "@/features/sectors/sector-table";
-import { getSectorsForTable } from "@/helpers/services/get-sectors";
 import { companyPath } from "@/utils/company-path";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { SectorsContent } from "./_components/sectors-content";
+import { Fallback } from "@/components/common/fallback";
+import { Suspense } from "react";
 
 export const metadata: Metadata = {
   title: "Setores",
 };
 export default async function SectorManagementPage() {
   const manager = await requireServerUser();
-  const rows = await getSectorsForTable(manager.companyId);
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
@@ -24,13 +24,20 @@ export default async function SectorManagementPage() {
           </h2>
         </div>{" "}
         <Button size={"lg"} asChild>
-          <Link href={companyPath(manager.company.slug, "/management/sectors/create")}>
+          <Link
+            href={companyPath(
+              manager.company.slug,
+              "/management/sectors/create",
+            )}
+          >
             Adicionar Setor <Plus />
           </Link>
         </Button>
       </div>
 
-      <SectorTable data={rows} manager={manager} />
+      <Suspense fallback={<Fallback />}>
+        <SectorsContent manager={manager} />
+      </Suspense>
     </div>
   );
 }
