@@ -2,7 +2,13 @@ import { getCachedDashboardData } from "@/helpers/services/dashboard/get-dashboa
 import { CustomPieChart } from "@/components/charts/pie-chart";
 import { CustomBarChart } from "@/components/charts/bar-chart";
 import { StatsCard } from "@/components/charts/stats-card";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { months } from "@/utils/months";
 import type { TimelineFilter } from "@/helpers/services/dashboard/dashboard-types";
 import { CustomLineChart } from "@/components/charts/line-chart";
@@ -18,6 +24,8 @@ export async function DashboardContent({
   filter: TimelineFilter;
 }) {
   const data = await getCachedDashboardData(companySlug, filter);
+  console.log("filter:", filter);
+  console.log("timeline raw:", JSON.stringify(data.timeline));
 
   const statusChartData = data.ticketStatus.map((item) => ({
     name: item.status,
@@ -37,7 +45,7 @@ export async function DashboardContent({
 
   let timelineChartData;
 
-  if (filter === "last30days") {
+  if (filter === "monthly") {
     const now = new Date();
     const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
 
@@ -151,13 +159,19 @@ export async function DashboardContent({
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <CustomLineChart
-                  data={timelineChartData}
-                  dataKeys={[
-                    { key: "criados", label: "Criados" },
-                    { key: "resolvidos", label: "Resolvidos" },
-                  ]}
-                />
+                {timelineChartData && timelineChartData.length > 0 ? (
+                  <CustomLineChart
+                    data={timelineChartData}
+                    dataKeys={[
+                      { key: "criados", label: "Criados" },
+                      { key: "resolvidos", label: "Resolvidos" },
+                    ]}
+                  />
+                ) : (
+                  <div className="text-center text-muted-foreground py-8">
+                    Sem dados disponíveis para o período selecionado
+                  </div>
+                )}
               </CardContent>
             </Card>
             <div className="grid grid-cols-2 gap-4">

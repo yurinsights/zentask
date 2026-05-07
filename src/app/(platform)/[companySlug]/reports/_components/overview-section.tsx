@@ -29,7 +29,7 @@ export default function OverviewSection({ data }: { data: DashboardData }) {
   }));
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid gap-4 md:grid-cols-3">
       <Card>
         <CardHeader>
           <CardTitle>Status</CardTitle>
@@ -55,7 +55,7 @@ export default function OverviewSection({ data }: { data: DashboardData }) {
         </CardContent>
       </Card>
 
-      <Card className="md:col-span-2">
+      <Card className="md:col-span-1">
         <CardHeader>
           <CardTitle>Setores</CardTitle>
         </CardHeader>
