@@ -45,4 +45,4 @@ export interface DashboardData {
   avgResolutionTime: number;
 }
 
-export type TimelineFilter = "last30days" | "year";
+export type TimelineFilter = "yearly" | "monthly";

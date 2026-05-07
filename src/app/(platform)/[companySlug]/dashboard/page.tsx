@@ -14,7 +14,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ filter?: TimelineFilter }>;
 }) {
   const { companySlug } = await params;
-  const { filter = "year" } = await searchParams;
+  const { filter = "monthly" } = await searchParams;
 
   return (
     <div className="space-y-6">

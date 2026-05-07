@@ -20,11 +20,11 @@ import {
   ResolutionTimeData,
 } from "./dashboard-types";
 
-type TimelineFilter = "last30days" | "year";
+type TimelineFilter = "monthly" | "yearly";
 
 export async function getDashboardData(
   companySlug: string,
-  timelineFilter: TimelineFilter = "year",
+  timelineFilter: TimelineFilter = "yearly",
 ): Promise<DashboardData> {
   const result = await db
     .select({ id: companyTable.id })
@@ -228,22 +228,22 @@ async function getSectorTicketsData(
 
 async function getTimelineData(
   companyId: string,
-  filter: TimelineFilter = "last30days",
+  filter: TimelineFilter = "monthly",
 ): Promise<TimelineData[]> {
   const dateFilter =
-    filter === "last30days"
+    filter === "monthly"
       ? sql`${ticketTable.createdAt} >= NOW() - INTERVAL '30 days'`
       : sql`DATE_PART('year', ${ticketTable.createdAt}) = DATE_PART('year', NOW())`;
 
   const resolvedDateFilter =
-    filter === "last30days"
+    filter === "monthly"
       ? sql`${ticketTable.finishedAt} >= NOW() - INTERVAL '30 days'`
       : sql`DATE_PART('year', ${ticketTable.finishedAt}) = DATE_PART('year', NOW())`;
 
   const createdResult = await db
     .select({
       day:
-        filter === "last30days"
+        filter === "monthly"
           ? sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
           : sql<string>`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
       count: count(ticketTable.id),
@@ -251,7 +251,7 @@ async function getTimelineData(
     .from(ticketTable)
     .where(and(eq(ticketTable.companyId, companyId), dateFilter))
     .groupBy(
-      filter === "last30days"
+      filter === "monthly"
         ? sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
         : sql`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
     );
@@ -259,7 +259,7 @@ async function getTimelineData(
   const resolvedResult = await db
     .select({
       day:
-        filter === "last30days"
+        filter === "monthly"
           ? sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
           : sql<string>`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
       count: count(ticketTable.id),
@@ -273,7 +273,7 @@ async function getTimelineData(
       ),
     )
     .groupBy(
-      filter === "last30days"
+      filter === "monthly"
         ? sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
         : sql`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
     );
@@ -331,7 +331,7 @@ async function getResolutionTimeData(
 
 export const getCachedDashboardData = (
   companyId: string,
-  timelineFilter: TimelineFilter = "last30days",
+  timelineFilter: TimelineFilter = "monthly",
 ) =>
   unstable_cache(
     async () => getDashboardData(companyId, timelineFilter),
