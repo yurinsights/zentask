@@ -6,13 +6,26 @@ import { ServerUser } from "@/types/server-user";
 type Props = {
   companyId: string;
   manager: ServerUser;
+  page?: number;
 };
 
-export default async function AllTicketsContent({ companyId, manager }: Props) {
-  const rows = await getTicketsForTable(companyId);
-  const technicians = manager.permissions.includes("ticket:assign")
-    ? await getTechnicians()
-    : undefined;
+export default async function AllTicketsContent({ companyId, manager, page = 1 }: Props) {
+  const [result, technicians] = await Promise.all([
+    getTicketsForTable(companyId, page),
+    manager.permissions.includes("ticket:assign") ? getTechnicians() : Promise.resolve(undefined),
+  ]);
 
-  return <TicketsTable data={rows} manager={manager} tecnicians={technicians} />;
+  return result.rows.length > 0 ? (
+    <TicketsTable
+      data={result.rows}
+      manager={manager}
+      tecnicians={technicians}
+      currentPage={result.page}
+      pageCount={result.pageCount}
+      total={result.total}
+      pageSize={result.pageSize}
+    />
+  ) : (
+    <p className="text-muted-foreground">Nenhum chamado encontrado.</p>
+  );
 }

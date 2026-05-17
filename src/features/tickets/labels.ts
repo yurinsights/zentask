@@ -11,9 +11,9 @@ export const TICKET_PRIORITY_LABELS: Record<string, string> = {
 };
 
 export const STATUS_COLOR: Record<string, string> = {
-  OPEN: "bg-yellow-500",
-  IN_PROGRESS: "bg-blue-500",
-  DONE: "bg-green-600",
+  OPEN: "bg-green-500",
+  IN_PROGRESS: "bg-yellow-500",
+  DONE: "bg-blue-500",
 };
 
 export const PRIORITY_COLOR: Record<string, string> = {

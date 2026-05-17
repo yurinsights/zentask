@@ -9,16 +9,34 @@ type Props = {
   data: TicketRow[];
   manager: ServerUser;
   tecnicians?: Technician[];
+  currentPage: number;
+  pageCount: number;
+  total: number;
+  pageSize: number;
 };
 
 export function TicketsTable({
   data,
   manager,
   tecnicians,
+  currentPage,
+  pageCount,
+  total,
+  pageSize,
 }: Props) {
   const safeTechnicians = tecnicians ?? [];
 
   const columns = getTicketColumns(manager, safeTechnicians);
 
-  return <DataTable data={data} columns={columns} rightColumn />;
+  return (
+    <DataTable
+      data={data}
+      columns={columns}
+      rightColumn
+      currentPage={currentPage}
+      pageCount={pageCount}
+      total={total}
+      pageSize={pageSize}
+    />
+  );
 }
