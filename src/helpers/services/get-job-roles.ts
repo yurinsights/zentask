@@ -1,26 +1,49 @@
 import { db } from "@/db";
-import { eq } from "drizzle-orm";
+import { eq, count } from "drizzle-orm";
 import { jobRoleTable } from "@/db/schema";
 import { unstable_cache } from "next/cache";
 import { requireServerUser } from "../server/user/require-server-user";
 
-export async function listJobRoles(companyId: string) {
-  return db.query.jobRoleTable.findMany({
-    where: eq(jobRoleTable.companyId, companyId),
-    orderBy: [jobRoleTable.name],
-  });
+const PAGE_SIZE = 10;
+
+export async function listJobRoles(
+  companyId: string,
+  page = 1,
+) {
+  const offset = (page - 1) * PAGE_SIZE;
+
+  const where = eq(jobRoleTable.companyId, companyId);
+
+  const [rows, [{ total }]] = await Promise.all([
+    db.query.jobRoleTable.findMany({
+      where,
+      orderBy: [jobRoleTable.name],
+      limit: PAGE_SIZE,
+      offset,
+    }),
+    db.select({ total: count() }).from(jobRoleTable).where(where),
+  ]);
+
+  return {
+    rows,
+    total: Number(total),
+    page,
+    pageSize: PAGE_SIZE,
+    pageCount: Math.ceil(Number(total) / PAGE_SIZE),
+  };
 }
+
 export async function getJobRoles() {
   const user = await requireServerUser();
   return listJobRoles(user.companyId);
 }
 
-export function getJobRolesForTable(companyId: string) {
+export function getJobRolesForTable(companyId: string, page: number = 1) {
   return unstable_cache(
     async () => {
-      return listJobRoles(companyId);
+      return listJobRoles(companyId, page);
     },
-    [`jobRoles:${companyId}`],
+    [`jobRoles:${companyId}:page:${page}`],
     {
       tags: [`jobRoles:${companyId}`],
     }

@@ -3,8 +3,22 @@ import { ServerUser } from "@/types/server-user";
 
 import { JobRoleTable } from "@/features/job-roles/job-role-table";
 
-export async function JobRolesContent({ manager }: { manager: ServerUser }) {
-  const rows = await getJobRolesForTable(manager.companyId);
+type Props = {
+  manager: ServerUser;
+  page?: number;
+};
 
-  return <JobRoleTable data={rows} manager={manager} />;
+export async function JobRolesContent({ manager, page = 1 }: Props) {
+  const result = await getJobRolesForTable(manager.companyId, page);
+
+  return (
+    <JobRoleTable 
+      data={result.rows} 
+      manager={manager}
+      currentPage={result.page}
+      pageCount={result.pageCount}
+      total={result.total}
+      pageSize={result.pageSize}
+    />
+  );
 }

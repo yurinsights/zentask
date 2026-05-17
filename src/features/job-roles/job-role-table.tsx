@@ -8,10 +8,30 @@ import { JobRoleRow } from "../types/job-role-row";
 type Props = {
   data: JobRoleRow[];
   manager: ServerUser;
+  currentPage: number;
+  pageCount: number;
+  total: number;
+  pageSize: number;
 };
 
-export function JobRoleTable({ data, manager} : Props) {
+export function JobRoleTable({ 
+  data, 
+  manager,
+  currentPage,
+  pageCount,
+  total,
+  pageSize,
+}: Props) {
   const columns = getJobRoleColumns(manager);
 
-  return <DataTable data={data} columns={columns} />;
+  return (
+    <DataTable 
+      data={data} 
+      columns={columns}
+      currentPage={currentPage}
+      pageCount={pageCount}
+      total={total}
+      pageSize={pageSize}
+    />
+  );
 }
