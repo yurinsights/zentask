@@ -147,7 +147,7 @@ export function PricingSection() {
                 <Button 
                   className="w-full" 
                   variant={plan.highlighted ? "default" : "outline"}
-                  size="lg"
+                  size="default"
                 >
                   {plan.cta}
                   {plan.highlighted && <Zap className="w-4 h-4 ml-2" />}
