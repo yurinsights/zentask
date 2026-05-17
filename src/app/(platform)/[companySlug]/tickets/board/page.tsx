@@ -3,6 +3,9 @@ import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import TicketsBoardContent from "./_components/tickets-board-content";
 import { Fallback } from "@/components/common/fallback";
 import { Suspense } from "react";
+import { Button } from "@/components/ui/button";
+import Link from "next/link";
+import { Plus } from "lucide-react";
 
 export default async function TicketsBoardPage() {
   const user = await requireServerUser();
@@ -12,11 +15,13 @@ export default async function TicketsBoardPage() {
       <div className="flex justify-between items-center">
         <div className="space-y-1">
           <HeadingTitle>Painel de Chamados</HeadingTitle>
-          <h2 className="text-md text-muted-foreground">
-            Veja os chamados organizados por status e acompanhe o progresso de
-            cada um.
-          </h2>
         </div>
+        <Button asChild>
+          <Link href="/tickets/new">
+            Novo Chamado
+            <Plus className="w-4 h-4" />
+          </Link>
+        </Button>
       </div>
 
       <Suspense fallback={<Fallback />}>

@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardTitle } from "@/components/ui/card";
 import {
   Dialog,
@@ -11,6 +10,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { TicketCardActions } from "./ticket-card-actions";
+import { Badge } from "@/components/ui/badge";
 
 interface TicketCardProps {
   id: string;
@@ -33,32 +33,36 @@ export function TicketsCard({
   tickets: TicketCardProps[];
 }) {
   return (
-    <Card>
-      <div className="flex items-center px-6 gap-2">
-        <span
-          className={`w-3 h-3 rounded-full ${
-            status === "OPEN"
-              ? "bg-green-500"
+    <Card className="pt-0">
+      <div className="bg-primary px-4 py-2 rounded-t-md">
+        <div className="bg-muted/25 flex items-center w-fit gap-2 px-2.5 py-1 rounded-full">
+          <Badge className="bg-muted/80 p-1 rounded-full">
+            <span
+              className={`inline-block w-3 h-3 rounded-full ${
+                status === "OPEN"
+                  ? "bg-green-500"
+                  : status === "IN_PROGRESS"
+                    ? "bg-yellow-500"
+                    : "bg-primary"
+              }`}
+            />
+          </Badge>
+          <CardTitle>
+            {status === "OPEN"
+              ? "Em aberto"
               : status === "IN_PROGRESS"
-                ? "bg-yellow-500"
-                : "bg-primary"
-          }`}
-        />
-        <CardTitle>
-          {status === "OPEN"
-            ? "Em aberto"
-            : status === "IN_PROGRESS"
-              ? "Em andamento"
-              : "Finalizado"}
-        </CardTitle>
-        <Button
-          variant={"secondary"}
-          className="text-xs w-2 h-2 p-3 rounded-full"
-        >
-          {tickets.length}
-        </Button>
+                ? "Em andamento"
+                : "Finalizado"}
+          </CardTitle>
+          <Badge
+            variant={"secondary"}
+            className="text-xs w-2 h-2 p-3 rounded-full"
+          >
+            {tickets.length}
+          </Badge>
+        </div>
       </div>
-      <CardContent className="space-y-2">
+      <CardContent className="space-y-2 sm:px-4">
         {tickets.length > 0 ? (
           tickets.map((ticket) => (
             <Dialog key={ticket.id}>
