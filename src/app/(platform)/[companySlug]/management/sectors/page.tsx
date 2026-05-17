@@ -23,7 +23,7 @@ export default async function SectorManagementPage() {
             Veja todos os setores da empresa
           </h2>
         </div>{" "}
-        <Button size={"lg"} asChild>
+        <Button size={"default"} asChild>
           <Link
             href={companyPath(
               manager.company.slug,

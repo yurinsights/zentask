@@ -29,12 +29,12 @@ export function CtaSection() {
         </p>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-          <Button size="lg" variant="secondary" className="text-base px-8">
+          <Button size="default" variant="secondary" className="text-base px-8">
             Começar Teste Gratuito
             <ArrowRight className="w-4 h-4 ml-2" />
           </Button>
           <Button
-            size="lg"
+            size="default"
             variant="outline"
             className="text-base px-8 border-primary-foreground text-primary/80 hover:bg-primary-foreground hover:text-primary"
           >

@@ -8,7 +8,7 @@ export default function NewTicketActions() {
   const router = useRouter();
 
   return (
-    <Button size="lg" onClick={() => router.back()}>
+    <Button size="default" onClick={() => router.back()}>
       Voltar <LogOut />
     </Button>
   );

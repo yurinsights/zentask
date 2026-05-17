@@ -23,7 +23,7 @@ export default async function JobRoleManagementPage() {
             Veja todos os cargos da empresa
           </h2>
         </div>
-        <Button asChild size={"lg"}>
+        <Button asChild size={"default"}>
           <Link
             href={companyPath(
               manager.company.slug,

@@ -33,11 +33,11 @@ export function HeroSection() {
           </p>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Button size="lg" className="text-base px-8">
+            <Button size="default" className="text-base px-8">
               Começar Gratuitamente
               <ArrowRight className="w-4 h-4 ml-2" />
             </Button>
-            <Button variant="outline" size="lg" className="text-base px-8">
+            <Button variant="outline" size="default" className="text-base px-8">
               Ver Demonstração
             </Button>
           </div>
