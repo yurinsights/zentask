@@ -28,11 +28,6 @@ export const navMain: NavItem[] = [
         url: "/tickets/board",
         permissions: ["ticket:kanban:view"],
       },
-      {
-        title: "Meus chamados",
-        url: "/tickets/my-tickets",
-        permissions: ["ticket:view"],
-      },
     ],
   },
   {

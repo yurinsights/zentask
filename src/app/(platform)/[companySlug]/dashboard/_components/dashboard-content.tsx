@@ -24,8 +24,6 @@ export async function DashboardContent({
   filter: TimelineFilter;
 }) {
   const data = await getCachedDashboardData(companySlug, filter);
-  console.log("filter:", filter);
-  console.log("timeline raw:", JSON.stringify(data.timeline));
 
   const statusChartData = data.ticketStatus.map((item) => ({
     name: item.status,

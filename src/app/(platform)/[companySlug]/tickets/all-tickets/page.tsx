@@ -13,8 +13,17 @@ export const metadata: Metadata = {
   title: "Chamados",
 };
 
-export default async function Page() {
-  const manager = await requireServerUser();
+type PageProps = {
+  searchParams: Promise<{ page?: string }>;
+};
+
+export default async function Page({ searchParams }: PageProps) {
+  const [manager, resolvedSearchParams] = await Promise.all([
+    requireServerUser(),
+    searchParams,
+  ]);
+
+  const page = Number(resolvedSearchParams.page ?? 1);
 
   return (
     <div className="space-y-6">
@@ -32,11 +41,12 @@ export default async function Page() {
         </Button>
       </div>
 
-      <Suspense fallback={<Fallback/>}>
+      <Suspense fallback={<Fallback />}>
         <TicketsContent
           companyId={manager.companyId}
           userId={manager.id}
           manager={manager}
+          page={page}
         />
       </Suspense>
     </div>
