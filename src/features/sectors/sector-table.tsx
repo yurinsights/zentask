@@ -8,10 +8,30 @@ import { SectorRow } from "../types/sector-row";
 type Props = {
   data: SectorRow[];
   manager: ServerUser;
+  currentPage: number;
+  pageCount: number;
+  total: number;
+  pageSize: number;
 };
 
-export function SectorTable({ data, manager} : Props) {
+export function SectorTable({ 
+  data, 
+  manager,
+  currentPage,
+  pageCount,
+  total,
+  pageSize,
+}: Props) {
   const columns = getSectorColumns(manager);
 
-  return <DataTable data={data} columns={columns} />;
+  return (
+    <DataTable 
+      data={data} 
+      columns={columns}
+      currentPage={currentPage}
+      pageCount={pageCount}
+      total={total}
+      pageSize={pageSize}
+    />
+  );
 }
