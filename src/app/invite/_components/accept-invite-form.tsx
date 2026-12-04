@@ -56,16 +56,28 @@ export function AcceptInviteForm({
 
   async function onSubmit(values: AcceptInviteFormValues) {
     try {
-      await authClient.signUp.email({
+      const signUpRes = await authClient.signUp.email({
         name: values.name,
         email,
         password: values.password,
       });
 
-      await acceptInvite({
+      if (signUpRes?.error) {
+        toast.error("Erro ao criar conta", {
+          description: signUpRes.error.message,
+        });
+        return;
+      }
+
+      const inviteRes = await acceptInvite({
         token: values.token,
         name: values.name,
       });
+
+      if (inviteRes?.serverError || inviteRes?.validationErrors) {
+        toast.error("Erro ao aceitar convite");
+        return;
+      }
 
       toast.success("Conta criada com sucesso!");
       router.push("/authentication");

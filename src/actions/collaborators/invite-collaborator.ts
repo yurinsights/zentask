@@ -1,15 +1,17 @@
 "use server";
 
 import { db } from "@/db";
-import { inviteTable } from "@/db/schema";
+import { inviteTable, userTable } from "@/db/schema";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
 import { inviteCollaboratorSchema } from "./schema";
 import { randomUUID } from "crypto";
 import { addDays } from "date-fns";
+import { eq } from "drizzle-orm";
 import { sendInviteEmail } from "@/lib/email/send-invite";
 import { returnValidationErrors } from "next-safe-action";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { validateCollaboratorRelations } from "@/helpers/server/collaborators/validate-collaborator-relations";
 import { revalidateTag } from "next/cache";
 
 export const inviteCollaborator = actionClient
@@ -18,8 +20,37 @@ export const inviteCollaborator = actionClient
     const manager = await requireServerUser();
 
     if (!(await can(manager.id, "user:manage", { companyId: manager.companyId }))) {
-      returnValidationErrors(inviteCollaboratorSchema, {
+      return returnValidationErrors(inviteCollaboratorSchema, {
         _errors: ["Unauthorized"],
+      });
+    }
+
+    const normalizedEmail = parsedInput.email.trim().toLowerCase();
+
+    const [existingUser] = await db
+      .select({ id: userTable.id })
+      .from(userTable)
+      .where(eq(userTable.email, normalizedEmail))
+      .limit(1);
+
+    if (existingUser) {
+      return returnValidationErrors(inviteCollaboratorSchema, {
+        _errors: ["Já existe um usuário cadastrado com este e-mail"],
+      });
+    }
+
+    const validRelations = await validateCollaboratorRelations(
+      manager.companyId,
+      {
+        roleId: parsedInput.roleId,
+        jobRoleId: parsedInput.jobRoleId,
+        sectorId: parsedInput.sectorId,
+      },
+    );
+
+    if (!validRelations) {
+      return returnValidationErrors(inviteCollaboratorSchema, {
+        _errors: ["Setor, cargo ou função inválidos para esta empresa"],
       });
     }
 
@@ -28,7 +59,7 @@ export const inviteCollaborator = actionClient
 
     await db.insert(inviteTable).values({
       id: randomUUID(),
-      email: parsedInput.email,
+      email: normalizedEmail,
       companyId: manager.companyId,
       sectorId: parsedInput.sectorId,
       roleId: parsedInput.roleId,
@@ -39,7 +70,7 @@ export const inviteCollaborator = actionClient
 
     try {
       await sendInviteEmail({
-        email: parsedInput.email,
+        email: normalizedEmail,
         inviteUrl,
         company: {
           id: manager.company.id,

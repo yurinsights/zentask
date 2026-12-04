@@ -2,8 +2,8 @@
 
 import { actionClient } from "@/lib/action-client";
 import { db } from "@/db";
-import { userTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { sessionTable, userTable } from "@/db/schema";
+import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
@@ -29,12 +29,28 @@ export const deactivateCollaborator = actionClient
       });
     }
 
-    await db
+    const updated = await db
       .update(userTable)
       .set({
         isActive: false,
       })
-      .where(eq(userTable.id, parsedInput.id));
+      .where(
+        and(
+          eq(userTable.id, parsedInput.id),
+          eq(userTable.companyId, manager.companyId),
+        ),
+      )
+      .returning({ id: userTable.id });
+
+    if (!updated.length) {
+      return returnValidationErrors(deactivateUserSchema, {
+        _errors: ["Colaborador não encontrado"],
+      });
+    }
+
+    await db
+      .delete(sessionTable)
+      .where(eq(sessionTable.userId, parsedInput.id));
 
     revalidateTag(`collaborators:${manager.companyId}`, 'max');
     revalidateTag(`sectors:${manager.companyId}`, 'max');
