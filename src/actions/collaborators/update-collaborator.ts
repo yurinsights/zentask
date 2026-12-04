@@ -3,12 +3,13 @@
 import { actionClient } from "@/lib/action-client";
 import { db } from "@/db";
 import { userTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
 import { returnValidationErrors } from "next-safe-action";
 import { updateCollaboratorSchema } from "./schema";
 import { revalidateTag } from "next/cache";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { validateCollaboratorRelations } from "@/helpers/server/collaborators/validate-collaborator-relations";
 
 export const updateCollaborator = actionClient
   .inputSchema(updateCollaboratorSchema)
@@ -25,7 +26,22 @@ export const updateCollaborator = actionClient
       });
     }
 
-    await db
+    const validRelations = await validateCollaboratorRelations(
+      manager.companyId,
+      {
+        roleId: parsedInput.roleId,
+        jobRoleId: parsedInput.jobRoleId,
+        sectorId: parsedInput.sectorId,
+      },
+    );
+
+    if (!validRelations) {
+      return returnValidationErrors(updateCollaboratorSchema, {
+        _errors: ["Dados inválidos para esta empresa"],
+      });
+    }
+
+    const updated = await db
       .update(userTable)
       .set({
         name: parsedInput.name,
@@ -33,7 +49,19 @@ export const updateCollaborator = actionClient
         jobRoleId: parsedInput.jobRoleId,
         sectorId: parsedInput.sectorId,
       })
-      .where(eq(userTable.id, parsedInput.id));
+      .where(
+        and(
+          eq(userTable.id, parsedInput.id),
+          eq(userTable.companyId, manager.companyId),
+        ),
+      )
+      .returning({ id: userTable.id });
+
+    if (!updated.length) {
+      return returnValidationErrors(updateCollaboratorSchema, {
+        _errors: ["Colaborador não encontrado"],
+      });
+    }
 
     revalidateTag(`collaborators:${manager.companyId}`, 'max');
     revalidateTag(`dashboard:${manager.companyId}`, 'max');

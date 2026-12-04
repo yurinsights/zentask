@@ -1,13 +1,23 @@
-import { eq } from "drizzle-orm";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
 import { inviteTable } from "@/db/schema";
 
 export async function getInviteByToken(token: string) {
   const result = await db
-    .select()
+    .select({
+      id: inviteTable.id,
+      email: inviteTable.email,
+    })
     .from(inviteTable)
-    .where(eq(inviteTable.token, token));
-  
+    .where(
+      and(
+        eq(inviteTable.token, token),
+        isNull(inviteTable.acceptedAt),
+        gt(inviteTable.expiresAt, new Date()),
+      ),
+    )
+    .limit(1);
+
   if (result.length === 0) {
     throw new Error("Convite inválido ou expirado");
   }
