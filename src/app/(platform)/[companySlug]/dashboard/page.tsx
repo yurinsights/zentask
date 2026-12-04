@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { DashboardContent } from "./_components/dashboard-content";
 import { Fallback } from "@/components/common/fallback";
 import { HeadingTitle } from "@/components/ui/texts";
+import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
 
 type Params = Promise<{ companySlug: string }>;
 
@@ -14,6 +15,7 @@ export default async function DashboardPage({
   searchParams: Promise<{ filter?: TimelineFilter }>;
 }) {
   const { companySlug } = await params;
+  const user = await requireTenantUser(companySlug);
   const { filter = "monthly" } = await searchParams;
 
   return (
@@ -26,7 +28,11 @@ export default async function DashboardPage({
       </div>
 
       <Suspense fallback={<Fallback />}>
-        <DashboardContent companySlug={companySlug} filter={filter} />
+        <DashboardContent
+          companyId={user.companyId}
+          companySlug={user.company.slug}
+          filter={filter}
+        />
       </Suspense>
     </div>
   );

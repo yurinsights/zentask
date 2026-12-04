@@ -17,13 +17,15 @@ import { Plus, Ticket, Building2, Users } from "lucide-react";
 import { QuickActionCard } from "./quick-action-card";
 
 export async function DashboardContent({
+  companyId,
   companySlug,
   filter,
 }: {
+  companyId: string;
   companySlug: string;
   filter: TimelineFilter;
 }) {
-  const data = await getCachedDashboardData(companySlug, filter);
+  const data = await getCachedDashboardData(companyId, filter);
 
   const statusChartData = data.ticketStatus.map((item) => ({
     name: item.status,

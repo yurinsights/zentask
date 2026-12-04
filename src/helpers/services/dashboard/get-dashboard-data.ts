@@ -4,7 +4,6 @@ import {
   ticketAssignmentTable,
   userTable,
   sectorTable,
-  companyTable,
 } from "@/db/schema";
 
 import { and, eq, count, sql, inArray } from "drizzle-orm";
@@ -23,21 +22,9 @@ import {
 type TimelineFilter = "monthly" | "yearly";
 
 export async function getDashboardData(
-  companySlug: string,
+  companyId: string,
   timelineFilter: TimelineFilter = "yearly",
 ): Promise<DashboardData> {
-  const result = await db
-    .select({ id: companyTable.id })
-    .from(companyTable)
-    .where(eq(companyTable.slug, companySlug))
-    .limit(1);
-
-  if (!result.length) {
-    throw new Error("Company not found");
-  }
-
-  const companyId = result[0].id;
-
   const [
     ticketStatusData,
     ticketPriorityData,
