@@ -22,13 +22,19 @@ export default async function InactiveAccountPage() {
 
   const dbUser = await db.query.userTable.findFirst({
     where: eq(userTable.id, session.user.id),
+    with: {
+      company: true,
+    },
   });
 
   if (!dbUser) {
     redirect("/authentication");
   }
   if (dbUser.isActive) {
-    redirect("/dashboard");
+    if (dbUser.company?.slug) {
+      redirect(`/${dbUser.company.slug}/dashboard`);
+    }
+    redirect("/authentication");
   }
 
   return (

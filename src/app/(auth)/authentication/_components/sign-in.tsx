@@ -47,7 +47,12 @@ export function SignInForm() {
     const result = await signIn(values.email, values.password);
 
     if (!result.ok) {
-      toast.error("E-mail ou senha inválidos");
+      setIsLoading(false);
+      toast.error(
+        result.error === "ACCOUNT_INACTIVE"
+          ? "Sua conta foi desativada"
+          : "E-mail ou senha inválidos",
+      );
     }
   }
   return (
