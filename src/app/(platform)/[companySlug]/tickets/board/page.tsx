@@ -1,5 +1,5 @@
 import { HeadingTitle } from "@/components/ui/texts";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 import TicketsBoardContent from "./_components/tickets-board-content";
 import { Fallback } from "@/components/common/fallback";
 import { Suspense } from "react";
@@ -8,7 +8,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 export default async function TicketsBoardPage() {
-  const user = await requireServerUser();
+  const user = await requirePermission("ticket:kanban:view");
 
   return (
     <div className="space-y-6">
@@ -25,7 +25,7 @@ export default async function TicketsBoardPage() {
       </div>
 
       <Suspense fallback={<Fallback />}>
-        <TicketsBoardContent userId={user.id} />
+        <TicketsBoardContent userId={user.id} companyId={user.companyId} />
       </Suspense>
     </div>
   );

@@ -1,11 +1,12 @@
 "use server";
 
 import { db } from "@/db";
-import { ticketTable } from "@/db/schema";
+import { sectorTable, ticketTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
+import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
-import { desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag, refresh } from "next/cache";
 import z from "zod";
@@ -37,6 +38,30 @@ export const createTicket = actionClient
     if (!user.sectorId) {
       return returnValidationErrors(inputSchema, {
         _errors: ["Usuário sem setor definido"],
+      });
+    }
+
+    const hasPermission = await can(user.id, "ticket:create", {
+      companyId: user.companyId,
+    });
+
+    if (!hasPermission) {
+      return returnValidationErrors(inputSchema, {
+        _errors: ["Unauthorized"],
+      });
+    }
+
+    const [sector] = await db
+      .select({ id: sectorTable.id })
+      .from(sectorTable)
+      .where(
+        and(eq(sectorTable.id, sectorId), eq(sectorTable.companyId, user.companyId)),
+      )
+      .limit(1);
+
+    if (!sector) {
+      return returnValidationErrors(inputSchema, {
+        _errors: ["Setor inválido para esta empresa"],
       });
     }
 

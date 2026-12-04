@@ -1,25 +1,39 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
-import { desc, inArray } from "drizzle-orm";
+import { and, desc, eq, inArray } from "drizzle-orm";
 import { TicketsCard } from "./ticket-card";
 import { can } from "@/lib/can";
 
 type Props = {
   userId: string;
+  companyId: string;
 };
 
-export default async function TicketsBoardContent({ userId }: Props) {
+export default async function TicketsBoardContent({ userId, companyId }: Props) {
   const canChangeStatus = userId ? await can(userId, "ticket:assign") : false;
   const tickets = await db.query.ticketTable.findMany({
     with: {
-      company: true,
-      sector: true,
-      createdBy: true,
+      company: {
+        columns: { name: true },
+      },
+      sector: {
+        columns: { name: true },
+      },
+      createdBy: {
+        columns: { id: true, name: true },
+      },
       assignments: {
-        with: { user: true },
+        with: {
+          user: {
+            columns: { id: true, name: true },
+          },
+        },
       },
     },
-    where: inArray(ticketTable.status, ["OPEN", "IN_PROGRESS", "DONE"]),
+    where: and(
+      eq(ticketTable.companyId, companyId),
+      inArray(ticketTable.status, ["OPEN", "IN_PROGRESS", "DONE"]),
+    ),
     orderBy: desc(ticketTable.createdAt),
   });
 
