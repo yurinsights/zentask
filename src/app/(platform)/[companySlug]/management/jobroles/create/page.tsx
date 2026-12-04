@@ -3,10 +3,10 @@ import { JobRoleManagementForm } from "../_components/jobrole-management-form";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 
 export default async function CreateJobRole() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">

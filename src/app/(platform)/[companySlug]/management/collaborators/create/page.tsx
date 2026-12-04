@@ -6,14 +6,14 @@ import { HeadingTitle } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 
 export const metadata: Metadata = {
   title: "Criar Colaborador",
 };
 
 export default async function CreateCollaboratorPage() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
   const sectors = await getSectors();
   return (
@@ -33,7 +33,7 @@ export default async function CreateCollaboratorPage() {
         roles={roles}
         jobRoles={jobRoles}
         companyId={manager.companyId}
-        sectors={sectors}
+        sectors={sectors.rows}
         companySlug={manager.company.slug}
       />
     </div>

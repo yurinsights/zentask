@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { companyPath } from "@/utils/company-path";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 import { SectorsContent } from "./_components/sectors-content";
 import { Fallback } from "@/components/common/fallback";
 import { Suspense } from "react";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Setores",
 };
 export default async function SectorManagementPage() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">

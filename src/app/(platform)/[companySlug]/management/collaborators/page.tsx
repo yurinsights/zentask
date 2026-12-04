@@ -4,12 +4,12 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { companyPath } from "@/utils/company-path";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 import { CollaboratorsContent } from "./_components/collaborators-content";
 import { Fallback } from "@/components/common/fallback";
 
 export default async function CollaboratorsPage() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
 
   return (
     <div className="grid gap-6">
