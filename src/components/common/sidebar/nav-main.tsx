@@ -55,9 +55,9 @@ export function NavMain({ items, userCompanySlug }: NavMainProps) {
                   asChild
                   tooltip={item.title}
                   className={cn(
-                    "py-4.5 cursor-pointer transition-all",
+                    "py-4.5 cursor-pointer transition-all hover:bg-primary/5",
                     isActive &&
-                      "bg-primary/5 text-primary font-semibold hover:bg-primary/90",
+                      "bg-primary/5 text-primary font-semibold pointer-events-none",
                   )}
                 >
                   <Link href={itemUrl}>
