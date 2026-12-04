@@ -45,7 +45,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
     <>
       <Sidebar className="ml-1.25 pr-4" {...props}>
         <SidebarHeader className="space-y-3 pt-5 md:pt-3">
-          <div className="px-3 md:px-2">
+          <div className="px-2 md:px-1">
             <Image
               src={"/letter-logo.png"}
               alt={"System logo"}
@@ -59,7 +59,7 @@ export function AppSidebar({ user, ...props }: AppSidebarProps) {
         <SidebarContent className="px-0.5 pt-0 md:px-0 md:pt-0">
           <NavMain items={filteredNav} userCompanySlug={user.company.slug} />
         </SidebarContent>
-        <SidebarFooter className="px-0.5 pb-5 md:px-1.5 md:pb-3">
+        <SidebarFooter className="px-0.5 pb-5 md:pb-3">
           <SidebarMenu>
             <SidebarMenuItem>
               <SidebarMenuButton className="py-4.5" asChild>
