@@ -47,7 +47,9 @@ export const getServerUser = cache(async (): Promise<ServerUser | null> => {
   const dbUser = await getUserById(session.user.id);
   if (!dbUser) return null;
 
-  if (!dbUser || !dbUser.company || !dbUser.roleId) return null;
+  if (!dbUser || !dbUser.isActive || !dbUser.company || !dbUser.roleId) {
+    return null;
+  }
 
   const permissions = await getPermissionsByRoleId(dbUser.roleId);
 

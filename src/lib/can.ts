@@ -28,12 +28,15 @@ export async function can(
       id: user.id,
       companyId: user.companyId,
       roleId: user.roleId,
+      isActive: user.isActive,
     })
     .from(user)
     .where(eq(user.id, userId))
     .limit(1);
 
-  if (!currentUser || !currentUser.roleId) return false;
+  if (!currentUser || !currentUser.isActive || !currentUser.roleId) {
+    return false;
+  }
 
   if (companyId && currentUser.companyId !== companyId) {
     return false;

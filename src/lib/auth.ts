@@ -26,5 +26,13 @@ export const auth = betterAuth({
     modelName: "verificationTable",
   },
   secret: process.env.BETTER_AUTH_SECRET,
-   plugins: [nextCookies()] 
+  trustedOrigins: process.env.NEXT_PUBLIC_APP_URL
+    ? [process.env.NEXT_PUBLIC_APP_URL]
+    : undefined,
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 100,
+  },
+  plugins: [nextCookies()],
 });
