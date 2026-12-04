@@ -3,10 +3,10 @@ import { SectorManagementForm } from "../_components/sector-management-form";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 
 export default async function CreateSector() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">

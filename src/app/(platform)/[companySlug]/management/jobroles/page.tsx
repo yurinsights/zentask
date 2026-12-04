@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle } from "@/components/ui/texts";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requirePermission } from "@/helpers/server/user/require-permission";
 import { companyPath } from "@/utils/company-path";
 import { Fallback } from "@/components/common/fallback";
 import { Plus } from "lucide-react";
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   title: "Cargos",
 };
 export default async function JobRoleManagementPage() {
-  const manager = await requireServerUser();
+  const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
       <div className="flex justify-between items-center">
