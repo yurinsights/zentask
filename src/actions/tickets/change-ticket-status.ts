@@ -29,13 +29,23 @@ export const changeTicketStatus = actionClient
     if (!user) throw new Error("Unauthorized");
 
     const ticket = await db.query.ticketTable.findFirst({
-      where: and(eq(ticketTable.id, parsedInput.ticketId)),
+      where: and(
+        eq(ticketTable.id, parsedInput.ticketId),
+        eq(ticketTable.companyId, user.companyId),
+      ),
       with: {
         company: true,
       },
     });
 
     if (!ticket) throw new Error("Chamado não encontrado");
+
+    const allowed = await can(user.id, "ticket:close", {
+      ticketId: ticket.id,
+      companyId: ticket.companyId,
+    });
+
+    if (!allowed) throw new Error("Sem permissão para alterar status");
 
     const assignments = await db.query.ticketAssignmentTable.findFirst({
       where: and(eq(ticketAssignmentTable.ticketId, parsedInput.ticketId)),
@@ -56,16 +66,7 @@ export const changeTicketStatus = actionClient
       };
     }
 
-    if (ticket.companyId !== user.companyId)
-      throw new Error("Empresa inválida");
-
-    const allowed = await can(user.id, "ticket:close", {
-      ticketId: ticket.id,
-      companyId: ticket.companyId,
-    });
-
     const currentStatus = ticket.status.toUpperCase() as TicketStatus;
-    if (!allowed) throw new Error("Sem permissão para alterar status");
 
     if (!(currentStatus in allowedTransitions)) {
       throw new Error("Status atual inválido");
@@ -84,7 +85,12 @@ export const changeTicketStatus = actionClient
         finishedAt:
           parsedInput.newStatus === "DONE" ? new Date() : null,
       })
-      .where(eq(ticketTable.id, parsedInput.ticketId));
+      .where(
+        and(
+          eq(ticketTable.id, parsedInput.ticketId),
+          eq(ticketTable.companyId, user.companyId),
+        ),
+      );
 
     revalidateTag(`ticket:${parsedInput.ticketId}`, 'max');
     revalidateTag(`tickets:${ticket.companyId}`, 'max');
