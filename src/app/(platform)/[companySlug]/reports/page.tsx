@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { HeadingTitle } from "@/components/ui/texts";
 import ReportsContent from "./_components/reports-content";
 import { Fallback } from "@/components/common/fallback";
+import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
 
 type Params = Promise<{ companySlug: string }>;
 
@@ -11,6 +12,7 @@ export default async function ReportsPage({
   params: Params;
 }) {
   const { companySlug } = await params;
+  const user = await requireTenantUser(companySlug);
 
   return (
     <div className="space-y-6">
@@ -22,7 +24,7 @@ export default async function ReportsPage({
       </div>
 
       <Suspense fallback={<Fallback />}>
-        <ReportsContent companySlug={companySlug} />
+        <ReportsContent companyId={user.companyId} />
       </Suspense>
     </div>
   );

@@ -2,12 +2,12 @@ import { getCachedDashboardData } from "@/helpers/services/dashboard/get-dashboa
 import ReportsTabs from "./reports-tabs";
 
 type Props = {
-  companySlug: string;
+  companyId: string;
 };
 
 
-export default async function ReportsContent({ companySlug }: Props) {
-  const data = await getCachedDashboardData(companySlug);
+export default async function ReportsContent({ companyId }: Props) {
+  const data = await getCachedDashboardData(companyId);
 
   return <ReportsTabs data={data} />;
 }
