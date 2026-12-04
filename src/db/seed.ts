@@ -34,6 +34,17 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
 };
 
 async function seed() {
+  if (process.env.NODE_ENV === "production") {
+    throw new Error("Seed script cannot be executed in production");
+  }
+
+  const adminPassword = process.env.SEED_ADMIN_PASSWORD;
+  if (!adminPassword || adminPassword.length < 8) {
+    throw new Error(
+      "SEED_ADMIN_PASSWORD env var must be set with at least 8 characters",
+    );
+  }
+
   console.log("🌱 Seeding database...");
   console.log("SEED START");
 
@@ -112,7 +123,7 @@ async function seed() {
     userId,
     providerId: "email",
     accountId: userId,
-    password: await bcrypt.hash("admin123", 10),
+    password: await bcrypt.hash(adminPassword, 10),
   });
 
   console.log("✅ Seed finalizado com sucesso");
