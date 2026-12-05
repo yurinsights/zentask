@@ -2,6 +2,7 @@ import { db } from "@/db";
 import { eq, count } from "drizzle-orm";
 import { jobRoleTable } from "@/db/schema";
 import { unstable_cache } from "next/cache";
+import { cacheTags } from "@/lib/cache-tags";
 import { requireServerUser } from "../server/user/require-server-user";
 
 const PAGE_SIZE = 10;
@@ -45,7 +46,7 @@ export function getJobRolesForTable(companyId: string, page: number = 1) {
     },
     [`jobRoles:${companyId}:page:${page}`],
     {
-      tags: [`jobRoles:${companyId}`],
+      tags: [cacheTags.jobRoles(companyId)],
     }
   )();
 }

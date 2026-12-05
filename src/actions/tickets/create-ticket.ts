@@ -1,12 +1,16 @@
 "use server";
 
 import { db } from "@/db";
-import { sectorTable, ticketTable } from "@/db/schema";
+import {
+  companyTicketCounterTable,
+  sectorTable,
+  ticketTable,
+} from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag, refresh } from "next/cache";
 import z from "zod";
@@ -65,43 +69,19 @@ export const createTicket = actionClient
       });
     }
 
-    const [row] = await db
-      .select({
-        seq: sql<number>`
-          CAST(
-            NULLIF(
-              REGEXP_REPLACE(${ticketTable.ticketNumber}, '\\D', '', 'g'),
-              ''
-            ) AS INTEGER
-          )
-        `,
-      })
-      .from(ticketTable)
-      .where(eq(ticketTable.companyId, user.companyId))
-      .orderBy(
-        desc(sql`
-          CAST(
-            NULLIF(
-              REGEXP_REPLACE(${ticketTable.ticketNumber}, '\\D', '', 'g'),
-              ''
-            ) AS INTEGER
-          )
-        `),
-      )
-      .limit(1);
+    await db.transaction(async (tx) => {
+      const [counter] = await tx
+        .insert(companyTicketCounterTable)
+        .values({ companyId: user.companyId, lastSeq: 1 })
+        .onConflictDoUpdate({
+          target: companyTicketCounterTable.companyId,
+          set: { lastSeq: sql`${companyTicketCounterTable.lastSeq} + 1` },
+        })
+        .returning({ lastSeq: companyTicketCounterTable.lastSeq });
 
-    const lastNumber = row?.seq ?? 0;
-    const ticketNumber = `TCKT-${lastNumber + 1}`;
+      const ticketNumber = `TCKT-${counter.lastSeq}`;
 
-    if (!ticketNumber) {
-      return returnValidationErrors(inputSchema, {
-        _errors: ["Não foi possível gerar o número do chamado"],
-      });
-    }
-
-    await db
-      .insert(ticketTable)
-      .values({
+      await tx.insert(ticketTable).values({
         id: randomUUID(),
         title,
         ticketNumber,
@@ -112,8 +92,8 @@ export const createTicket = actionClient
         createdById: user.id,
         priority,
         createdAt: new Date(),
-      })
-      .returning();
+      });
+    });
 
     revalidateTag(`tickets:${user.companyId}`, 'max');
     revalidateTag(`dashboard:${user.companyId}`, 'max');

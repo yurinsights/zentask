@@ -178,7 +178,7 @@ async function getSectorTicketsData(
     .where(
       and(
         eq(ticketTable.companyId, companyId),
-        inArray(ticketTable.status, ["OPEN", "DONE"]),
+        inArray(ticketTable.status, ["OPEN", "IN_PROGRESS", "DONE"]),
       ),
     )
     .groupBy(sectorTable.name, ticketTable.status);
