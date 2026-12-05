@@ -28,9 +28,10 @@ import {
 } from "@/components/ui/select";
 
 const formSchema = z.object({
-  title: z.string().min(3, "O título deve ter ao menos 3 caracteres"),
+  title: z.string().trim().min(5, "O título deve ter ao menos 5 caracteres"),
   description: z
     .string()
+    .trim()
     .min(10, "A descrição deve ter ao menos 10 caracteres"),
   priority: z.enum(["low", "medium", "high"]),
   sectorId: z.string().uuid("Setor inválido"),
@@ -55,10 +56,34 @@ export const NewTicketForm = ({ companySlug, sectors }: NewTicketFormProps) => {
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
-      await createTicket(data);
+      const result = await createTicket(data);
+
+      if (result?.serverError) {
+        toast.error("Erro ao criar chamado", {
+          description: result.serverError,
+        });
+        return;
+      }
+
+      if (result?.validationErrors) {
+        const firstFieldError = Object.values(result.validationErrors)
+          .flatMap((err) =>
+            err && typeof err === "object" && "_errors" in err
+              ? (err._errors ?? [])
+              : [],
+          )
+          .find(Boolean);
+
+        toast.error("Erro de validação ao criar chamado", {
+          description:
+            firstFieldError ?? "Verifique os campos e tente novamente.",
+        });
+        return;
+      }
 
       toast.success("Chamado criado com sucesso!");
       router.push(companyPath(companySlug, "/tickets/all-tickets"));
+      router.refresh();
       form.reset();
     } catch (error) {
       toast.error(

@@ -1,52 +1,47 @@
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { CustomBarChart } from "@/components/charts/bar-chart";
-import { DashboardData } from "@/helpers/services/dashboard/dashboard-types";
+import { ReportsData } from "@/helpers/services/reports/reports-types";
 
 type Props = {
-  data: DashboardData;
-};
-
-type Productivity = {
-  name: string;
-  atribuídos: number;
-  resolvidos: number;
-  eficiência: number;
+  data: ReportsData;
 };
 
 export default function PerformanceSection({ data }: Props) {
-  const productivityChartData: Productivity[] =
-    data.collaboratorProductivity.map((item) => ({
-      name: item.name,
-      atribuídos: item.assigned,
-      resolvidos: item.resolved,
-      eficiência:
-        item.assigned > 0
-          ? Math.round((item.resolved / item.assigned) * 100)
-          : 0,
-    }));
-
-  const top = [...productivityChartData]
-    .sort((a, b) => b.resolvidos - a.resolvidos)
-    .slice(0, 5);
+  const volumeChartData = data.technicians.map((item) => ({
+    name: item.name,
+    atribuídos: item.assigned,
+    resolvidos: item.resolved,
+  }));
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="space-y-6">
       <Card>
         <CardHeader>
-          <CardTitle>Produtividade</CardTitle>
+          <CardTitle>Volume por Colaborador</CardTitle>
+          <CardDescription>
+            Comparativo de chamados atribuídos vs resolvidos no período
+          </CardDescription>
         </CardHeader>
         <CardContent>
           <CustomBarChart
-            data={productivityChartData}
+            data={volumeChartData}
             dataKeys={[
               { key: "atribuídos", label: "Atribuídos" },
               { key: "resolvidos", label: "Resolvidos" },
-              { key: "eficiência", label: "Eficiência (%)" },
             ]}
           />
         </CardContent>
@@ -54,22 +49,65 @@ export default function PerformanceSection({ data }: Props) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Top Performers</CardTitle>
+          <CardTitle>Ranking de Performance</CardTitle>
+          <CardDescription>
+            Taxa de resolução e tempo médio de atendimento por técnico
+          </CardDescription>
         </CardHeader>
-        <CardContent className="space-y-3">
-          {top.map((c, i) => (
-            <div
-              key={c.name}
-              className="flex items-center justify-between"
-            >
-              <span className="font-medium">
-                {i + 1}. {c.name}
-              </span>
-              <span className="text-sm text-muted-foreground">
-                {c.resolvidos} tickets
-              </span>
-            </div>
-          ))}
+        <CardContent>
+          <div className="overflow-x-auto rounded-lg border">
+            <Table>
+              <TableHeader className="bg-card">
+                <TableRow>
+                  <TableHead>#</TableHead>
+                  <TableHead>Colaborador</TableHead>
+                  <TableHead className="text-right">Atribuídos</TableHead>
+                  <TableHead className="text-right">Em Andamento</TableHead>
+                  <TableHead className="text-right">Resolvidos</TableHead>
+                  <TableHead className="text-right">Taxa</TableHead>
+                  <TableHead className="text-right">Tempo Médio</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {data.technicians.length === 0 ? (
+                  <TableRow>
+                    <TableCell
+                      colSpan={7}
+                      className="h-20 text-center text-muted-foreground"
+                    >
+                      Nenhum dado de atribuição no período selecionado.
+                    </TableCell>
+                  </TableRow>
+                ) : (
+                  data.technicians.map((tech, index) => (
+                    <TableRow key={tech.id}>
+                      <TableCell className="font-medium tabular-nums">
+                        {index + 1}
+                      </TableCell>
+                      <TableCell className="font-medium">{tech.name}</TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {tech.assigned}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {tech.inProgress}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {tech.resolved}
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {tech.resolutionRate}%
+                      </TableCell>
+                      <TableCell className="text-right tabular-nums">
+                        {tech.avgResolutionHours !== null
+                          ? `${tech.avgResolutionHours}h`
+                          : "—"}
+                      </TableCell>
+                    </TableRow>
+                  ))
+                )}
+              </TableBody>
+            </Table>
+          </div>
         </CardContent>
       </Card>
     </div>
