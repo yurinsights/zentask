@@ -62,7 +62,12 @@ export async function can(
         createdById: ticket.createdById,
       })
       .from(ticket)
-      .where(eq(ticket.id, ticketId))
+      .where(
+        and(
+          eq(ticket.id, ticketId),
+          eq(ticket.companyId, currentUser.companyId)
+        )
+      )
       .limit(1);
 
     if (!currentTicket) return false;

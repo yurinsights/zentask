@@ -1,41 +1,75 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { TicketsCard } from "./ticket-card";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 
 type Props = {
   userId: string;
   companyId: string;
 };
 
-export default async function TicketsBoardContent({ userId, companyId }: Props) {
-  const canChangeStatus = userId ? await can(userId, "ticket:assign") : false;
-  const tickets = await db.query.ticketTable.findMany({
-    with: {
-      company: {
-        columns: { name: true },
-      },
-      sector: {
-        columns: { name: true },
-      },
-      createdBy: {
-        columns: { id: true, name: true },
-      },
-      assignments: {
-        with: {
-          user: {
-            columns: { id: true, name: true },
+const DONE_BOARD_LIMIT = 50;
+
+function getCachedBoardTickets(companyId: string) {
+  return unstable_cache(
+    async () => {
+      const ticketRelations = {
+        company: {
+          columns: { name: true },
+        },
+        sector: {
+          columns: { name: true },
+        },
+        createdBy: {
+          columns: { id: true, name: true },
+        },
+        assignments: {
+          with: {
+            user: {
+              columns: { id: true, name: true },
+            },
           },
         },
-      },
+      } as const;
+
+      const [activeTickets, doneTickets] = await Promise.all([
+        db.query.ticketTable.findMany({
+          with: ticketRelations,
+          where: and(
+            eq(ticketTable.companyId, companyId),
+            inArray(ticketTable.status, ["OPEN", "IN_PROGRESS"]),
+          ),
+          orderBy: desc(ticketTable.createdAt),
+          limit: 200,
+        }),
+        db.query.ticketTable.findMany({
+          with: ticketRelations,
+          where: and(
+            eq(ticketTable.companyId, companyId),
+            eq(ticketTable.status, "DONE"),
+          ),
+          orderBy: [desc(ticketTable.finishedAt), desc(ticketTable.createdAt)],
+          limit: DONE_BOARD_LIMIT,
+        }),
+      ]);
+
+      return [...activeTickets, ...doneTickets];
     },
-    where: and(
-      eq(ticketTable.companyId, companyId),
-      inArray(ticketTable.status, ["OPEN", "IN_PROGRESS", "DONE"]),
-    ),
-    orderBy: desc(ticketTable.createdAt),
-  });
+    [`tickets:board:${companyId}`],
+    {
+      tags: [cacheTags.tickets(companyId)],
+    },
+  )();
+}
+
+export default async function TicketsBoardContent({ userId, companyId }: Props) {
+  const [canChangeStatus, tickets] = await Promise.all([
+    userId ? can(userId, "ticket:close", { companyId }) : Promise.resolve(false),
+    getCachedBoardTickets(companyId),
+  ]);
 
   const ticketsByStatus = tickets.reduce(
     (acc, ticket) => {

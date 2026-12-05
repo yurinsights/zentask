@@ -1,7 +1,8 @@
 import { db } from "@/db";
 import { sectorTable, ticketTable, userTable } from "@/db/schema";
+import { cacheTags } from "@/lib/cache-tags";
 
-import { eq, sql, and, count } from "drizzle-orm";
+import { asc, count, eq, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import { requireServerUser } from "../server/user/require-server-user";
 
@@ -21,7 +22,8 @@ export async function listSectorsWithStats(
   companyId: string,
   page = 1,
 ) {
-  const offset = (page - 1) * PAGE_SIZE;
+  const safePage = Math.max(1, Math.floor(page));
+  const offset = (safePage - 1) * PAGE_SIZE;
 
   const where = eq(sectorTable.companyId, companyId);
 
@@ -31,20 +33,23 @@ export async function listSectorsWithStats(
         id: sectorTable.id,
         name: sectorTable.name,
         createdAt: sectorTable.createdAt,
-
-        usersCount: sql<number>`count(distinct ${userTable.id})`.mapWith(Number),
-
-        ticketsCount: sql<number>`count(distinct ${ticketTable.id})`.mapWith(Number),
+        usersCount: sql<number>`(
+          SELECT count(*)::int
+          FROM ${userTable}
+          WHERE ${userTable.sectorId} = ${sectorTable.id}
+            AND ${userTable.companyId} = ${companyId}
+            AND ${userTable.isActive} = true
+        )`,
+        ticketsCount: sql<number>`(
+          SELECT count(*)::int
+          FROM ${ticketTable}
+          WHERE ${ticketTable.sectorId} = ${sectorTable.id}
+            AND ${ticketTable.companyId} = ${companyId}
+        )`,
       })
       .from(sectorTable)
-      .leftJoin(
-        userTable,
-        and(eq(userTable.sectorId, sectorTable.id), eq(userTable.isActive, true))
-      )
-      .leftJoin(ticketTable, eq(ticketTable.sectorId, sectorTable.id))
       .where(where)
-      .groupBy(sectorTable.id)
-      .orderBy(sql`name`)
+      .orderBy(asc(sectorTable.name))
       .limit(PAGE_SIZE)
       .offset(offset),
     db.select({ total: count() }).from(sectorTable).where(where),
@@ -53,7 +58,7 @@ export async function listSectorsWithStats(
   return {
     rows,
     total: Number(total),
-    page,
+    page: safePage,
     pageSize: PAGE_SIZE,
     pageCount: Math.ceil(Number(total) / PAGE_SIZE),
   };
@@ -71,7 +76,7 @@ export function getSectorsForTable(companyId: string, page: number = 1) {
     },
     [`sectors:${companyId}:page:${page}`],
     {
-      tags: [`sectors:${companyId}`],
+      tags: [cacheTags.sectors(companyId)],
     }
   )();
 }

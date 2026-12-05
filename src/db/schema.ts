@@ -24,14 +24,23 @@ export const companyTable = pgTable(
   })
 );
 
-export const sectorTable = pgTable("sector", {
-  id: text("id").primaryKey(),
-  name: text("name").notNull(),
-  companyId: text("company_id")
-    .notNull()
-    .references(() => companyTable.id, { onDelete: "restrict" }),
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-});
+export const sectorTable = pgTable(
+  "sector",
+  {
+    id: text("id").primaryKey(),
+    name: text("name").notNull(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companyTable.id, { onDelete: "restrict" }),
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+  },
+  (t) => ({
+    companyNameIdx: uniqueIndex("sector_company_name_unique").on(
+      t.companyId,
+      t.name
+    ),
+  })
+);
 
 export const roleTable = pgTable(
   "role",
@@ -118,6 +127,19 @@ export const userTable = pgTable(
   },
   (t) => ({
     emailIdx: uniqueIndex("user_email_unique").on(t.email),
+    companyCreatedIdx: index("user_company_created_idx").on(
+      t.companyId,
+      t.createdAt
+    ),
+    companyRoleActiveIdx: index("user_company_role_active_idx").on(
+      t.companyId,
+      t.roleId,
+      t.isActive
+    ),
+    sectorActiveIdx: index("user_sector_active_idx").on(
+      t.sectorId,
+      t.isActive
+    ),
   })
 );
 
@@ -144,7 +166,8 @@ export const inviteTable = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
-    tokenIdx: index("invite_token_idx").on(t.token),
+    tokenIdx: uniqueIndex("invite_token_unique").on(t.token),
+    companyIdx: index("invite_company_idx").on(t.companyId),
     emailIdx: index("invite_email_idx").on(t.email),
   })
 );
@@ -185,6 +208,26 @@ export const ticketTable = pgTable(
       t.companyId,
       t.ticketNumber
     ),
+    companyCreatedIdx: index("ticket_company_created_idx").on(
+      t.companyId,
+      t.createdAt
+    ),
+    companyStatusCreatedIdx: index("ticket_company_status_created_idx").on(
+      t.companyId,
+      t.status,
+      t.createdAt
+    ),
+    companyCreatedByCreatedIdx: index(
+      "ticket_company_created_by_created_idx"
+    ).on(t.companyId, t.createdById, t.createdAt),
+    companySectorIdx: index("ticket_company_sector_idx").on(
+      t.companyId,
+      t.sectorId
+    ),
+    companyFinishedIdx: index("ticket_company_finished_idx").on(
+      t.companyId,
+      t.finishedAt
+    ),
   })
 );
 
@@ -202,6 +245,7 @@ export const ticketAssignmentTable = pgTable(
   },
   (t) => ({
     uniqueIdx: uniqueIndex("ticket_user_unique").on(t.ticketId, t.userId),
+    userIdx: index("ticket_assignment_user_idx").on(t.userId),
   })
 );
 
