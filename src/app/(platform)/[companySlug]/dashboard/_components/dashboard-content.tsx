@@ -1,7 +1,8 @@
 import { getCachedDashboardData } from "@/helpers/services/dashboard/get-dashboard-data";
 import { CustomPieChart } from "@/components/charts/pie-chart";
 import { CustomBarChart } from "@/components/charts/bar-chart";
-import { StatsCard } from "@/components/charts/stats-card";
+import { CustomLineChart } from "@/components/charts/line-chart";
+import { Badge } from "@/components/ui/badge";
 import {
   Card,
   CardContent,
@@ -11,9 +12,15 @@ import {
 } from "@/components/ui/card";
 import { months } from "@/utils/months";
 import type { TimelineFilter } from "@/helpers/services/dashboard/dashboard-types";
-import { CustomLineChart } from "@/components/charts/line-chart";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@radix-ui/react-tabs";
-import { Plus, Ticket, Building2, Users } from "lucide-react";
+import {
+  Building2,
+  CheckCircle2,
+  Clock,
+  Kanban,
+  Plus,
+  Ticket,
+  Users,
+} from "lucide-react";
 import { QuickActionCard } from "./quick-action-card";
 
 export async function DashboardContent({
@@ -40,10 +47,15 @@ export async function DashboardContent({
   const sectorChartData = data.sectorTickets.map((item) => ({
     name: item.sector,
     abertos: item.open,
-    done: item.done,
+    emAndamento: item.inProgress,
+    concluidos: item.done,
   }));
 
-  let timelineChartData;
+  let timelineChartData: {
+    name: string;
+    criados: number;
+    resolvidos: number;
+  }[];
 
   if (filter === "monthly") {
     const now = new Date();
@@ -56,7 +68,6 @@ export async function DashboardContent({
       })
       .map((item) => {
         const [, month, day] = item.date.split("-");
-
         return {
           name: `${day}/${month}`,
           criados: item.created,
@@ -68,7 +79,6 @@ export async function DashboardContent({
       data.timeline.map((item) => {
         const parts = item.date.split("-");
         const monthIndex = Number(parts[1]) - 1;
-
         return [
           monthIndex,
           {
@@ -81,7 +91,6 @@ export async function DashboardContent({
 
     timelineChartData = months.map((month, index) => {
       const values = timelineMap.get(index);
-
       return {
         name: month,
         criados: values?.criados ?? 0,
@@ -90,259 +99,241 @@ export async function DashboardContent({
     });
   }
 
+  const completionRate =
+    data.totalTickets > 0
+      ? Math.round((data.completedTickets / data.totalTickets) * 100)
+      : 0;
+
+  const openShare =
+    data.totalTickets > 0
+      ? Math.round((data.openTickets / data.totalTickets) * 100)
+      : 0;
+
+  const formattedAvgTime =
+    data.avgResolutionTime > 0 ? `${data.avgResolutionTime}h` : "—";
+
   return (
-    <>
-      {/* MOBILE TABS */}
-      <div className="2xl:hidden">
-        <Tabs defaultValue="overview" className="space-y-4">
-          <TabsList className="grid grid-cols-3 w-full">
-            <TabsTrigger value="overview">Visão Geral</TabsTrigger>
-            <TabsTrigger value="charts">Gráficos</TabsTrigger>
-            <TabsTrigger value="actions">Ações</TabsTrigger>
-          </TabsList>
-
-          <TabsContent value="overview" className="space-y-4">
-            <StatsCard
-              title="Total de Tickets"
-              value={data.totalTickets}
-              description="Todos os tickets registrados no sistema"
-            />
-
-            <StatsCard
-              title="Tickets Abertos"
-              value={data.openTickets}
-              description="Tickets aguardando atendimento"
-            />
-
-            <StatsCard
-              title="Tickets Concluídos"
-              value={data.completedTickets}
-              description="Tickets finalizados com sucesso"
-            />
-          </TabsContent>
-
-          <TabsContent value="actions">
-            <div className="grid grid-cols-2 gap-3">
-              <QuickActionCard
-                title="Novo Ticket"
-                icon={Plus}
-                href={`/${companySlug}/tickets/new`}
-              />
-
-              <QuickActionCard
-                title="Ver Tickets"
-                icon={Ticket}
-                href={`/${companySlug}/tickets/all-tickets`}
-              />
-
-              <QuickActionCard
-                title="Gerenciar Setores"
-                icon={Building2}
-                href={`/${companySlug}/management/sectors`}
-              />
-
-              <QuickActionCard
-                title="Colaboradores"
-                icon={Users}
-                href={`/${companySlug}/management/collaborators`}
-              />
+    <div className="space-y-7">
+      {/* Operational Summary Zone (tightly coupled KPIs + Quick Actions) */}
+      <div className="space-y-3">
+        <section
+          aria-label="Métricas principais"
+          className="overflow-hidden rounded-xl border border-border/60 bg-card"
+        >
+          <div className="grid grid-cols-1 divide-y divide-border/60 sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-4 lg:divide-x">
+            <div className="flex flex-col gap-1 px-5 py-4 sm:border-b sm:border-r sm:border-border/60 lg:border-b-0 lg:border-r-0">
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>Total de chamados</span>
+                <Ticket className="h-3.5 w-3.5 text-muted-foreground/70" />
+              </div>
+              <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {data.totalTickets}
+              </span>
+              <p className="text-xs text-muted-foreground">
+                Registros acumulados no workspace
+              </p>
             </div>
-          </TabsContent>
 
-          <TabsContent value="charts" className="space-y-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Evolução de Tickets</CardTitle>
-                <CardDescription>
-                  Timeline dos últimos 30 dias mostrando tickets criados vs
-                  resolvidos
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                {timelineChartData && timelineChartData.length > 0 ? (
-                  <CustomLineChart
-                    data={timelineChartData}
-                    dataKeys={[
-                      { key: "criados", label: "Criados" },
-                      { key: "resolvidos", label: "Resolvidos" },
-                    ]}
-                  />
-                ) : (
-                  <div className="text-center text-muted-foreground py-8">
-                    Sem dados disponíveis para o período selecionado
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-            <div className="grid grid-cols-2 gap-4">
-              <Card>
-                <CardHeader>
-                  <CardTitle>Status dos Tickets</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CustomPieChart
-                    data={statusChartData}
-                    dataKeys={[{ key: "value", label: "Tickets" }]}
-                  />
-                </CardContent>
-              </Card>
-
-              <Card>
-                <CardHeader>
-                  <CardTitle>Prioridades</CardTitle>
-                </CardHeader>
-                <CardContent>
-                  <CustomPieChart
-                    data={priorityChartData}
-                    dataKeys={[{ key: "value", label: "Tickets" }]}
-                  />
-                </CardContent>
-              </Card>
+            <div className="flex flex-col gap-1 px-5 py-4 sm:border-b sm:border-border/60 lg:border-b-0">
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+                  Em aberto
+                </span>
+                <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
+                  {openShare}%
+                </span>
+              </div>
+              <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {data.openTickets}
+              </span>
+              <p className="text-xs text-muted-foreground">
+                Aguardando triagem ou atendimento
+              </p>
             </div>
-            <Card>
-              <CardHeader>
-                <CardTitle>Tickets por Setor</CardTitle>
-                <CardDescription>
-                  Distribuição por setor organizacional
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CustomBarChart
-                  data={sectorChartData}
-                  dataKeys={[
-                    { key: "abertos", label: "Abertos" },
-                    { key: "emAndamento", label: "Em Andamento" },
-                    { key: "concluídos", label: "Concluídos" },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          </TabsContent>
-        </Tabs>
-      </div>
 
-      {/* DESKTOP CONTENT */}
-      <div className="2xl:grid grid-cols-1 2xl:grid-cols-4 gap-6 hidden">
-        {/* LEFT CONTENT */}
-        <div className="lg:col-span-3 space-y-6">
-          <div className="grid grid-cols-2 md:grid-cols-2 2xl:grid-cols-3 gap-4">
-            <StatsCard
-              title="Total de Tickets"
-              value={data.totalTickets}
-              description="Todos os tickets registrados no sistema"
-            />
+            <div className="flex flex-col gap-1 px-5 py-4 sm:border-r sm:border-border/60 lg:border-r-0">
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span className="flex items-center gap-1.5">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  Concluídos
+                </span>
+                <Badge
+                  variant="secondary"
+                  className="h-5 rounded-md bg-emerald-500/10 px-1.5 text-[11px] font-medium tabular-nums text-emerald-600 dark:text-emerald-400"
+                >
+                  {completionRate}%
+                </Badge>
+              </div>
+              <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {data.completedTickets}
+              </span>
+              <p className="text-xs text-muted-foreground">
+                Taxa geral de resolução
+              </p>
+            </div>
 
-            <StatsCard
-              title="Tickets Abertos"
-              value={data.openTickets}
-              description="Tickets aguardando atendimento"
-            />
-
-            <div className="col-span-2 2xl:col-span-1">
-              <StatsCard
-                title="Tickets Concluídos"
-                value={data.completedTickets}
-                description="Tickets finalizados com sucesso"
-              />
+            <div className="flex flex-col gap-1 px-5 py-4">
+              <div className="flex items-center justify-between text-xs font-medium text-muted-foreground">
+                <span>Tempo médio</span>
+                <Clock className="h-3.5 w-3.5 text-muted-foreground/70" />
+              </div>
+              <span className="text-2xl font-semibold tracking-tight tabular-nums text-foreground">
+                {formattedAvgTime}
+              </span>
+              <p className="text-xs text-muted-foreground">
+                Média até o encerramento
+              </p>
             </div>
           </div>
+        </section>
 
-          <div className="grid grid-cols-2 2xl:grid-cols-4 gap-3 md:gap-4">
+        <section aria-label="Atalhos rápidos">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
             <QuickActionCard
-              title="Novo Ticket"
+              title="Novo chamado"
+              description="Abrir solicitação"
               icon={Plus}
               href={`/${companySlug}/tickets/new`}
             />
-
             <QuickActionCard
-              title="Ver Tickets"
-              icon={Ticket}
-              href={`/${companySlug}/tickets/all-tickets`}
+              title="Painel Kanban"
+              description="Acompanhar fluxo"
+              icon={Kanban}
+              href={`/${companySlug}/tickets/board`}
             />
-
             <QuickActionCard
-              title="Gerenciar Setores"
+              title="Setores"
+              description="Estrutura interna"
               icon={Building2}
               href={`/${companySlug}/management/sectors`}
             />
-
             <QuickActionCard
               title="Colaboradores"
+              description="Equipe e permissões"
               icon={Users}
               href={`/${companySlug}/management/collaborators`}
             />
           </div>
+        </section>
+      </div>
 
-          <div className="grid grid-cols-2 gap-4">
-            <Card>
-              <CardHeader>
-                <CardTitle>Evolução de Tickets</CardTitle>
-                <CardDescription>
-                  Timeline dos últimos 30 dias mostrando tickets criados vs
-                  resolvidos
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CustomLineChart
-                  data={timelineChartData}
-                  dataKeys={[
-                    { key: "criados", label: "Criados" },
-                    { key: "resolvidos", label: "Resolvidos" },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-            <Card>
-              <CardHeader>
-                <CardTitle>Tickets por Setor</CardTitle>
-                <CardDescription>
-                  Distribuição por setor organizacional
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <CustomBarChart
-                  data={sectorChartData}
-                  dataKeys={[
-                    { key: "abertos", label: "Abertos" },
-                    { key: "done", label: "Concluídos" },
-                  ]}
-                />
-              </CardContent>
-            </Card>
-          </div>
-        </div>
+      {/* Asymmetric Analytics Bento Grid */}
+      <section
+        aria-label="Análises e gráficos"
+        className="grid grid-cols-1 gap-4 lg:grid-cols-12"
+      >
+        {/* Timeline — Hero Analytical Surface */}
+        <Card className="gap-0 border-border/60 py-0 shadow-none lg:col-span-8">
+          <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 pt-4 pb-3">
+            <div className="space-y-0.5">
+              <CardTitle className="text-sm font-semibold tracking-tight">
+                Evolução de chamados
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Comparativo entre chamados criados e resolvidos
+              </CardDescription>
+            </div>
+            <Badge
+              variant="outline"
+              className="rounded-md border-border/70 text-[11px] font-normal text-muted-foreground"
+            >
+              {filter === "monthly" ? "Mês atual" : "Visão anual"}
+            </Badge>
+          </CardHeader>
+          <CardContent className="px-5 pt-1 pb-5">
+            {timelineChartData.length > 0 ? (
+              <CustomLineChart
+                data={timelineChartData}
+                dataKeys={[
+                  { key: "criados", label: "Criados" },
+                  { key: "resolvidos", label: "Resolvidos" },
+                ]}
+              />
+            ) : (
+              <div className="flex h-60 items-center justify-center rounded-lg border border-dashed border-border/60 text-sm text-muted-foreground">
+                Sem movimentação registrada no período selecionado.
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-        {/* RIGHT COLUMN */}
-        <div className="space-y-6">
-          <Card>
-            <CardHeader>
-              <CardTitle>Status dos Tickets</CardTitle>
-              <CardDescription>Distribuição atual por status</CardDescription>
-            </CardHeader>
-            <CardContent>
+        {/* Status Distribution */}
+        <Card className="gap-0 border-border/60 py-0 shadow-none lg:col-span-4">
+          <CardHeader className="gap-0.5 px-5 pt-4 pb-3">
+            <CardTitle className="text-sm font-semibold tracking-tight">
+              Status dos chamados
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Distribuição atual na fila
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pt-1 pb-5">
+            {statusChartData.length > 0 ? (
               <CustomPieChart
                 data={statusChartData}
-                dataKeys={[{ key: "value", label: "Tickets" }]}
+                dataKeys={[{ key: "value", label: "Chamados" }]}
               />
-            </CardContent>
-          </Card>
+            ) : (
+              <div className="flex h-60 items-center justify-center rounded-lg border border-dashed border-border/60 text-sm text-muted-foreground">
+                Nenhum chamado cadastrado ainda.
+              </div>
+            )}
+          </CardContent>
+        </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Prioridades</CardTitle>
-              <CardDescription>
-                Classificação por nível de urgência
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
+        {/* Sector Workload */}
+        <Card className="gap-0 border-border/60 py-0 shadow-none lg:col-span-7">
+          <CardHeader className="gap-0.5 px-5 pt-4 pb-3">
+            <CardTitle className="text-sm font-semibold tracking-tight">
+              Chamados por setor
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Volume distribuído entre abertos, em andamento e concluídos
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pt-1 pb-5">
+            {sectorChartData.length > 0 ? (
+              <CustomBarChart
+                data={sectorChartData}
+                dataKeys={[
+                  { key: "abertos", label: "Abertos" },
+                  { key: "emAndamento", label: "Em andamento" },
+                  { key: "concluidos", label: "Concluídos" },
+                ]}
+              />
+            ) : (
+              <div className="flex h-60 items-center justify-center rounded-lg border border-dashed border-border/60 text-sm text-muted-foreground">
+                Sem dados por setor disponíveis.
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Priority Breakdown */}
+        <Card className="gap-0 border-border/60 py-0 shadow-none lg:col-span-5">
+          <CardHeader className="gap-0.5 px-5 pt-4 pb-3">
+            <CardTitle className="text-sm font-semibold tracking-tight">
+              Prioridades
+            </CardTitle>
+            <CardDescription className="text-xs">
+              Classificação por nível de urgência
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="px-5 pt-1 pb-5">
+            {priorityChartData.length > 0 ? (
               <CustomPieChart
                 data={priorityChartData}
-                dataKeys={[{ key: "value", label: "Tickets" }]}
+                dataKeys={[{ key: "value", label: "Chamados" }]}
               />
-            </CardContent>
-          </Card>
-        </div>
-      </div>
-    </>
+            ) : (
+              <div className="flex h-60 items-center justify-center rounded-lg border border-dashed border-border/60 text-sm text-muted-foreground">
+                Nenhuma prioridade registrada ainda.
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </section>
+    </div>
   );
 }

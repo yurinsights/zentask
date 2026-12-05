@@ -1,21 +1,22 @@
 import { NavItem } from "@/types/navigation";
 import {
-  SquareTerminal,
-  Bot,
-  Settings2,
-  BookOpen,
+  LayoutDashboard,
+  Ticket,
+  Building2,
+  BarChart3,
+  Settings,
 } from "lucide-react";
 
 export const navMain: NavItem[] = [
   {
     title: "Dashboard",
     url: "/dashboard",
-    icon: SquareTerminal,
+    icon: LayoutDashboard,
     permissions: ["ticket:assign"],
   },
   {
     title: "Chamados",
-    icon: Bot,
+    icon: Ticket,
     permissions: ["ticket:view"],
     items: [
       {
@@ -32,7 +33,7 @@ export const navMain: NavItem[] = [
   },
   {
     title: "Gestão",
-    icon: Settings2,
+    icon: Building2,
     permissions: ["user:manage"],
     items: [
       {
@@ -40,7 +41,7 @@ export const navMain: NavItem[] = [
         url: "/management/collaborators",
         permissions: ["user:manage"],
       },
-       {
+      {
         title: "Setores",
         url: "/management/sectors",
       },
@@ -48,19 +49,18 @@ export const navMain: NavItem[] = [
         title: "Cargos",
         url: "/management/jobroles",
       },
-
     ],
   },
   {
     title: "Relatórios",
     url: "/reports",
-    icon: BookOpen,
+    icon: BarChart3,
     permissions: ["ticket:assign"],
   },
   {
     title: "Configurações",
     url: "/settings",
-    icon: Settings2,
+    icon: Settings,
     permissions: ["user:manage"],
-  }
+  },
 ];

@@ -47,7 +47,7 @@ export default async function TicketsBoardContent({ userId, companyId }: Props) 
   );
 
   return (
-    <div className="grid grid-cols-3 gap-3">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-3 md:items-start">
       {["OPEN", "IN_PROGRESS", "DONE"].map((status) => (
         <TicketsCard
           key={status}

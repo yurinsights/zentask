@@ -6,20 +6,28 @@ import { Suspense } from "react";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
+import { companyPath } from "@/utils/company-path";
 
 export default async function TicketsBoardPage() {
   const user = await requirePermission("ticket:kanban:view");
 
   return (
-    <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
+    <div className="space-y-5">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-0.5">
           <HeadingTitle>Painel de Chamados</HeadingTitle>
+          <p className="text-sm text-muted-foreground">
+            Acompanhe o fluxo de atendimento por status
+          </p>
         </div>
-        <Button asChild>
-          <Link href="/tickets/new">
-            Novo Chamado
-            <Plus className="w-4 h-4" />
+        <Button
+          asChild
+          size="sm"
+          className="h-8 gap-1.5 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.97]"
+        >
+          <Link href={companyPath(user.company.slug, "/tickets/new")}>
+            <Plus className="h-3.5 w-3.5" />
+            Novo chamado
           </Link>
         </Button>
       </div>

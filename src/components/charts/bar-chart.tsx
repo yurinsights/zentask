@@ -51,17 +51,22 @@ export function CustomBarChart({
       {description && (
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
       )}
-      <ChartContainer className="mx-auto" config={chartConfig}>
+      <ChartContainer className="h-64 w-full" config={chartConfig}>
         <BarChart
           accessibilityLayer
           data={data}
+          margin={{ top: 12, left: 8, right: 8, bottom: 4 }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="3 3"
+            strokeOpacity={0.5}
+          />
 
           <XAxis
             dataKey="name"
             tickLine={false}
-            tickMargin={20}
+            tickMargin={10}
             axisLine={false}
           />
 
@@ -72,8 +77,8 @@ export function CustomBarChart({
               key={item.key}
               dataKey={item.key}
               fill={`var(--color-${item.key})`}
-              radius={4}
-              barSize={40}
+              radius={[4, 4, 0, 0]}
+              barSize={18}
             />
           ))}
         </BarChart>
