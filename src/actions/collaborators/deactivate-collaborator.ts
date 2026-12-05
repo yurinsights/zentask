@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { sessionTable, userTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { returnValidationErrors } from "next-safe-action";
@@ -29,18 +30,37 @@ export const deactivateCollaborator = actionClient
       });
     }
 
-    const updated = await db
-      .update(userTable)
-      .set({
-        isActive: false,
-      })
-      .where(
-        and(
-          eq(userTable.id, parsedInput.id),
-          eq(userTable.companyId, manager.companyId),
-        ),
-      )
-      .returning({ id: userTable.id });
+    if (parsedInput.id === manager.id) {
+      return returnValidationErrors(deactivateUserSchema, {
+        _errors: ["Você não pode desativar sua própria conta"],
+      });
+    }
+
+    const updated = await db.transaction(async (tx) => {
+      const rows = await tx
+        .update(userTable)
+        .set({
+          isActive: false,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(userTable.id, parsedInput.id),
+            eq(userTable.companyId, manager.companyId),
+          ),
+        )
+        .returning({ id: userTable.id });
+
+      if (!rows.length) {
+        return rows;
+      }
+
+      await tx
+        .delete(sessionTable)
+        .where(eq(sessionTable.userId, parsedInput.id));
+
+      return rows;
+    });
 
     if (!updated.length) {
       return returnValidationErrors(deactivateUserSchema, {
@@ -48,11 +68,7 @@ export const deactivateCollaborator = actionClient
       });
     }
 
-    await db
-      .delete(sessionTable)
-      .where(eq(sessionTable.userId, parsedInput.id));
-
-    revalidateTag(`collaborators:${manager.companyId}`, 'max');
-    revalidateTag(`sectors:${manager.companyId}`, 'max');
-    revalidateTag(`dashboard:${manager.companyId}`, 'max');
+    revalidateTag(cacheTags.collaborators(manager.companyId), 'max');
+    revalidateTag(cacheTags.sectors(manager.companyId), 'max');
+    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
   });

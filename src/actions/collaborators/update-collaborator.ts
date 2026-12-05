@@ -5,6 +5,7 @@ import { db } from "@/db";
 import { userTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 import { returnValidationErrors } from "next-safe-action";
 import { updateCollaboratorSchema } from "./schema";
 import { revalidateTag } from "next/cache";
@@ -48,6 +49,7 @@ export const updateCollaborator = actionClient
         roleId: parsedInput.roleId,
         jobRoleId: parsedInput.jobRoleId,
         sectorId: parsedInput.sectorId,
+        updatedAt: new Date(),
       })
       .where(
         and(
@@ -63,6 +65,7 @@ export const updateCollaborator = actionClient
       });
     }
 
-    revalidateTag(`collaborators:${manager.companyId}`, 'max');
-    revalidateTag(`dashboard:${manager.companyId}`, 'max');
+    revalidateTag(cacheTags.collaborators(manager.companyId), 'max');
+    revalidateTag(cacheTags.sectors(manager.companyId), 'max');
+    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
   });

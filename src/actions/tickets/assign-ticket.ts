@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { ticketAssignmentTable, userTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
+import { cacheTags } from "@/lib/cache-tags";
 import { can } from "@/lib/can";
 import { and, eq, inArray } from "drizzle-orm";
 import { revalidateTag, refresh } from "next/cache";
@@ -68,12 +69,24 @@ export const assignTicket = actionClient
       userId,
     }));
 
-    await db.insert(ticketAssignmentTable).values(values);
+    await db
+      .insert(ticketAssignmentTable)
+      .values(values)
+      .onConflictDoNothing();
 
-    revalidateTag(`tickets:${technician.companyId}`, 'max');
-    revalidateTag(`tickets:${technician.companyId}:user:${technician.id}`, 'max');
-    revalidateTag(`dashboard:${technician.companyId}`, 'max');
-    revalidateTag(`sectors:${technician.companyId}`, 'max');
+    revalidateTag(`ticket:${ticketId}`, "max");
+    revalidateTag(cacheTags.tickets(technician.companyId), "max");
+    revalidateTag(
+      cacheTags.userTickets(technician.companyId, technician.id),
+      "max",
+    );
+    revalidateTag(
+      cacheTags.userTickets(technician.companyId, ticket.createdById),
+      "max",
+    );
+    revalidateTag(cacheTags.dashboard(technician.companyId), "max");
+    revalidateTag(cacheTags.sectors(technician.companyId), "max");
+    revalidateTag(cacheTags.collaborators(technician.companyId), "max");
     refresh();
     
     return { success: true };

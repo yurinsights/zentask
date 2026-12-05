@@ -1,31 +1,32 @@
 import { db } from "@/db";
+import { jobRoleTable, roleTable, userTable } from "@/db/schema";
+import { and, asc, eq } from "drizzle-orm";
 import { requireServerUser } from "../server/user/require-server-user";
 
 export async function listTechnicians(companyId: string) {
-  const technicianRole = await db.query.roleTable.findFirst({
-    where: (role, { eq }) => eq(role.name, "technician"),
-  });
+  const rows = await db
+    .select({
+      id: userTable.id,
+      name: userTable.name,
+      jobRoleId: jobRoleTable.id,
+      jobRoleName: jobRoleTable.name,
+    })
+    .from(userTable)
+    .innerJoin(roleTable, eq(userTable.roleId, roleTable.id))
+    .leftJoin(jobRoleTable, eq(userTable.jobRoleId, jobRoleTable.id))
+    .where(
+      and(
+        eq(userTable.companyId, companyId),
+        eq(roleTable.name, "technician"),
+        eq(userTable.isActive, true)
+      )
+    )
+    .orderBy(asc(userTable.name));
 
-  if (!technicianRole) return [];
-
-  const users = await db.query.userTable.findMany({
-    where: (user, { eq, and }) =>
-      and(eq(user.companyId, companyId), eq(user.roleId, technicianRole.id)),
-    with: {
-      jobRole: true,
-    },
-    columns: {
-      id: true,
-      name: true,
-      roleId: true,
-    },
-    orderBy: (user, { asc }) => [asc(user.name)],
-  });
-
-  return users.map((u) => ({
+  return rows.map((u) => ({
     id: u.id,
     name: u.name,
-    jobrole: u.jobRole, 
+    jobrole: u.jobRoleId ? { id: u.jobRoleId, name: u.jobRoleName ?? "" } : null,
   }));
 }
 

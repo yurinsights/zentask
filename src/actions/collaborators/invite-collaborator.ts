@@ -4,6 +4,7 @@ import { db } from "@/db";
 import { inviteTable, userTable } from "@/db/schema";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 import { inviteCollaboratorSchema } from "./schema";
 import { randomUUID } from "crypto";
 import { addDays } from "date-fns";
@@ -57,32 +58,34 @@ export const inviteCollaborator = actionClient
     const token = randomUUID();
     const inviteUrl = `${process.env.NEXT_PUBLIC_APP_URL}/invite?token=${token}`;
 
-    await db.insert(inviteTable).values({
-      id: randomUUID(),
-      email: normalizedEmail,
-      companyId: manager.companyId,
-      sectorId: parsedInput.sectorId,
-      roleId: parsedInput.roleId,
-      jobRoleId: parsedInput.jobRoleId,
-      token,
-      expiresAt: addDays(new Date(), 2),
-    });
-
     try {
-      await sendInviteEmail({
-        email: normalizedEmail,
-        inviteUrl,
-        company: {
-          id: manager.company.id,
-          name: manager.company.name,
-        },
+      await db.transaction(async (tx) => {
+        await tx.insert(inviteTable).values({
+          id: randomUUID(),
+          email: normalizedEmail,
+          companyId: manager.companyId,
+          sectorId: parsedInput.sectorId,
+          roleId: parsedInput.roleId,
+          jobRoleId: parsedInput.jobRoleId,
+          token,
+          expiresAt: addDays(new Date(), 2),
+        });
+
+        await sendInviteEmail({
+          email: normalizedEmail,
+          inviteUrl,
+          company: {
+            id: manager.company.id,
+            name: manager.company.name,
+          },
+        });
       });
     } catch {
       return { serverError: "Falha ao enviar email" };
     }
 
     revalidateTag(`invites:${manager.companyId}`, 'max');
-    revalidateTag(`dashboard:${manager.companyId}`, 'max');
+    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
 
     return { success: true };
   });
