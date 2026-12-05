@@ -12,7 +12,15 @@ import { JobRolesContent } from "./_components/jobrole-content";
 export const metadata: Metadata = {
   title: "Cargos",
 };
-export default async function JobRoleManagementPage() {
+export default function JobRoleManagementPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <JobRoleManagementPageContent />
+    </Suspense>
+  );
+}
+
+async function JobRoleManagementPageContent() {
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">

@@ -8,7 +8,7 @@ import {
 } from "@/db/schema";
 import { cacheTags } from "@/lib/cache-tags";
 import { and, asc, count, eq, gte, inArray, lt, sql } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import {
   ReportsAgingBucket,
   ReportsData,
@@ -466,26 +466,14 @@ export async function getReportsData(
   };
 }
 
-export function getCachedReportsData(
+export async function getCachedReportsData(
   companyId: string,
   filters: ReportsFilters,
 ) {
-  const key = JSON.stringify({
-    companyId,
-    period: filters.period,
-    from: filters.from ?? "",
-    to: filters.to ?? "",
-    sectorId: filters.sectorId ?? "",
-    priority: filters.priority ?? "",
-    technicianId: filters.technicianId ?? "",
-  });
+  "use cache";
+  cacheTag(cacheTags.tickets(companyId));
+  cacheTag(cacheTags.dashboard(companyId));
+  cacheLife("minutes");
 
-  return unstable_cache(
-    async () => getReportsData(companyId, filters),
-    [`reports:${key}`],
-    {
-      tags: [cacheTags.tickets(companyId), cacheTags.dashboard(companyId)],
-      revalidate: 120,
-    },
-  )();
+  return getReportsData(companyId, filters);
 }

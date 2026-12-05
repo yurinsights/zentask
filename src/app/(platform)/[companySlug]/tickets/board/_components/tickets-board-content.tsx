@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
 import { and, desc, eq, inArray } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { TicketsCard } from "./ticket-card";
 import { can } from "@/lib/can";
 import { cacheTags } from "@/lib/cache-tags";
@@ -13,56 +13,52 @@ type Props = {
 
 const DONE_BOARD_LIMIT = 50;
 
-function getCachedBoardTickets(companyId: string) {
-  return unstable_cache(
-    async () => {
-      const ticketRelations = {
-        company: {
-          columns: { name: true },
-        },
-        sector: {
-          columns: { name: true },
-        },
-        createdBy: {
+async function getCachedBoardTickets(companyId: string) {
+  "use cache";
+  cacheTag(cacheTags.tickets(companyId));
+  cacheLife("minutes");
+
+  const ticketRelations = {
+    company: {
+      columns: { name: true },
+    },
+    sector: {
+      columns: { name: true },
+    },
+    createdBy: {
+      columns: { id: true, name: true },
+    },
+    assignments: {
+      with: {
+        user: {
           columns: { id: true, name: true },
         },
-        assignments: {
-          with: {
-            user: {
-              columns: { id: true, name: true },
-            },
-          },
-        },
-      } as const;
-
-      const [activeTickets, doneTickets] = await Promise.all([
-        db.query.ticketTable.findMany({
-          with: ticketRelations,
-          where: and(
-            eq(ticketTable.companyId, companyId),
-            inArray(ticketTable.status, ["OPEN", "IN_PROGRESS"]),
-          ),
-          orderBy: desc(ticketTable.createdAt),
-          limit: 200,
-        }),
-        db.query.ticketTable.findMany({
-          with: ticketRelations,
-          where: and(
-            eq(ticketTable.companyId, companyId),
-            eq(ticketTable.status, "DONE"),
-          ),
-          orderBy: [desc(ticketTable.finishedAt), desc(ticketTable.createdAt)],
-          limit: DONE_BOARD_LIMIT,
-        }),
-      ]);
-
-      return [...activeTickets, ...doneTickets];
+      },
     },
-    [`tickets:board:${companyId}`],
-    {
-      tags: [cacheTags.tickets(companyId)],
-    },
-  )();
+  } as const;
+
+  const [activeTickets, doneTickets] = await Promise.all([
+    db.query.ticketTable.findMany({
+      with: ticketRelations,
+      where: and(
+        eq(ticketTable.companyId, companyId),
+        inArray(ticketTable.status, ["OPEN", "IN_PROGRESS"]),
+      ),
+      orderBy: desc(ticketTable.createdAt),
+      limit: 200,
+    }),
+    db.query.ticketTable.findMany({
+      with: ticketRelations,
+      where: and(
+        eq(ticketTable.companyId, companyId),
+        eq(ticketTable.status, "DONE"),
+      ),
+      orderBy: [desc(ticketTable.finishedAt), desc(ticketTable.createdAt)],
+      limit: DONE_BOARD_LIMIT,
+    }),
+  ]);
+
+  return [...activeTickets, ...doneTickets];
 }
 
 export default async function TicketsBoardContent({ userId, companyId }: Props) {

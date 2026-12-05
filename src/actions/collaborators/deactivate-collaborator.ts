@@ -6,7 +6,7 @@ import { sessionTable, userTable } from "@/db/schema";
 import { and, eq } from "drizzle-orm";
 import { can } from "@/lib/can";
 import { cacheTags } from "@/lib/cache-tags";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import { z } from "zod";
 import { returnValidationErrors } from "next-safe-action";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
@@ -68,7 +68,7 @@ export const deactivateCollaborator = actionClient
       });
     }
 
-    revalidateTag(cacheTags.collaborators(manager.companyId), 'max');
-    revalidateTag(cacheTags.sectors(manager.companyId), 'max');
-    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
+    updateTag(cacheTags.collaborators(manager.companyId));
+    updateTag(cacheTags.sectors(manager.companyId));
+    updateTag(cacheTags.dashboard(manager.companyId));
   });

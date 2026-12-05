@@ -4,7 +4,7 @@ import { TicketRow } from "@/features/types/ticket-row";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { cacheTags } from "@/lib/cache-tags";
 import { and, count, eq } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 const PAGE_SIZE = 10;
 
@@ -89,14 +89,12 @@ export const getTicketsForTable = async (
   page: number = 1,
   userId?: string,
 ) => {
-  return unstable_cache(
-    async () => listTickets(companyId, userId, page),
-    [`tickets:${companyId}${userId ? `:user:${userId}` : ""}:page:${page}`],
-    {
-      tags: [
-        cacheTags.tickets(companyId),
-        ...(userId ? [cacheTags.userTickets(companyId, userId)] : []),
-      ],
-    },
-  )();
+  "use cache";
+  cacheTag(cacheTags.tickets(companyId));
+  if (userId) {
+    cacheTag(cacheTags.userTickets(companyId, userId));
+  }
+  cacheLife("minutes");
+
+  return listTickets(companyId, userId, page);
 };

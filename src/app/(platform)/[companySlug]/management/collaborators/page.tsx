@@ -8,7 +8,15 @@ import { requirePermission } from "@/helpers/server/user/require-permission";
 import { CollaboratorsContent } from "./_components/collaborators-content";
 import { Fallback } from "@/components/common/fallback";
 
-export default async function CollaboratorsPage() {
+export default function CollaboratorsPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <CollaboratorsPageContent />
+    </Suspense>
+  );
+}
+
+async function CollaboratorsPageContent() {
   const manager = await requirePermission("user:manage");
 
   return (

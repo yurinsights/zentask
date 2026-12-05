@@ -12,7 +12,15 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Setores",
 };
-export default async function SectorManagementPage() {
+export default function SectorManagementPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <SectorManagementPageContent />
+    </Suspense>
+  );
+}
+
+async function SectorManagementPageContent() {
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">

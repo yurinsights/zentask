@@ -22,7 +22,21 @@ type SearchParams = Promise<{
 const VALID_PERIODS: ReportPeriod[] = ["7d", "30d", "90d", "custom"];
 const VALID_PRIORITIES = ["low", "medium", "high"] as const;
 
-export default async function ReportsPage({
+export default function ReportsPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: SearchParams;
+}) {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <ReportsPageContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function ReportsPageContent({
   params,
   searchParams,
 }: {

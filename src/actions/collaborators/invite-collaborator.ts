@@ -13,7 +13,7 @@ import { sendInviteEmail } from "@/lib/email/send-invite";
 import { returnValidationErrors } from "next-safe-action";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { validateCollaboratorRelations } from "@/helpers/server/collaborators/validate-collaborator-relations";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 
 export const inviteCollaborator = actionClient
   .inputSchema(inviteCollaboratorSchema)
@@ -84,8 +84,8 @@ export const inviteCollaborator = actionClient
       return { serverError: "Falha ao enviar email" };
     }
 
-    revalidateTag(`invites:${manager.companyId}`, 'max');
-    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
+    updateTag(cacheTags.invites(manager.companyId));
+    updateTag(cacheTags.dashboard(manager.companyId));
 
     return { success: true };
   });

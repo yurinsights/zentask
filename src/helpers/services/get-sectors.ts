@@ -3,7 +3,7 @@ import { sectorTable, ticketTable, userTable } from "@/db/schema";
 import { cacheTags } from "@/lib/cache-tags";
 
 import { asc, count, eq, sql } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { requireServerUser } from "../server/user/require-server-user";
 
 const PAGE_SIZE = 10;
@@ -72,14 +72,13 @@ export async function getSectors() {
   return listSectorsWithStats(user.companyId);
 }
 
-export function getSectorsForTable(companyId: string, page: number = 1) {
-  return unstable_cache(
-    async () => {
-      return listSectorsWithStats(companyId, page);
-    },
-    [`sectors:${companyId}:page:${page}`],
-    {
-      tags: [cacheTags.sectors(companyId)],
-    }
-  )();
+export async function getSectorsForTable(
+  companyId: string,
+  page: number = 1,
+) {
+  "use cache";
+  cacheTag(cacheTags.sectors(companyId));
+  cacheLife("minutes");
+
+  return listSectorsWithStats(companyId, page);
 }

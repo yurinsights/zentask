@@ -6,4 +6,5 @@ export const cacheTags = {
   dashboard: (companyId: string) => `dashboard:${companyId}`,
   sectors: (companyId: string) => `sectors:${companyId}`,
   collaborators: (companyId: string) => `collaborators:${companyId}`,
+  invites: (companyId: string) => `invites:${companyId}`,
 } as const;

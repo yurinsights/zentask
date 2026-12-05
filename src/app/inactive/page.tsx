@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 
@@ -11,7 +13,15 @@ import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card"
 import { Ban } from "lucide-react";
 import Link from "next/link";
 
-export default async function InactiveAccountPage() {
+export default function InactiveAccountPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <InactiveAccountContent />
+    </Suspense>
+  );
+}
+
+async function InactiveAccountContent() {
   const session = await auth.api.getSession({
     headers: await headers(),
   });

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
 import { getSectors } from "@/helpers/services/get-sectors";
 import { Metadata } from "next";
@@ -12,7 +14,15 @@ export const metadata: Metadata = {
   title: "Criar Colaborador",
 };
 
-export default async function CreateCollaboratorPage() {
+export default function CreateCollaboratorPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <CreateCollaboratorPageContent />
+    </Suspense>
+  );
+}
+
+async function CreateCollaboratorPageContent() {
   const manager = await requirePermission("user:manage");
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
   const sectors = await getSectors();

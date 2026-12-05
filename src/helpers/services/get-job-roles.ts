@@ -1,7 +1,7 @@
 import { db } from "@/db";
 import { eq, count } from "drizzle-orm";
 import { jobRoleTable } from "@/db/schema";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { cacheTags } from "@/lib/cache-tags";
 import { requireServerUser } from "../server/user/require-server-user";
 
@@ -40,14 +40,13 @@ export async function getJobRoles() {
   return listJobRoles(user.companyId);
 }
 
-export function getJobRolesForTable(companyId: string, page: number = 1) {
-  return unstable_cache(
-    async () => {
-      return listJobRoles(companyId, page);
-    },
-    [`jobRoles:${companyId}:page:${page}`],
-    {
-      tags: [cacheTags.jobRoles(companyId)],
-    }
-  )();
+export async function getJobRolesForTable(
+  companyId: string,
+  page: number = 1,
+) {
+  "use cache";
+  cacheTag(cacheTags.jobRoles(companyId));
+  cacheLife("minutes");
+
+  return listJobRoles(companyId, page);
 }
