@@ -7,7 +7,7 @@ import { actionClient } from "@/lib/action-client";
 import { cacheTags } from "@/lib/cache-tags";
 import { can } from "@/lib/can";
 import { and, eq, inArray } from "drizzle-orm";
-import { revalidateTag, refresh } from "next/cache";
+import { updateTag, refresh } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -78,19 +78,13 @@ export const assignTicket = actionClient
       .values(values)
       .onConflictDoNothing();
 
-    revalidateTag(`ticket:${ticketId}`, "max");
-    revalidateTag(cacheTags.tickets(technician.companyId), "max");
-    revalidateTag(
-      cacheTags.userTickets(technician.companyId, technician.id),
-      "max",
-    );
-    revalidateTag(
-      cacheTags.userTickets(technician.companyId, ticket.createdById),
-      "max",
-    );
-    revalidateTag(cacheTags.dashboard(technician.companyId), "max");
-    revalidateTag(cacheTags.sectors(technician.companyId), "max");
-    revalidateTag(cacheTags.collaborators(technician.companyId), "max");
+    updateTag(`ticket:${ticketId}`);
+    updateTag(cacheTags.tickets(technician.companyId));
+    updateTag(cacheTags.userTickets(technician.companyId, technician.id));
+    updateTag(cacheTags.userTickets(technician.companyId, ticket.createdById));
+    updateTag(cacheTags.dashboard(technician.companyId));
+    updateTag(cacheTags.sectors(technician.companyId));
+    updateTag(cacheTags.collaborators(technician.companyId));
     refresh();
     
     return { success: true };

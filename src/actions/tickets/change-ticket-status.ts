@@ -8,7 +8,7 @@ import { can } from "@/lib/can";
 import z from "zod";
 import { actionClient } from "@/lib/action-client";
 import { cacheTags } from "@/lib/cache-tags";
-import { revalidateTag, refresh } from "next/cache";
+import { updateTag, refresh } from "next/cache";
 
 type TicketStatus = "OPEN" | "IN_PROGRESS" | "DONE";
 
@@ -97,10 +97,10 @@ export const changeTicketStatus = actionClient
         ),
       );
 
-    revalidateTag(`ticket:${parsedInput.ticketId}`, 'max');
-    revalidateTag(cacheTags.tickets(ticket.companyId), 'max');
-    revalidateTag(cacheTags.userTickets(ticket.companyId, ticket.createdById), 'max');
-    revalidateTag(cacheTags.dashboard(ticket.companyId), 'max');
-    revalidateTag(cacheTags.sectors(ticket.companyId), 'max');
+    updateTag(`ticket:${parsedInput.ticketId}`);
+    updateTag(cacheTags.tickets(ticket.companyId));
+    updateTag(cacheTags.userTickets(ticket.companyId, ticket.createdById));
+    updateTag(cacheTags.dashboard(ticket.companyId));
+    updateTag(cacheTags.sectors(ticket.companyId));
     refresh();
   });

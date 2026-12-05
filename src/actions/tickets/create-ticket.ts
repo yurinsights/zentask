@@ -8,11 +8,12 @@ import {
 } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
+import { cacheTags } from "@/lib/cache-tags";
 import { can } from "@/lib/can";
 import { randomUUID } from "crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import { revalidateTag, refresh } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -90,9 +91,12 @@ export const createTicket = actionClient
       });
     });
 
-    revalidateTag(`tickets:${user.companyId}`, 'max');
-    revalidateTag(`dashboard:${user.companyId}`, 'max');
-    revalidateTag(`tickets:${user.companyId}:user:${user.id}`, 'max');
-    revalidateTag(`sectors:${user.companyId}`, 'max');
-    refresh();
+    updateTag(cacheTags.tickets(user.companyId));
+    updateTag(cacheTags.dashboard(user.companyId));
+    updateTag(cacheTags.userTickets(user.companyId, user.id));
+    updateTag(cacheTags.sectors(user.companyId));
+    revalidatePath(`/${user.company.slug}/tickets/all-tickets`);
+    revalidatePath(`/${user.company.slug}/tickets/board`);
+    revalidatePath(`/${user.company.slug}/dashboard`);
+    revalidatePath(`/${user.company.slug}/reports`);
   });
