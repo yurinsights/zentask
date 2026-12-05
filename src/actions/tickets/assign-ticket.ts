@@ -39,6 +39,10 @@ export const assignTicket = actionClient
     const ticket = await db.query.ticketTable.findFirst({
       where: (t, { and, eq }) =>
         and(eq(t.id, ticketId), eq(t.companyId, technician.companyId)),
+      columns: {
+        id: true,
+        createdById: true,
+      },
     });
 
     if (!ticket) {

@@ -11,7 +11,8 @@ export async function listJobRoles(
   companyId: string,
   page = 1,
 ) {
-  const offset = (page - 1) * PAGE_SIZE;
+  const safePage = Math.max(1, Math.floor(page));
+  const offset = (safePage - 1) * PAGE_SIZE;
 
   const where = eq(jobRoleTable.companyId, companyId);
 
@@ -28,7 +29,7 @@ export async function listJobRoles(
   return {
     rows,
     total: Number(total),
-    page,
+    page: safePage,
     pageSize: PAGE_SIZE,
     pageCount: Math.ceil(Number(total) / PAGE_SIZE),
   };

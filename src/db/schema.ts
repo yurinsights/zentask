@@ -1,5 +1,7 @@
+import { sql } from "drizzle-orm";
 import {
   pgTable,
+  pgEnum,
   text,
   boolean,
   timestamp,
@@ -8,6 +10,18 @@ import {
   index,
   primaryKey,
 } from "drizzle-orm/pg-core";
+
+export const ticketStatusEnum = pgEnum("ticket_status", [
+  "OPEN",
+  "IN_PROGRESS",
+  "DONE",
+]);
+
+export const ticketPriorityEnum = pgEnum("ticket_priority", [
+  "low",
+  "medium",
+  "high",
+]);
 
 export const companyTable = pgTable(
   "company",
@@ -37,7 +51,7 @@ export const sectorTable = pgTable(
   (t) => ({
     companyNameIdx: uniqueIndex("sector_company_name_unique").on(
       t.companyId,
-      t.name
+      sql`lower(${t.name})`
     ),
   })
 );
@@ -94,7 +108,7 @@ export const jobRoleTable = pgTable(
   (t) => ({
     nameIdx: uniqueIndex("job_role_company_name_unique").on(
       t.companyId,
-      t.name
+      sql`lower(${t.name})`
     ),
   })
 );
@@ -186,8 +200,8 @@ export const ticketTable = pgTable(
     ticketNumber: text("ticket_number"),
     title: text("title").notNull(),
     description: text("description").notNull(),
-    status: text("status").notNull(),
-    priority: text("priority").notNull(),
+    status: ticketStatusEnum("status").notNull(),
+    priority: ticketPriorityEnum("priority").notNull(),
 
     companyId: text("company_id")
       .notNull()

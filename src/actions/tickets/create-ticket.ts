@@ -16,9 +16,10 @@ import { revalidateTag, refresh } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
-  title: z.string().min(3, "O título deve ter ao menos 5 caracteres"),
+  title: z.string().trim().min(5, "O título deve ter ao menos 5 caracteres"),
   description: z
     .string()
+    .trim()
     .min(10, "A descrição deve ter ao menos 10 caracteres"),
   priority: z.enum(["low", "medium", "high"]),
   sectorId: z.string().uuid("Setor inválido"),
@@ -36,12 +37,6 @@ export const createTicket = actionClient
     if (!user.companyId) {
       return returnValidationErrors(inputSchema, {
         _errors: ["Usuário sem empresa definida"],
-      });
-    }
-
-    if (!user.sectorId) {
-      return returnValidationErrors(inputSchema, {
-        _errors: ["Usuário sem setor definido"],
       });
     }
 

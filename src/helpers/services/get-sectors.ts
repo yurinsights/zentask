@@ -12,8 +12,11 @@ export async function listSectors(companyId: string) {
   return db.query.sectorTable.findMany({
     where: eq(sectorTable.companyId, companyId),
     orderBy: [sectorTable.name],
-    with: {
-      company: true,
+    columns: {
+      id: true,
+      name: true,
+      companyId: true,
+      createdAt: true,
     },
   });
 }

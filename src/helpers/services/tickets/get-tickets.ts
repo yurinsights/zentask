@@ -1,9 +1,10 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
-import { and, eq, count } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
-import { mapTicketsToRows } from "./tickets-mapper";
+import { TicketRow } from "@/features/types/ticket-row";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { cacheTags } from "@/lib/cache-tags";
+import { and, count, eq } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 
 const PAGE_SIZE = 10;
 
@@ -12,7 +13,8 @@ export const listTickets = async (
   userId?: string,
   page = 1,
 ) => {
-  const offset = (page - 1) * PAGE_SIZE;
+  const safePage = Math.max(1, Math.floor(page));
+  const offset = (safePage - 1) * PAGE_SIZE;
 
   const where = and(
     eq(ticketTable.companyId, companyId),
@@ -26,18 +28,52 @@ export const listTickets = async (
       limit: PAGE_SIZE,
       offset,
       with: {
-        sector: true,
-        createdBy: true,
-        assignments: { with: { user: true } },
+        sector: {
+          columns: { name: true },
+        },
+        createdBy: {
+          columns: { name: true },
+        },
+        assignments: {
+          with: {
+            user: {
+              columns: { id: true, name: true },
+            },
+          },
+        },
       },
     }),
     db.select({ total: count() }).from(ticketTable).where(where),
   ]);
 
+  const mappedRows: TicketRow[] = rows.map((t) => {
+    const assigned = t.assignments[0] ?? null;
+
+    return {
+      id: t.id,
+      title: t.title,
+      description: t.description,
+      ticketNumber: t.ticketNumber,
+      status: t.status,
+      priority: t.priority,
+      createdAt: t.createdAt.toISOString(),
+      updatedAt: t.updatedAt
+        ? t.updatedAt.toISOString()
+        : t.createdAt.toISOString(),
+      finishedAt: t.finishedAt ? t.finishedAt.toISOString() : null,
+      companyId: t.companyId,
+      sector: t.sector?.name ?? "-",
+      sectorId: t.sectorId,
+      createdBy: t.createdBy.name,
+      assignedTo: assigned?.user.name ?? null,
+      assignedToId: assigned?.user.id ?? null,
+    };
+  });
+
   return {
-    rows,
+    rows: mappedRows,
     total: Number(total),
-    page,
+    page: safePage,
     pageSize: PAGE_SIZE,
     pageCount: Math.ceil(Number(total) / PAGE_SIZE),
   };
@@ -54,15 +90,12 @@ export const getTicketsForTable = async (
   userId?: string,
 ) => {
   return unstable_cache(
-    async () => {
-      const result = await listTickets(companyId, userId, page);
-      return { ...result, rows: mapTicketsToRows(result.rows) };
-    },
+    async () => listTickets(companyId, userId, page),
     [`tickets:${companyId}${userId ? `:user:${userId}` : ""}:page:${page}`],
     {
       tags: [
-        `tickets:${companyId}`,
-        ...(userId ? [`tickets:${companyId}:user:${userId}`] : []),
+        cacheTags.tickets(companyId),
+        ...(userId ? [cacheTags.userTickets(companyId, userId)] : []),
       ],
     },
   )();
