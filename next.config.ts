@@ -15,6 +15,7 @@ const cspHeader = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  cacheComponents: true,
   async headers() {
     return [
       {

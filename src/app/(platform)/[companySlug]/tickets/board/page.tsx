@@ -8,7 +8,15 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 import { companyPath } from "@/utils/company-path";
 
-export default async function TicketsBoardPage() {
+export default function TicketsBoardPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <TicketsBoardPageContent />
+    </Suspense>
+  );
+}
+
+async function TicketsBoardPageContent() {
   const user = await requirePermission("ticket:kanban:view");
 
   return (

@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 import { HeadingTitle } from "@/components/ui/texts";
 import { SectorManagementForm } from "../_components/sector-management-form";
 import { Button } from "@/components/ui/button";
@@ -5,7 +7,15 @@ import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
 import { requirePermission } from "@/helpers/server/user/require-permission";
 
-export default async function CreateSector() {
+export default function CreateSector() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <CreateSectorContent />
+    </Suspense>
+  );
+}
+
+async function CreateSectorContent() {
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">

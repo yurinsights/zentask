@@ -11,7 +11,7 @@ import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { UserRow } from "@/features/types/user-row";
 import { cacheTags } from "@/lib/cache-tags";
 import { count, desc, eq, sql } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 
 const PAGE_SIZE = 10;
 
@@ -86,12 +86,13 @@ export async function getCollaborators() {
   return listCollaborators(user.companyId);
 }
 
-export function getCollaboratorsForTable(companyId: string, page: number = 1) {
-  return unstable_cache(
-    async () => listCollaborators(companyId, page),
-    [`collaborators:${companyId}:page:${page}`],
-    {
-      tags: [cacheTags.collaborators(companyId)],
-    }
-  )();
+export async function getCollaboratorsForTable(
+  companyId: string,
+  page: number = 1,
+) {
+  "use cache";
+  cacheTag(cacheTags.collaborators(companyId));
+  cacheLife("minutes");
+
+  return listCollaborators(companyId, page);
 }

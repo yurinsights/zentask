@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 import { HeadingTitle } from "@/components/ui/texts";
 import { Metadata } from "next";
 import NewTicketActions from "./_components/actions";
@@ -11,7 +13,15 @@ export const metadata: Metadata = {
   title: "Criar Chamado",
 };
 
-export default async function NewTicketPage() {
+export default function NewTicketPage() {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <NewTicketPageContent />
+    </Suspense>
+  );
+}
+
+async function NewTicketPageContent() {
   const user = await requireServerUser();
 
   const sectors = await db.query.sectorTable.findMany({

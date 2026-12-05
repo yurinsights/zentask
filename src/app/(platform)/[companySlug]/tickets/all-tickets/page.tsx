@@ -17,7 +17,15 @@ type PageProps = {
   searchParams: Promise<{ page?: string }>;
 };
 
-export default async function Page({ searchParams }: PageProps) {
+export default function Page({ searchParams }: PageProps) {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <AllTicketsPageContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AllTicketsPageContent({ searchParams }: PageProps) {
   const [manager, resolvedSearchParams] = await Promise.all([
     requireServerUser(),
     searchParams,

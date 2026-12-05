@@ -12,7 +12,21 @@ import { companyPath } from "@/utils/company-path";
 
 type Params = Promise<{ companySlug: string }>;
 
-export default async function DashboardPage({
+export default function DashboardPage({
+  params,
+  searchParams,
+}: {
+  params: Params;
+  searchParams: Promise<{ filter?: TimelineFilter }>;
+}) {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <DashboardPageContent params={params} searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function DashboardPageContent({
   params,
   searchParams,
 }: {

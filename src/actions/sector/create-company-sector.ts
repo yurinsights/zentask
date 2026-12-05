@@ -9,7 +9,7 @@ import { cacheTags } from "@/lib/cache-tags";
 import { randomUUID } from "crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import { revalidateTag } from "next/cache";
+import { updateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
@@ -54,6 +54,6 @@ export const createCompanySector = actionClient
       companyId: manager.companyId,
     });
 
-    revalidateTag(cacheTags.sectors(manager.companyId), 'max');
-    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
+    updateTag(cacheTags.sectors(manager.companyId));
+    updateTag(cacheTags.dashboard(manager.companyId));
   });

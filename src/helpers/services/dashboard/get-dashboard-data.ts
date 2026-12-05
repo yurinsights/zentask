@@ -7,7 +7,7 @@ import {
 } from "@/db/schema";
 
 import { and, eq, count, sql, inArray } from "drizzle-orm";
-import { unstable_cache } from "next/cache";
+import { cacheLife, cacheTag } from "next/cache";
 import { cacheTags } from "@/lib/cache-tags";
 
 import {
@@ -299,15 +299,13 @@ async function getGlobalAvgResolutionTime(companyId: string): Promise<number> {
   return Math.round(Number(row?.avgTime ?? 0) * 100) / 100;
 }
 
-export const getCachedDashboardData = (
+export const getCachedDashboardData = async (
   companyId: string,
   timelineFilter: TimelineFilter = "monthly",
-) =>
-  unstable_cache(
-    async () => getDashboardData(companyId, timelineFilter),
-    [`dashboard:${companyId}:${timelineFilter}`],
-    {
-      tags: [cacheTags.dashboard(companyId)],
-      revalidate: 120,
-    },
-  )();
+) => {
+  "use cache";
+  cacheTag(cacheTags.dashboard(companyId));
+  cacheLife("minutes");
+
+  return getDashboardData(companyId, timelineFilter);
+};

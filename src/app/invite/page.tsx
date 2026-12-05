@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { Fallback } from "@/components/common/fallback";
 import { getInviteByToken } from "@/actions/collaborators/get-invite-by-token";
 import { AcceptInviteClientWrapper } from "./_components/accept-wrapper";
 
@@ -5,9 +7,17 @@ interface AcceptInvitePageProps {
   searchParams: Promise<{ [key: string]: string | string[] | undefined }>;
 }
 
-export default async function AcceptInvitePage({
+export default function AcceptInvitePage({
   searchParams,
 }: AcceptInvitePageProps) {
+  return (
+    <Suspense fallback={<Fallback />}>
+      <AcceptInviteContent searchParams={searchParams} />
+    </Suspense>
+  );
+}
+
+async function AcceptInviteContent({ searchParams }: AcceptInvitePageProps) {
   const params = await searchParams;
   const token = Array.isArray(params.token) ? params.token[0] : params.token;
 
