@@ -3,6 +3,7 @@ import {
   text,
   boolean,
   timestamp,
+  integer,
   uniqueIndex,
   index,
   primaryKey,
@@ -26,7 +27,9 @@ export const companyTable = pgTable(
 export const sectorTable = pgTable("sector", {
   id: text("id").primaryKey(),
   name: text("name").notNull(),
-  companyId: text("company_id").notNull(),
+  companyId: text("company_id")
+    .notNull()
+    .references(() => companyTable.id, { onDelete: "restrict" }),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 
@@ -57,8 +60,12 @@ export const permissionTable = pgTable(
 export const rolePermissionTable = pgTable(
   "role_permission",
   {
-    roleId: text("role_id").notNull(),
-    permissionId: text("permission_id").notNull(),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => roleTable.id, { onDelete: "cascade" }),
+    permissionId: text("permission_id")
+      .notNull()
+      .references(() => permissionTable.id, { onDelete: "cascade" }),
   },
   (t) => ({
     pk: primaryKey({ columns: [t.roleId, t.permissionId] }),
@@ -71,10 +78,15 @@ export const jobRoleTable = pgTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     createdAt: timestamp("created_at").notNull().defaultNow(),
-    companyId: text("company_id").notNull(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companyTable.id, { onDelete: "restrict" }),
   },
   (t) => ({
-    nameIdx: uniqueIndex("job_role_name_unique").on(t.name),
+    nameIdx: uniqueIndex("job_role_company_name_unique").on(
+      t.companyId,
+      t.name
+    ),
   })
 );
 
@@ -84,10 +96,18 @@ export const userTable = pgTable(
     id: text("id").primaryKey(),
     name: text("name").notNull(),
     email: text("email").notNull(),
-    companyId: text("company_id").notNull(),
-    sectorId: text("sector_id"),
-    roleId: text("role_id").notNull(),
-    jobRoleId: text("job_role_id").notNull(),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companyTable.id, { onDelete: "restrict" }),
+    sectorId: text("sector_id").references(() => sectorTable.id, {
+      onDelete: "set null",
+    }),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => roleTable.id, { onDelete: "restrict" }),
+    jobRoleId: text("job_role_id")
+      .notNull()
+      .references(() => jobRoleTable.id, { onDelete: "restrict" }),
 
     emailVerified: boolean("email_verified").notNull().default(false),
     image: text("image"),
@@ -106,10 +126,18 @@ export const inviteTable = pgTable(
   {
     id: text("id").primaryKey(),
     email: text("email").notNull(),
-    companyId: text("company_id").notNull(),
-    roleId: text("role_id").notNull(),
-    jobRoleId: text("job_role_id").notNull(),
-    sectorId: text("sector_id"),
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companyTable.id, { onDelete: "cascade" }),
+    roleId: text("role_id")
+      .notNull()
+      .references(() => roleTable.id, { onDelete: "restrict" }),
+    jobRoleId: text("job_role_id")
+      .notNull()
+      .references(() => jobRoleTable.id, { onDelete: "restrict" }),
+    sectorId: text("sector_id").references(() => sectorTable.id, {
+      onDelete: "set null",
+    }),
     token: text("token").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     acceptedAt: timestamp("accepted_at"),
@@ -121,29 +149,55 @@ export const inviteTable = pgTable(
   })
 );
 
-export const ticketTable = pgTable("ticket", {
-  id: text("id").primaryKey(),
-  ticketNumber: text("ticket_number").unique(),
-  title: text("title").notNull(),
-  description: text("description").notNull(),
-  status: text("status").notNull(),
-  priority: text("priority").notNull(),
-
-  companyId: text("company_id").notNull(),
-  sectorId: text("sector_id").notNull(),
-  createdById: text("created_by_id").notNull(),
-
-  createdAt: timestamp("created_at").notNull().defaultNow(),
-  updatedAt: timestamp("updated_at"),
-  finishedAt: timestamp("finished_at"),
+export const companyTicketCounterTable = pgTable("company_ticket_counter", {
+  companyId: text("company_id")
+    .primaryKey()
+    .references(() => companyTable.id, { onDelete: "cascade" }),
+  lastSeq: integer("last_seq").notNull().default(0),
 });
+
+export const ticketTable = pgTable(
+  "ticket",
+  {
+    id: text("id").primaryKey(),
+    ticketNumber: text("ticket_number"),
+    title: text("title").notNull(),
+    description: text("description").notNull(),
+    status: text("status").notNull(),
+    priority: text("priority").notNull(),
+
+    companyId: text("company_id")
+      .notNull()
+      .references(() => companyTable.id, { onDelete: "restrict" }),
+    sectorId: text("sector_id")
+      .notNull()
+      .references(() => sectorTable.id, { onDelete: "restrict" }),
+    createdById: text("created_by_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "restrict" }),
+
+    createdAt: timestamp("created_at").notNull().defaultNow(),
+    updatedAt: timestamp("updated_at"),
+    finishedAt: timestamp("finished_at"),
+  },
+  (t) => ({
+    companyNumberIdx: uniqueIndex("ticket_company_number_unique").on(
+      t.companyId,
+      t.ticketNumber
+    ),
+  })
+);
 
 export const ticketAssignmentTable = pgTable(
   "ticket_assignment",
   {
     id: text("id").primaryKey(),
-    ticketId: text("ticket_id").notNull(),
-    userId: text("user_id").notNull(),
+    ticketId: text("ticket_id")
+      .notNull()
+      .references(() => ticketTable.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
     assignedAt: timestamp("assigned_at").notNull().defaultNow(),
   },
   (t) => ({
@@ -157,7 +211,9 @@ export const sessionTable = pgTable(
     id: text("id").primaryKey(),
     expiresAt: timestamp("expires_at").notNull(),
     token: text("token").notNull(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
     ipAddress: text("ip_address"),
     userAgent: text("user_agent"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
@@ -175,7 +231,9 @@ export const accountTable = pgTable(
     id: text("id").primaryKey(),
     accountId: text("account_id").notNull(),
     providerId: text("provider_id").notNull(),
-    userId: text("user_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => userTable.id, { onDelete: "cascade" }),
 
     accessToken: text("access_token"),
     refreshToken: text("refresh_token"),

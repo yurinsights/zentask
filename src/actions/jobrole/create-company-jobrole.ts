@@ -5,6 +5,7 @@ import { jobRoleTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 import { randomUUID } from "crypto";
 import { and, eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
@@ -62,6 +63,6 @@ export const createCompanyJobRole = actionClient
       companyId: manager.companyId,
     });
 
-    revalidateTag(`job-roles:${manager.companyId}`, 'max');
-    revalidateTag(`dashboard:${manager.companyId}`, 'max');
+    revalidateTag(cacheTags.jobRoles(manager.companyId), 'max');
+    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
   });
