@@ -1,15 +1,9 @@
+import type { NavItem } from "@/types/navigation";
 import type { PermissionKey } from "@/types/permissions";
-
-type NavItem = {
-  title: string;
-  url?: string;
-  permissions?: PermissionKey[];
-  items?: NavItem[];
-};
 
 export function filterNavByPermissions(
   nav: NavItem[],
-  permissions: PermissionKey[]
+  permissions: PermissionKey[],
 ): NavItem[] {
   return nav
     .filter(item =>

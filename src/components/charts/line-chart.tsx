@@ -53,24 +53,28 @@ export function CustomLineChart({
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
       )}
 
-      <ChartContainer config={chartConfig}>
+      <ChartContainer config={chartConfig} className="h-64 w-full">
         <LineChart
           accessibilityLayer
           data={data}
           margin={{
-            top: 10,
-            left: 12,
-            right: 12,
-            bottom: 27,
+            top: 12,
+            left: 8,
+            right: 8,
+            bottom: 4,
           }}
         >
-          <CartesianGrid vertical={false} />
+          <CartesianGrid
+            vertical={false}
+            strokeDasharray="3 3"
+            strokeOpacity={0.5}
+          />
 
           <XAxis
             dataKey="name"
             tickLine={false}
             axisLine={false}
-            tickMargin={40}
+            tickMargin={12}
           />
 
           <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
@@ -78,11 +82,12 @@ export function CustomLineChart({
           {dataKeys.map((item) => (
             <Line
               key={item.key}
-              type="natural"
+              type="monotone"
               dataKey={item.key}
               stroke={`var(--color-${item.key})`}
               strokeWidth={2}
               dot={false}
+              activeDot={{ r: 4, strokeWidth: 0 }}
             />
           ))}
         </LineChart>
