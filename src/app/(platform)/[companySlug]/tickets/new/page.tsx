@@ -17,8 +17,9 @@ export default async function NewTicketPage() {
   const sectors = await db.query.sectorTable.findMany({
     where: eq(sectorTable.companyId, user.company.id),
     orderBy: [sectorTable.name],
-    with: {
-      company: true,
+    columns: {
+      id: true,
+      name: true,
     },
   });
   return (

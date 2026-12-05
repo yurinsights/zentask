@@ -53,7 +53,6 @@ export function InviteCollaboratorForm({
       email: "",
       roleId: "",
       jobRoleId: "",
-      companyId,
     },
   });
 
@@ -61,12 +60,7 @@ export function InviteCollaboratorForm({
 
   async function onSubmit(values: InviteCollaboratorValues) {
     try {
-      const payload: InviteCollaboratorValues = {
-        ...values,
-        companyId,
-      };
-
-      const result = await inviteCollaborator(payload);
+      const result = await inviteCollaborator(values);
 
       if (result?.serverError) {
         toast.error(result.serverError);
@@ -75,7 +69,7 @@ export function InviteCollaboratorForm({
 
       toast.success("Convite enviado com sucesso!");
       router.push(companyPath(companySlug, "/management/collaborators"));
-      form.reset({ ...form.getValues(), companyId });
+      form.reset();
     } catch (err) {
       toast.error(
         "Erro ao enviar convite",

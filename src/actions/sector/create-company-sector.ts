@@ -5,14 +5,15 @@ import { sectorTable } from "@/db/schema";
 import { getServerUser } from "@/helpers/server/user/get-server-user";
 import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
+import { cacheTags } from "@/lib/cache-tags";
 import { randomUUID } from "crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
-  name: z.string().min(2),
+  name: z.string().trim().min(2),
 });
 
 export const createCompanySector = actionClient
@@ -37,7 +38,7 @@ export const createCompanySector = actionClient
     const isExisting = await db.query.sectorTable.findFirst({
       where: and(
         eq(sectorTable.companyId, manager.companyId),
-        eq(sectorTable.name, name)
+        sql`lower(${sectorTable.name}) = ${name.toLowerCase()}`
       ),
     });
 
@@ -47,22 +48,12 @@ export const createCompanySector = actionClient
       });
     }
 
-    const allowed = await can(manager.id, "user:manage", {
-      companyId: manager.companyId,
-    });
-
-    if (!allowed) {
-      returnValidationErrors(inputSchema, {
-        _errors: ["Unauthorized"],
-      });
-    }
-
     await db.insert(sectorTable).values({
       id: randomUUID(),
       name: name,
       companyId: manager.companyId,
     });
 
-    revalidateTag(`sectors:${manager.companyId}`, 'max');
-    revalidateTag(`dashboard:${manager.companyId}`, 'max');
+    revalidateTag(cacheTags.sectors(manager.companyId), 'max');
+    revalidateTag(cacheTags.dashboard(manager.companyId), 'max');
   });

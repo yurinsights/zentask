@@ -34,8 +34,11 @@ export const changeTicketStatus = actionClient
         eq(ticketTable.id, parsedInput.ticketId),
         eq(ticketTable.companyId, user.companyId),
       ),
-      with: {
-        company: true,
+      columns: {
+        id: true,
+        companyId: true,
+        status: true,
+        createdById: true,
       },
     });
 

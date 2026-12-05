@@ -7,13 +7,13 @@ import { actionClient } from "@/lib/action-client";
 import { can } from "@/lib/can";
 import { cacheTags } from "@/lib/cache-tags";
 import { randomUUID } from "crypto";
-import { and, eq } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { revalidateTag } from "next/cache";
 import z from "zod";
 
 const inputSchema = z.object({
-  name: z.string().min(2),
+  name: z.string().trim().min(2),
 });
 
 export const createCompanyJobRole = actionClient
@@ -37,23 +37,13 @@ export const createCompanyJobRole = actionClient
     const isExisting = await db.query.jobRoleTable.findFirst({
       where: and(
         eq(jobRoleTable.companyId, manager.companyId),
-        eq(jobRoleTable.name, name)
+        sql`lower(${jobRoleTable.name}) = ${name.toLowerCase()}`
       ),
     });
 
     if (isExisting) {
       returnValidationErrors(inputSchema, {
         _errors: ["Job role with this name already exists."],
-      });
-    }
-
-    const allowed = await can(manager.id, "user:manage", {
-      companyId: manager.companyId,
-    });
-
-    if (!allowed) {
-      returnValidationErrors(inputSchema, {
-        _errors: ["Unauthorized"],
       });
     }
 

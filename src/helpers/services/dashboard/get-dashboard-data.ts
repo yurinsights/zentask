@@ -8,6 +8,7 @@ import {
 
 import { and, eq, count, sql, inArray } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { cacheTags } from "@/lib/cache-tags";
 
 import {
   DashboardData,
@@ -32,6 +33,7 @@ export async function getDashboardData(
     sectorTicketsData,
     timelineData,
     resolutionTimeData,
+    avgResolutionTime,
   ] = await Promise.all([
     getTicketStatusData(companyId),
     getTicketPriorityData(companyId),
@@ -39,6 +41,7 @@ export async function getDashboardData(
     getSectorTicketsData(companyId),
     getTimelineData(companyId, timelineFilter),
     getResolutionTimeData(companyId),
+    getGlobalAvgResolutionTime(companyId),
   ]);
 
   const totalTickets = ticketStatusData.reduce(
@@ -51,12 +54,6 @@ export async function getDashboardData(
 
   const completedTickets =
     ticketStatusData.find((item) => item.status === "DONE")?.count ?? 0;
-
-  const avgResolutionTime =
-    resolutionTimeData.length > 0
-      ? resolutionTimeData.reduce((sum, item) => sum + item.avgTime, 0) /
-        resolutionTimeData.length
-      : 0;
 
   return {
     ticketStatus: ticketStatusData,
@@ -111,11 +108,11 @@ async function getTicketPriorityData(
 async function getCollaboratorProductivityData(
   companyId: string,
 ): Promise<CollaboratorProductivityData[]> {
-  const assignedResult = await db
+  const result = await db
     .select({
-      userId: ticketAssignmentTable.userId,
       userName: userTable.name,
-      count: count(ticketAssignmentTable.ticketId),
+      assigned: count(ticketAssignmentTable.ticketId),
+      resolved: sql<number>`COUNT(${ticketAssignmentTable.ticketId}) FILTER (WHERE ${ticketTable.status} = 'DONE')::int`,
     })
     .from(ticketAssignmentTable)
     .innerJoin(userTable, eq(ticketAssignmentTable.userId, userTable.id))
@@ -123,45 +120,11 @@ async function getCollaboratorProductivityData(
     .where(eq(ticketTable.companyId, companyId))
     .groupBy(ticketAssignmentTable.userId, userTable.name);
 
-  const resolvedResult = await db
-    .select({
-      userId: ticketAssignmentTable.userId,
-      userName: userTable.name,
-      count: count(ticketTable.id),
-    })
-    .from(ticketAssignmentTable)
-    .innerJoin(userTable, eq(ticketAssignmentTable.userId, userTable.id))
-    .innerJoin(ticketTable, eq(ticketAssignmentTable.ticketId, ticketTable.id))
-    .where(
-      and(eq(ticketTable.companyId, companyId), eq(ticketTable.status, "DONE")),
-    )
-    .groupBy(ticketAssignmentTable.userId, userTable.name);
-
-  const collaboratorMap = new Map<string, CollaboratorProductivityData>();
-
-  assignedResult.forEach((item) => {
-    collaboratorMap.set(item.userId, {
-      name: item.userName,
-      assigned: Number(item.count),
-      resolved: 0,
-    });
-  });
-
-  resolvedResult.forEach((item) => {
-    const existing = collaboratorMap.get(item.userId);
-
-    if (existing) {
-      existing.resolved = Number(item.count);
-    } else {
-      collaboratorMap.set(item.userId, {
-        name: item.userName,
-        assigned: 0,
-        resolved: Number(item.count),
-      });
-    }
-  });
-
-  return Array.from(collaboratorMap.values());
+  return result.map((item) => ({
+    name: item.userName,
+    assigned: Number(item.assigned),
+    resolved: Number(item.resolved),
+  }));
 }
 
 async function getSectorTicketsData(
@@ -217,53 +180,56 @@ async function getTimelineData(
   companyId: string,
   filter: TimelineFilter = "monthly",
 ): Promise<TimelineData[]> {
+  const yearStartSql = sql`DATE_TRUNC('year', NOW() AT TIME ZONE 'America/Sao_Paulo') AT TIME ZONE 'America/Sao_Paulo'`;
+
   const dateFilter =
     filter === "monthly"
       ? sql`${ticketTable.createdAt} >= NOW() - INTERVAL '30 days'`
-      : sql`DATE_PART('year', ${ticketTable.createdAt}) = DATE_PART('year', NOW())`;
+      : sql`${ticketTable.createdAt} >= ${yearStartSql}`;
 
   const resolvedDateFilter =
     filter === "monthly"
       ? sql`${ticketTable.finishedAt} >= NOW() - INTERVAL '30 days'`
-      : sql`DATE_PART('year', ${ticketTable.finishedAt}) = DATE_PART('year', NOW())`;
+      : sql`${ticketTable.finishedAt} >= ${yearStartSql}`;
 
-  const createdResult = await db
-    .select({
-      day:
+  const [createdResult, resolvedResult] = await Promise.all([
+    db
+      .select({
+        day:
+          filter === "monthly"
+            ? sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
+            : sql<string>`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
+        count: count(ticketTable.id),
+      })
+      .from(ticketTable)
+      .where(and(eq(ticketTable.companyId, companyId), dateFilter))
+      .groupBy(
         filter === "monthly"
-          ? sql<string>`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
-          : sql<string>`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
-      count: count(ticketTable.id),
-    })
-    .from(ticketTable)
-    .where(and(eq(ticketTable.companyId, companyId), dateFilter))
-    .groupBy(
-      filter === "monthly"
-        ? sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
-        : sql`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
-    );
-
-  const resolvedResult = await db
-    .select({
-      day:
-        filter === "monthly"
-          ? sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
-          : sql<string>`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
-      count: count(ticketTable.id),
-    })
-    .from(ticketTable)
-    .where(
-      and(
-        eq(ticketTable.companyId, companyId),
-        sql`${ticketTable.finishedAt} IS NOT NULL`,
-        resolvedDateFilter,
+          ? sql`DATE(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo')`
+          : sql`TO_CHAR(${ticketTable.createdAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
       ),
-    )
-    .groupBy(
-      filter === "monthly"
-        ? sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
-        : sql`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
-    );
+    db
+      .select({
+        day:
+          filter === "monthly"
+            ? sql<string>`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
+            : sql<string>`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
+        count: count(ticketTable.id),
+      })
+      .from(ticketTable)
+      .where(
+        and(
+          eq(ticketTable.companyId, companyId),
+          sql`${ticketTable.finishedAt} IS NOT NULL`,
+          resolvedDateFilter,
+        ),
+      )
+      .groupBy(
+        filter === "monthly"
+          ? sql`DATE(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo')`
+          : sql`TO_CHAR(${ticketTable.finishedAt} AT TIME ZONE 'America/Sao_Paulo','YYYY-MM')`,
+      ),
+  ]);
 
   const map = new Map<string, TimelineData>();
 
@@ -316,6 +282,23 @@ async function getResolutionTimeData(
   }));
 }
 
+async function getGlobalAvgResolutionTime(companyId: string): Promise<number> {
+  const [row] = await db
+    .select({
+      avgTime: sql<number>`COALESCE(AVG(EXTRACT(EPOCH FROM (${ticketTable.finishedAt} - ${ticketTable.createdAt})) / 3600), 0)`,
+    })
+    .from(ticketTable)
+    .where(
+      and(
+        eq(ticketTable.companyId, companyId),
+        eq(ticketTable.status, "DONE"),
+        sql`${ticketTable.finishedAt} IS NOT NULL`,
+      ),
+    );
+
+  return Math.round(Number(row?.avgTime ?? 0) * 100) / 100;
+}
+
 export const getCachedDashboardData = (
   companyId: string,
   timelineFilter: TimelineFilter = "monthly",
@@ -324,7 +307,7 @@ export const getCachedDashboardData = (
     async () => getDashboardData(companyId, timelineFilter),
     [`dashboard:${companyId}:${timelineFilter}`],
     {
-      tags: [`dashboard:${companyId}`],
-      revalidate: 3,
+      tags: [cacheTags.dashboard(companyId)],
+      revalidate: 120,
     },
   )();

@@ -5,7 +5,6 @@ export const inviteCollaboratorSchema = z.object({
   email: z.email("Email inválido"),
   sectorId: z.string().optional(),
   jobRoleId: z.string().min(1, "Selecione um cargo"),
-  companyId: z.string().min(1),
   roleId: z.string().min(1, "Selecione uma função"),
 });
 
