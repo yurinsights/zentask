@@ -14,7 +14,7 @@ O ZenTask é um sistema de chamados internos para equipes de TI, manutenção e 
 Você precisa de **Node.js 22**, **pnpm** e um **PostgreSQL de desenvolvimento com TLS**.
 
 ```bash
-git clone --branch dev https://github.com/yurizzxz/zentask.git
+git clone --branch dev https://github.com/yurinsights/zentask.git
 cd zentask
 pnpm install --frozen-lockfile
 ```
