@@ -44,17 +44,17 @@ const STATUS_META: Record<
   OPEN: {
     label: "Em aberto",
     icon: CircleDashed,
-    iconClass: "text-amber-500",
+    iconClass: "text-warning",
   },
   IN_PROGRESS: {
     label: "Em andamento",
     icon: Clock,
-    iconClass: "text-blue-500",
+    iconClass: "text-primary",
   },
   DONE: {
     label: "Finalizado",
     icon: CheckCircle2,
-    iconClass: "text-emerald-500",
+    iconClass: "text-success",
   },
 };
 
@@ -62,12 +62,12 @@ const PRIORITY_META: Record<string, { label: string; className: string }> = {
   high: {
     label: "Alta",
     className:
-      "bg-red-500/10 text-red-600 border-red-500/20 dark:text-red-400",
+      "bg-destructive/10 text-destructive border-destructive/20",
   },
   medium: {
     label: "Média",
     className:
-      "bg-amber-500/10 text-amber-600 border-amber-500/20 dark:text-amber-400",
+      "bg-warning/10 text-warning border-warning/20",
   },
   low: {
     label: "Baixa",

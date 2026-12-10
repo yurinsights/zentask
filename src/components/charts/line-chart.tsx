@@ -18,6 +18,7 @@ interface LineChartProps {
   data: LineChartData[];
   title?: string;
   description?: string;
+  className?: string;
   dataKeys: {
     key: string;
     label: string;
@@ -29,6 +30,7 @@ export function CustomLineChart({
   data,
   title,
   description,
+  className,
   dataKeys,
 }: LineChartProps) {
   const chartConfig = Object.fromEntries(
@@ -53,7 +55,7 @@ export function CustomLineChart({
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
       )}
 
-      <ChartContainer config={chartConfig} className="h-64 w-full">
+      <ChartContainer config={chartConfig} className={className ?? "h-64 w-full"}>
         <LineChart
           accessibilityLayer
           data={data}

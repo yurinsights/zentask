@@ -18,6 +18,7 @@ interface PieChartProps {
   data: PieChartData[];
   title?: string;
   description?: string;
+  className?: string;
   dataKeys: {
     key: string;
     label: string;
@@ -38,7 +39,7 @@ const translateLabel = (label: string): string => {
   return translations[label] || label;
 };
 
-export function CustomPieChart({ data, title, dataKeys }: PieChartProps) {
+export function CustomPieChart({ data, title, className, dataKeys }: PieChartProps) {
   const chartConfig = Object.fromEntries(
     data.map((item, index) => [
       item.name,
@@ -57,7 +58,7 @@ export function CustomPieChart({ data, title, dataKeys }: PieChartProps) {
         </div>
       )}
 
-      <div className="h-52 w-full">
+      <div className={className ?? "h-52 w-full"}>
         <ChartContainer config={chartConfig} className="h-full w-full">
           <ResponsiveContainer width="100%" height="100%">
             <PieChart>

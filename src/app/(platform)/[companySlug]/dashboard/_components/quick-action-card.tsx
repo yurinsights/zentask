@@ -17,14 +17,14 @@ export function QuickActionCard({
   return (
     <Link
       href={href}
-      className="group flex items-center justify-between gap-2.5 rounded-lg border border-border/60 bg-card px-3.5 py-2.5 transition-[background-color,border-color,transform] duration-150 hover:border-border hover:bg-accent/40 active:scale-[0.98]"
+      className="group flex items-center justify-between gap-3 rounded-xl border border-border/60 bg-background/60 px-3 py-2.5 transition-[background-color,border-color,transform] duration-150 ease-[var(--ease-out)] hover:border-border hover:bg-accent/50 active:scale-[0.98]"
     >
       <div className="flex min-w-0 items-center gap-2.5">
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border/60 bg-muted/50 text-muted-foreground transition-colors duration-150 group-hover:border-primary/30 group-hover:bg-primary/10 group-hover:text-primary">
-          <Icon className="h-3.5 w-3.5" />
+        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-border/60 bg-muted/50 text-muted-foreground transition-[color,background-color,border-color] duration-150 group-hover:border-primary/40 group-hover:bg-primary/10 group-hover:text-primary">
+          <Icon className="h-4 w-4" />
         </span>
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-foreground">
+          <p className="truncate text-sm font-medium tracking-tight text-foreground">
             {title}
           </p>
           {description && (

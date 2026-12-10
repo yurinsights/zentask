@@ -1,6 +1,6 @@
 export function HeadingTitle({ children }: { children: React.ReactNode }) {
   return (
-    <h1 className="text-2xl font-semibold tracking-tight text-balance">
+    <h1 className="text-2xl font-semibold tracking-[-0.025em] text-balance sm:text-[28px] sm:leading-tight">
       {children}
     </h1>
   );

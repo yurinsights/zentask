@@ -18,6 +18,7 @@ interface BarChartProps {
   data: BarChartData[];
   title?: string;
   description?: string;
+  className?: string;
   dataKeys: {
     key: string;
     label: string;
@@ -29,6 +30,7 @@ export function CustomBarChart({
   data,
   title,
   description,
+  className,
   dataKeys,
 }: BarChartProps) {
   const chartConfig = Object.fromEntries(
@@ -51,7 +53,7 @@ export function CustomBarChart({
       {description && (
         <p className="text-sm text-muted-foreground mb-4">{description}</p>
       )}
-      <ChartContainer className="h-64 w-full" config={chartConfig}>
+      <ChartContainer className={className ?? "h-64 w-full"} config={chartConfig}>
         <BarChart
           accessibilityLayer
           data={data}
