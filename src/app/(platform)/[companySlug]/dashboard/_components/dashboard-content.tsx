@@ -250,7 +250,7 @@ export async function DashboardContent({
         <Card className="gap-0 rounded-2xl border-border/60 bg-card/90 py-0 lg:col-span-6">
           <CardHeader className="flex flex-row items-start justify-between gap-4 px-5 pt-4 pb-2">
             <div className="space-y-0.5">
-              <CardTitle className="text-base font-semibold tracking-tight">
+              <CardTitle className="font-display text-lg font-semibold tracking-tight">
                 Evolução de chamados
               </CardTitle>
               <CardDescription className="text-xs">
@@ -284,7 +284,7 @@ export async function DashboardContent({
 
         <Card className="gap-0 rounded-2xl border-border/60 bg-card/90 py-0 lg:col-span-6">
           <CardHeader className="gap-0.5 px-5 pt-4 pb-2">
-            <CardTitle className="text-base font-semibold tracking-tight">
+            <CardTitle className="font-display text-lg font-semibold tracking-tight">
               Chamados por setor
             </CardTitle>
             <CardDescription className="text-xs">
@@ -318,7 +318,7 @@ export async function DashboardContent({
       >
         <Card className="gap-3 rounded-2xl border-border/60 bg-card/90 p-4 lg:col-span-4">
           <div className="flex items-center justify-between px-1">
-            <h2 className="text-base font-semibold tracking-tight text-foreground">
+            <h2 className="font-display text-lg font-semibold tracking-tight text-foreground">
               Acesso rápido
             </h2>
             <span className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
@@ -355,7 +355,7 @@ export async function DashboardContent({
 
         <Card className="gap-0 rounded-2xl border-border/60 bg-card/90 py-0 lg:col-span-4">
           <CardHeader className="gap-0.5 px-5 pt-4 pb-2">
-            <CardTitle className="text-base font-semibold tracking-tight">
+            <CardTitle className="font-display text-lg font-semibold tracking-tight">
               Status dos chamados
             </CardTitle>
             <CardDescription className="text-xs">
@@ -379,7 +379,7 @@ export async function DashboardContent({
 
         <Card className="gap-0 rounded-2xl border-border/60 bg-card/90 py-0 lg:col-span-4">
           <CardHeader className="gap-0.5 px-5 pt-4 pb-2">
-            <CardTitle className="text-base font-semibold tracking-tight">
+            <CardTitle className="font-display text-lg font-semibold tracking-tight">
               Prioridades
             </CardTitle>
             <CardDescription className="text-xs">

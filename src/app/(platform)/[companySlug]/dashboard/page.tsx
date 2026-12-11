@@ -42,7 +42,7 @@ async function DashboardPageContent({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div className="space-y-0.5">
           <HeadingTitle>Dashboard</HeadingTitle>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-xs leading-snug text-muted-foreground sm:text-[13px]">
             Visão geral de chamados, resolução e carga por setor
           </p>
         </div>
