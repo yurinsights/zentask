@@ -1,21 +1,18 @@
-import { Metadata } from "next"
-import { ReactNode } from "react"
+import type { Metadata, Viewport } from "next";
+import type { ReactNode } from "react";
+
+const title = "ZenTask — Gestão de chamados internos open source";
+const description =
+  "O ZenTask é um sistema open source para organizar chamados de TI, manutenção e suporte, definir prioridades e acompanhar o tempo de resolução.";
 
 export const metadata: Metadata = {
-  title: "Sistema de Chamados para Gestão de TI e Manutenção | Zentask",
-  description: "Sistema completo de gestão de chamados internos para empresas. Centralize solicitações de TI, manutenção predial e suporte em uma plataforma intuitiva e eficiente.",
-  keywords: ["chamados internos", "gestão de TI", "manutenção predial", "sistema de tickets", "suporte empresarial", "zentask"],
-  openGraph: {
-    title: "Zentask | Sistema de Chamados Interno para Gestão de TI e Manutenção",
-    description: "Centralize e otimize a gestão de chamados da sua empresa",
-    type: "website",
-  },
-}
+  title: { absolute: title },
+  description,
+  icons: { icon: "/icon-logo.png" },
+  openGraph: { title, description, type: "website", locale: "pt_BR" },
+};
+export const viewport: Viewport = { themeColor: "#0c98ff" };
 
-export default function MarketingLayout({
-  children,
-}: {
-  children: ReactNode
-}) {
-  return children
+export default function MarketingLayout({ children }: { children: ReactNode }) {
+  return children;
 }

@@ -1,128 +1,215 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
-import { 
-  Ticket, 
-  Users, 
-  BarChart3, 
-  Bell, 
-  Zap, 
-  Shield,
-  Clock,
-  MessageSquare,
-  TrendingUp,
-  Monitor,
-  Wrench,
-  Settings
-} from "lucide-react"
-
-const features = [
-  {
-    icon: Ticket,
-    title: "Chamados de TI",
-    description: "Gerencie solicitações de suporte técnico, problemas de hardware e software de forma organizada.",
-    badge: "Essencial",
-    badgeVariant: "default" as const
-  },
-  {
-    icon: Wrench,
-    title: "Manutenção Predial",
-    description: "Controle solicitações de manutenção, reparos e serviços prediais com acompanhamento completo.",
-    badge: "Popular",
-    badgeVariant: "secondary" as const
-  },
-  {
-    icon: Monitor,
-    title: "Suporte a Sistemas",
-    description: "Centralize chamados sobre sistemas internos, ERPs e aplicações corporativas.",
-    badge: "Essencial",
-    badgeVariant: "default" as const
-  },
-  {
-    icon: Users,
-    title: "Gestão de Equipes",
-    description: "Distribua chamados entre equipes especializadas e acompanhe a performance de cada time.",
-    badge: "Pro",
-    badgeVariant: "outline" as const
-  },
-  {
-    icon: BarChart3,
-    title: "Relatórios Detalhados",
-    description: "Análise completa de tempo de resposta, volume de chamados e eficiência das equipes.",
-    badge: "Pro",
-    badgeVariant: "outline" as const
-  },
-  {
-    icon: Zap,
-    title: "Automação de Fluxos",
-    description: "Crie regras automáticas para categorizar, priorizar e distribuir chamados.",
-    badge: "Pro",
-    badgeVariant: "outline" as const
-  }
-]
-
-const stats = [
-  { icon: Clock, label: "Tempo Médio de Resolução", value: "4.2h", improvement: "-35%" },
-  { icon: MessageSquare, label: "Chamados Processados/mês", value: "2.5K+", improvement: "+200%" },
-  { icon: TrendingUp, label: "Eficiência Operacional", value: "88%", improvement: "+30%" }
-]
+import { Icon } from "./icons";
+import { repositoryUrl } from "./navigation";
+import { Preview } from "./preview";
 
 export function FeaturesSection() {
   return (
-    <section id="features" className="py-20 lg:py-32 bg-muted/30">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-16">
-          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4">
-            Tudo que sua Empresa Precisa para
-            <span className="text-primary"> Gerenciar Chamados</span>
-          </h2>
-          <p className="text-xl text-muted-foreground max-w-2xl mx-auto">
-            Sistema completo para TI, manutenção e suporte interno. 
-            Controle total sobre todas as solicitações da sua empresa.
+    <section
+      className="features wrap"
+      id="funcionalidades"
+      aria-labelledby="features-title"
+    >
+      <div className="center" data-reveal="">
+        <span className="label">Funcionalidades</span>
+        <h2 id="features-title">Da solicitação à análise</h2>
+      </div>
+      <div className="cards" data-reveal="">
+        <article className="card">
+          <span className="mark">
+            <Icon name="ticket" />
+          </span>
+          <h3>Chamados</h3>
+          <p>
+            Organize os chamados por setor e prioridade. Acompanhe o andamento
+            em lista ou no quadro Kanban.
           </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-16">
-          {features.map((feature, index) => (
-            <Card key={index} className="relative overflow-hidden hover:shadow-lg transition-shadow">
-              <CardHeader>
-                <div className="flex items-center justify-between mb-2">
-                  <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center">
-                    <feature.icon className="w-6 h-6 text-primary" />
-                  </div>
-                  <Badge variant={feature.badgeVariant}>{feature.badge}</Badge>
-                </div>
-                <CardTitle className="text-lg">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-base leading-relaxed">
-                  {feature.description}
-                </CardDescription>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
-
-        <div className="bg-card rounded-2xl p-8 border">
-          <div className="text-center mb-8">
-            <h3 className="text-2xl font-bold mb-2">Resultados Comprovados</h3>
-            <p className="text-muted-foreground">
-              Empresas que usam Zentask otimizam suas operações internas
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {stats.map((stat, index) => (
-              <div key={index} className="text-center">
-                <div className="w-12 h-12 bg-primary/10 rounded-lg flex items-center justify-center mx-auto mb-4">
-                  <stat.icon className="w-6 h-6 text-primary" />
-                </div>
-                <div className="text-3xl font-bold mb-1">{stat.value}</div>
-                <div className="text-sm text-muted-foreground mb-2">{stat.label}</div>
-                <div className="text-sm font-medium text-green-600">{stat.improvement}</div>
-              </div>
-            ))}
-          </div>
-        </div>
+        </article>
+        <article className="card">
+          <span className="mark">
+            <Icon name="grid" />
+          </span>
+          <h3>Dashboard</h3>
+          <p>
+            Compare o volume de chamados, o tempo de resolução e a carga por
+            setor nas visões mensal e anual.
+          </p>
+        </article>
+        <article className="card">
+          <span className="mark">
+            <Icon name="chart" />
+          </span>
+          <h3>Relatórios</h3>
+          <p>
+            Analise o desempenho por técnico e veja há quanto tempo cada chamado
+            está pendente. Exporte o resumo em CSV.
+          </p>
+        </article>
+        <article className="card">
+          <span className="mark">
+            <Icon name="building" />
+          </span>
+          <h3>Gestão da empresa</h3>
+          <p>
+            Cadastre setores e cargos, convide colaboradores por e‑mail e defina
+            papéis e permissões de acesso.
+          </p>
+        </article>
       </div>
     </section>
-  )
+  );
+}
+
+export function HowItWorksSection() {
+  return (
+    <section className="how" id="como-funciona" aria-labelledby="how-title">
+      <div className="wrap how-grid">
+        <div data-reveal="">
+          <span className="label">Como funciona</span>
+          <h2 id="how-title">O caminho de um chamado</h2>
+          <ol className="steps">
+            <li>
+              <h3>Abra um chamado</h3>
+              <p>
+                O colaborador escolhe o setor e define a prioridade da
+                solicitação como baixa, média ou alta.
+              </p>
+            </li>
+            <li>
+              <h3>Defina o responsável</h3>
+              <p>
+                A equipe escolhe quem vai atender o chamado e acompanha o
+                andamento pela lista ou pelo Kanban.
+              </p>
+            </li>
+            <li>
+              <h3>Acompanhe a resolução</h3>
+              <p>
+                Depois de concluir o chamado, a equipe pode analisar o tempo de
+                resolução nos relatórios.
+              </p>
+            </li>
+          </ol>
+        </div>
+        <figure className="kanban" data-reveal="">
+          <Preview view="kanban" />
+        </figure>
+      </div>
+    </section>
+  );
+}
+
+export function TeamsSection() {
+  return (
+    <section
+      className="audience wrap"
+      id="para-quem"
+      aria-labelledby="teams-title"
+    >
+      <div className="center" data-reveal="">
+        <span className="label">Equipes</span>
+        <h2 id="teams-title">Para quem é o ZenTask?</h2>
+      </div>
+      <div className="teams" data-reveal="">
+        <article>
+          <Icon name="monitor" />
+          <h3>TI</h3>
+          <p>
+            Organize pedidos de acesso e chamados de rede por prioridade e
+            acompanhe quem está cuidando de cada um.
+          </p>
+        </article>
+        <article>
+          <Icon name="tool" />
+          <h3>Manutenção</h3>
+          <p>
+            Distribua solicitações de reparo entre os técnicos e veja no quadro
+            quais ainda estão em andamento.
+          </p>
+        </article>
+        <article>
+          <Icon name="headset" />
+          <h3>Suporte</h3>
+          <p>
+            Acompanhe os pedidos dos colaboradores, identifique pendências
+            antigas e analise o tempo de resolução.
+          </p>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+export function FaqSection() {
+  return (
+    <section
+      className="wrap faq"
+      id="faq"
+      aria-labelledby="faq-title"
+      data-reveal=""
+    >
+      <div>
+        <span className="label">FAQ</span>
+        <h2 id="faq-title">Perguntas frequentes</h2>
+      </div>
+      <div>
+        <details>
+          <summary>
+            O ZenTask é open source?
+            <Icon name="plus" />
+          </summary>
+          <p>
+            Sim. O código-fonte está disponível no{" "}
+            <a className="source-link" href={repositoryUrl}>
+              GitHub
+            </a>
+            , onde você pode consultar as instruções de instalação, relatar
+            problemas e sugerir melhorias.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Cada empresa tem seu próprio espaço?
+            <Icon name="plus" />
+          </summary>
+          <p>
+            Sim. Cada empresa tem um espaço próprio, identificado por um nome
+            único na URL, chamado de <em>slug</em>. A numeração dos chamados
+            também é própria de cada empresa.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Quais são os status de um chamado?
+            <Icon name="plus" />
+          </summary>
+          <p>
+            Um chamado pode estar aberto, em andamento ou concluído. Você pode
+            acompanhar esses status em lista ou no quadro Kanban.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Como posso filtrar e exportar os relatórios?
+            <Icon name="plus" />
+          </summary>
+          <p>
+            Use os filtros de período, setor, prioridade e técnico para
+            selecionar os dados que deseja analisar. O resumo pode ser exportado
+            em CSV.
+          </p>
+        </details>
+        <details>
+          <summary>
+            Como gerenciar o acesso dos colaboradores?
+            <Icon name="plus" />
+          </summary>
+          <p>
+            Na gestão da empresa, você pode enviar convites por e‑mail, definir
+            papéis e permissões de acesso, editar os dados dos colaboradores e
+            desativar cadastros.
+          </p>
+        </details>
+      </div>
+    </section>
+  );
 }

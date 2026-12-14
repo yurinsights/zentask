@@ -1,63 +1,72 @@
-import { Button } from "@/components/ui/button";
-import { ArrowRight, CheckCircle, Zap, Shield } from "lucide-react";
+import { Icon } from "./icons";
+import { repositoryUrl } from "./navigation";
+import { AccessLink } from "./access-link";
+import { Preview } from "./preview";
 
 export function HeroSection() {
   return (
-    <section id="home" className="relative py-20 lg:py-32 overflow-hidden">
-      <div className="absolute inset-0 bg-linear-to-br from-primary/5 via-background to-secondary/5" />
-
-      <div className="container relative mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center max-w-4xl mx-auto">
-          {/* <Badge variant="secondary" className="mb-6">
-            <Zap className="w-3 h-3 mr-2" />
-            Sistema de Chamados Interno
-          </Badge> */}
-          {/* <div className="flex justify-center mb-8">
-            <Image
-              src={"/letter-logo.png"}
-              alt={"System logo"}
-              width={600}
-              height={600}
-              className="w-40"
+    <section className="hero center" aria-labelledby="hero-title">
+      <div className="sky"></div>
+      <div className="flight" aria-hidden="true">
+        <svg viewBox="0 0 1440 420">
+          <g>
+            <path
+              className="route"
+              d="M-130 226C-11 352 159 292 137 237C119 192 52 256 118 276C166 290 214 246 249 198"
             />
-          </div> */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight mb-6">
-            Centralize os
-            <span className="text-primary"> Chamados</span> da Sua Empresa
-          </h1>
-
-          <p className="text-xl text-muted-foreground mb-8 max-w-2xl mx-auto leading-relaxed">
-            Gerencie tickets de TI, manutenção e suporte em uma única
-            plataforma. Otimize processos, aumente a produtividade e tenha total
-            controle sobre as solicitações internas da sua equipe.
-          </p>
-
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-12">
-            <Button size="default" className="text-base px-8">
-              Começar Gratuitamente
-              <ArrowRight className="w-4 h-4 ml-2" />
-            </Button>
-            <Button variant="outline" size="default" className="text-base px-8">
-              Ver Demonstração
-            </Button>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-8 justify-center items-center text-sm text-muted-foreground">
-            <div className="flex items-center gap-2">
-              <CheckCircle className="w-4 h-4 text-green-500" />
-              <span>Setup em 2 minutos</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Shield className="w-4 h-4 text-blue-500" />
-              <span>Dados seguros no Brasil</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-orange-500" />
-              <span>Performance otimizada</span>
-            </div>
-          </div>
-        </div>
+            <use
+              className="paper"
+              href="#plane"
+              transform="translate(194 161) rotate(-12) scale(.6)"
+            />
+          </g>
+          <path
+            className="route"
+            d="M1470 387C1311 404 1144 321 1182 257C1214 202 1305 289 1231 300C1166 310 1136 219 1203 146"
+          />
+          <use
+            className="paper"
+            href="#plane"
+            transform="translate(1160 78) rotate(-5) scale(.82)"
+          />
+        </svg>
       </div>
+      <div className="intro">
+        <h1 id="hero-title">
+          Chamados internos <span>sob controle.</span>
+        </h1>
+        <p className="lead">
+          O ZenTask é um sistema gratuito e{" "}
+          <a className="source-link" href={repositoryUrl}>
+            open source
+          </a>{" "}
+          para equipes de TI, manutenção e suporte acompanharem chamados até a
+          resolução — sem mensalidade e sem limite de usuários.
+        </p>
+        <div className="actions">
+          <AccessLink />
+          <a className="zen-action how-link" href="#como-funciona">
+            Como funciona <Icon name="down" />
+          </a>
+        </div>
+        <svg className="mobile-flight" viewBox="0 0 390 82" aria-hidden="true">
+          <path
+            className="route"
+            style={{ strokeWidth: 1.25, strokeDasharray: "5 6" }}
+            d="M69 83C108 30 201 25 191 57C182 83 143 55 169 43C197 30 239 81 284 45"
+          />
+          <use
+            className="paper"
+            href="#plane"
+            transform="translate(261 21) rotate(-7) scale(.39)"
+          />
+        </svg>
+      </div>
+      <figure className="frame">
+        <div className="browser">
+          <Preview view="dashboard" />
+        </div>
+      </figure>
     </section>
   );
 }
