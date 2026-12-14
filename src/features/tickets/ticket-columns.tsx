@@ -5,7 +5,9 @@ import {
   TICKET_STATUS_LABELS,
   TICKET_PRIORITY_LABELS,
   STATUS_COLOR,
+  STATUS_BADGE_STYLE,
   PRIORITY_COLOR,
+  PRIORITY_BADGE_STYLE,
 } from "./labels";
 import { TicketDialog } from "./ticket-dialog";
 import { ServerUser } from "@/types/server-user";
@@ -17,7 +19,7 @@ export interface Technician {
 }
 
 function Dot({ color }: { color: string }) {
-  return <span className={`inline-block h-2.5 w-2.5 rounded-full ${color}`} />;
+  return <span className={`inline-block h-1.5 w-1.5 rounded-full ${color}`} />;
 }
 
 export function getTicketColumns(
@@ -28,6 +30,11 @@ export function getTicketColumns(
     {
       accessorKey: "ticketNumber",
       header: "N° do Ticket",
+      cell: ({ getValue }) => (
+        <span className="font-mono text-xs font-medium tabular-nums text-muted-foreground">
+          {getValue<string>() ?? "—"}
+        </span>
+      ),
     },
     {
       accessorKey: "title",
@@ -46,15 +53,19 @@ export function getTicketColumns(
       cell: ({ getValue }) => {
         const value = getValue<string>();
         const label = TICKET_STATUS_LABELS[value] ?? value;
-        const color = STATUS_COLOR[value] ?? "bg-gray-400";
+        const color = STATUS_COLOR[value] ?? "bg-muted-foreground";
+        const badgeStyle =
+          STATUS_BADGE_STYLE[value] ??
+          "border-border/70 bg-muted/50 text-muted-foreground";
 
         return (
-          <div className="flex items-center gap-2">
-            <Badge variant="outline">
-              <Dot color={color} />
-              {label}
-            </Badge>
-          </div>
+          <Badge
+            variant="outline"
+            className={`gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+          >
+            <Dot color={color} />
+            {label}
+          </Badge>
         );
       },
     },
@@ -64,15 +75,19 @@ export function getTicketColumns(
       cell: ({ getValue }) => {
         const value = getValue<string>();
         const label = TICKET_PRIORITY_LABELS[value] ?? value;
-        const color = PRIORITY_COLOR[value] ?? "bg-gray-400";
+        const color = PRIORITY_COLOR[value] ?? "bg-muted-foreground";
+        const badgeStyle =
+          PRIORITY_BADGE_STYLE[value] ??
+          "border-border/70 bg-muted/50 text-muted-foreground";
 
         return (
-          <div className="flex items-center gap-2">
-            <Badge variant="outline">
-              <Dot color={color} />
-              {label}
-            </Badge>
-          </div>
+          <Badge
+            variant="outline"
+            className={`gap-1.5 rounded-md px-2 py-0.5 text-[11px] font-medium ${badgeStyle}`}
+          >
+            <Dot color={color} />
+            {label}
+          </Badge>
         );
       },
     },

@@ -47,51 +47,77 @@ export function DataTable<TData>({
     },
   });
 
-  return (
-    <div className="space-y-4">
-      <div className="overflow-hidden rounded-lg border">
-        <Table>
-          <TableHeader className="bg-card">
-            {table.getHeaderGroups().map((group) => (
-              <TableRow key={group.id}>
-                {group.headers.map((header, index) => {
-                  const isLast = rightColumn && index === group.headers.length - 1;
-                  return (
-                    <TableHead key={header.id} className={cn(isLast && "text-right")}>
-                      {flexRender(header.column.columnDef.header, header.getContext())}
-                    </TableHead>
-                  );
-                })}
-              </TableRow>
-            ))}
-          </TableHeader>
+  const rows = table.getRowModel().rows;
 
-          <TableBody>
-            {table.getRowModel().rows.map((row) => (
+  return (
+    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/90">
+      <Table>
+        <TableHeader className="bg-muted/35">
+          {table.getHeaderGroups().map((group) => (
+            <TableRow
+              key={group.id}
+              className="border-border/60 hover:bg-transparent"
+            >
+              {group.headers.map((header, index) => {
+                const isLast = rightColumn && index === group.headers.length - 1;
+                return (
+                  <TableHead
+                    key={header.id}
+                    className={cn(isLast && "text-right")}
+                  >
+                    {flexRender(
+                      header.column.columnDef.header,
+                      header.getContext(),
+                    )}
+                  </TableHead>
+                );
+              })}
+            </TableRow>
+          ))}
+        </TableHeader>
+
+        <TableBody>
+          {rows.length > 0 ? (
+            rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getVisibleCells().map((cell, index) => {
-                  const isLast = rightColumn && index === row.getVisibleCells().length - 1;
+                  const isLast =
+                    rightColumn && index === row.getVisibleCells().length - 1;
                   return (
                     <TableCell
                       key={cell.id}
-                      className={cn("h-13", isLast && "text-right")}
+                      className={cn("h-10", isLast && "text-right")}
                     >
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      {flexRender(
+                        cell.column.columnDef.cell,
+                        cell.getContext(),
+                      )}
                     </TableCell>
                   );
                 })}
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </div>
+            ))
+          ) : (
+            <TableRow className="hover:bg-transparent">
+              <TableCell
+                colSpan={columns.length}
+                className="h-28 text-center text-xs text-muted-foreground"
+              >
+                Nenhum registro encontrado.
+              </TableCell>
+            </TableRow>
+          )}
+        </TableBody>
+      </Table>
 
-      <DataTablePagination
-        currentPage={currentPage}
-        pageCount={pageCount}
-        total={total}
-        pageSize={pageSize}
-      />
+      <div className="border-t border-border/50 bg-muted/20 px-4 py-2.5">
+        <DataTablePagination
+          currentPage={currentPage}
+          pageCount={pageCount}
+          total={total}
+          pageSize={pageSize}
+        />
+      </div>
     </div>
   );
 }
