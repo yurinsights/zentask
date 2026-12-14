@@ -1,4 +1,4 @@
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
@@ -24,24 +24,28 @@ async function SectorManagementPageContent() {
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <HeadingTitle>Setores</HeadingTitle>
-          <h2 className="text-md text-muted-foreground">
-            Veja todos os setores da empresa
-          </h2>
-        </div>{" "}
-        <Button size={"default"} asChild>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Gestão</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Setores</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Gerencie os setores e áreas operacionais da empresa
+            </p>
+          </div>
+        </div>
+        <Button size="sm" asChild className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium">
           <Link
             href={companyPath(
               manager.company.slug,
               "/management/sectors/create",
             )}
           >
-            Adicionar Setor <Plus />
+            <Plus className="h-3.5 w-3.5" />
+            Adicionar setor
           </Link>
         </Button>
-      </div>
+      </header>
 
       <Suspense fallback={<Fallback />}>
         <SectorsContent manager={manager} />

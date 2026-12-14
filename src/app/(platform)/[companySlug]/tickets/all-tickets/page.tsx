@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { requireServerUser } from "@/helpers/server/user/require-server-user";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
@@ -35,19 +35,23 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
 
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <HeadingTitle>Chamados</HeadingTitle>
-          <h2 className="text-md text-muted-foreground">
-            Veja todos os chamados da empresa
-          </h2>
-        </div>{" "}
-        <Button size={"default"} asChild>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Chamados</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Chamados</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Veja e gerencie todos os chamados da empresa
+            </p>
+          </div>
+        </div>
+        <Button size="sm" asChild className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium">
           <Link href={companyPath(manager.company.slug, "/tickets/new")}>
-            Criar Chamado <Plus />
+            <Plus className="h-3.5 w-3.5" />
+            Criar chamado
           </Link>
         </Button>
-      </div>
+      </header>
 
       <Suspense fallback={<Fallback />}>
         <TicketsContent

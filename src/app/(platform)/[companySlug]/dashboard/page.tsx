@@ -3,11 +3,10 @@ import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { DashboardContent } from "./_components/dashboard-content";
-import { Fallback } from "@/components/common/fallback";
-import { HeadingTitle } from "@/components/ui/texts";
+import { DashboardSkeleton } from "./_components/dashboard-skeleton";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
-import { cn } from "@/lib/utils";
 import { companyPath } from "@/utils/company-path";
 
 type Params = Promise<{ companySlug: string }>;
@@ -20,7 +19,7 @@ export default function DashboardPage({
   searchParams: Promise<{ filter?: TimelineFilter }>;
 }) {
   return (
-    <Suspense fallback={<Fallback />}>
+    <Suspense fallback={<DashboardSkeleton />}>
       <DashboardPageContent params={params} searchParams={searchParams} />
     </Suspense>
   );
@@ -38,51 +37,43 @@ async function DashboardPageContent({
   const { filter = "monthly" } = await searchParams;
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="space-y-0.5">
-          <HeadingTitle>Dashboard</HeadingTitle>
-          <p className="text-xs leading-snug text-muted-foreground sm:text-[13px]">
-            Visão geral de chamados, resolução e carga por setor
-          </p>
+    <div className="space-y-6">
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Visão geral</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Dashboard</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Acompanhamento de chamados, taxa de resolução e carga por setor
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2.5">
-          {/* Segmented Period Filter */}
-          <div
-            className="inline-flex items-center gap-0.5 rounded-lg border border-border/60 bg-muted/50 p-0.5"
-            role="group"
+        <div className="flex flex-wrap items-center gap-2.5">
+          <nav
+            className="inline-flex items-center gap-1 rounded-xl border border-border/90 bg-muted/75 p-0.75"
             aria-label="Período da linha do tempo"
           >
-            <Link
-              href={companyPath(user.company.slug, "/dashboard?filter=monthly")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs transition-[color,background-color] duration-150",
-                filter === "monthly"
-                  ? "bg-background font-medium text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Mensal
-            </Link>
-            <Link
-              href={companyPath(user.company.slug, "/dashboard?filter=yearly")}
-              className={cn(
-                "rounded-md px-2.5 py-1 text-xs transition-[color,background-color] duration-150",
-                filter === "yearly"
-                  ? "bg-background font-medium text-foreground shadow-xs"
-                  : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              Anual
-            </Link>
-          </div>
+            {(["monthly", "yearly"] as const).map((period) => (
+              <Link
+                key={period}
+                className="inline-flex min-h-7.5 items-center justify-center rounded-[9px] border border-transparent px-3 text-xs font-semibold tracking-tight text-muted-foreground transition-[background-color,color,border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border/85 aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-xs"
+                aria-current={filter === period ? "page" : undefined}
+                href={companyPath(
+                  user.company.slug,
+                  `/dashboard?filter=${period}`,
+                )}
+              >
+                {period === "monthly" ? "Mensal" : "Anual"}
+              </Link>
+            ))}
+          </nav>
 
           <Button
             asChild
             variant="outline"
             size="sm"
-            className="h-8 gap-1 border-border/70 text-xs font-medium transition-[background-color,transform] duration-150 active:scale-[0.97]"
+            className="h-9 gap-1.5 rounded-xl px-3.5 text-xs"
           >
             <Link href={companyPath(user.company.slug, "/reports")}>
               Relatórios
@@ -90,9 +81,9 @@ async function DashboardPageContent({
             </Link>
           </Button>
         </div>
-      </div>
+      </header>
 
-      <Suspense fallback={<Fallback />}>
+      <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent
           companyId={user.companyId}
           companySlug={user.company.slug}

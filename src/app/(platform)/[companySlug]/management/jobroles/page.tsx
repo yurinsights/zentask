@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { requirePermission } from "@/helpers/server/user/require-permission";
 import { companyPath } from "@/utils/company-path";
 import { Fallback } from "@/components/common/fallback";
@@ -24,24 +24,28 @@ async function JobRoleManagementPageContent() {
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <HeadingTitle>Cargos</HeadingTitle>
-          <h2 className="text-md text-muted-foreground">
-            Veja todos os cargos da empresa
-          </h2>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Gestão</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Cargos</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Gerencie os cargos e funções da empresa
+            </p>
+          </div>
         </div>
-        <Button asChild size={"default"}>
+        <Button asChild size="sm" className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium">
           <Link
             href={companyPath(
               manager.company.slug,
               "/management/jobroles/create",
             )}
           >
-            Adicionar novo cargo <Plus />
+            <Plus className="h-3.5 w-3.5" />
+            Adicionar cargo
           </Link>
         </Button>
-      </div>
+      </header>
 
       <Suspense fallback={<Fallback />}>
         <JobRolesContent manager={manager} />

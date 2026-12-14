@@ -4,7 +4,7 @@ import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
 import { getSectors } from "@/helpers/services/get-sectors";
 import { Metadata } from "next";
 import { InviteCollaboratorForm } from "../_components/invite-form";
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
@@ -28,17 +28,20 @@ async function CreateCollaboratorPageContent() {
   const sectors = await getSectors();
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <HeadingTitle>Adicionar Colaborador</HeadingTitle>
-          <h2 className="text-md text-muted-foreground">
-            Adicione um colaborador à empresa {manager.company.name}
-          </h2>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Gestão</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Adicionar Colaborador</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Adicione um colaborador à empresa {manager.company.name}
+            </p>
+          </div>
         </div>
-        <Button asChild>
+        <Button asChild variant="outline" size="sm" className="h-9 rounded-xl px-3.5 text-xs">
           <Link href={companyPath(manager.company.slug, "/management/collaborators")}>Voltar</Link>
         </Button>
-      </div>
+      </header>
       <InviteCollaboratorForm
         roles={roles}
         jobRoles={jobRoles}

@@ -8,8 +8,14 @@ export default function NewTicketActions() {
   const router = useRouter();
 
   return (
-    <Button size="default" onClick={() => router.back()}>
-      Voltar <LogOut />
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="h-9 rounded-xl px-3.5 text-xs"
+      onClick={() => router.back()}
+    >
+      Voltar <LogOut className="h-3.5 w-3.5" />
     </Button>
   );
 }

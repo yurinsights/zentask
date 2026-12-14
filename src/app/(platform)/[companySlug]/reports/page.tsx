@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import ReportsContent from "./_components/reports-content";
 import { Fallback } from "@/components/common/fallback";
 import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
@@ -68,12 +68,15 @@ async function ReportsPageContent({
 
   return (
     <div className="space-y-6">
-      <div>
-        <HeadingTitle>Relatórios</HeadingTitle>
-        <p className="text-muted-foreground">
-          Análise histórica, performance da equipe e gargalos de SLA
-        </p>
-      </div>
+      <header className="space-y-1.5 border-b border-border/70 pb-5">
+        <PageEyebrow>Análises</PageEyebrow>
+        <div className="space-y-1">
+          <HeadingTitle>Relatórios</HeadingTitle>
+          <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+            Análise histórica, performance da equipe e gargalos de SLA
+          </p>
+        </div>
+      </header>
 
       <Suspense fallback={<Fallback />}>
         <ReportsContent

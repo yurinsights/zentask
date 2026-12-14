@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
-import { HeadingTitle } from "@/components/ui/texts";
+import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Metadata } from "next";
 import NewTicketActions from "./_components/actions";
 import { NewTicketForm } from "./_components/form";
@@ -34,12 +34,18 @@ async function NewTicketPageContent() {
   });
   return (
     <div className="space-y-6">
-      <div className="flex justify-between items-center">
-        <div className="space-y-1">
-          <HeadingTitle>Criar Chamado</HeadingTitle>
+      <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
+        <div className="space-y-1.5">
+          <PageEyebrow>Chamados</PageEyebrow>
+          <div className="space-y-1">
+            <HeadingTitle>Criar Chamado</HeadingTitle>
+            <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
+              Registre uma nova solicitação para atendimento por setor
+            </p>
+          </div>
         </div>
         <NewTicketActions />
-      </div>
+      </header>
       <NewTicketForm companySlug={user.company.slug} sectors={sectors} />
     </div>
   );

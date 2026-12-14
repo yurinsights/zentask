@@ -61,17 +61,15 @@ const STATUS_META: Record<
 const PRIORITY_META: Record<string, { label: string; className: string }> = {
   high: {
     label: "Alta",
-    className:
-      "bg-destructive/10 text-destructive border-destructive/20",
+    className: "bg-destructive/10 text-foreground border-destructive/30",
   },
   medium: {
     label: "Média",
-    className:
-      "bg-warning/10 text-warning border-warning/20",
+    className: "bg-warning/10 text-foreground border-warning/30",
   },
   low: {
     label: "Baixa",
-    className: "bg-muted text-muted-foreground border-border/60",
+    className: "bg-muted text-muted-foreground border-border/70",
   },
 };
 
@@ -100,10 +98,10 @@ export function TicketsCard({
   return (
     <section
       aria-label={meta.label}
-      className="flex min-h-[420px] flex-col gap-2.5 rounded-xl border border-border/60 bg-muted/35 p-2.5"
+      className="flex min-h-[380px] flex-col gap-2.5 rounded-[20px] border border-border/80 bg-muted/35 p-3.5 md:max-h-[calc(100dvh-13rem)]"
     >
       {/* Clean Linear-style Column Header */}
-      <header className="flex items-center justify-between px-1.5 py-1">
+      <header className="flex shrink-0 items-center justify-between px-1.5 py-1">
         <div className="flex items-center gap-2">
           <StatusIcon className={cn("h-4 w-4 shrink-0", meta.iconClass)} />
           <h2 className="text-sm font-medium tracking-tight text-foreground">
@@ -116,7 +114,7 @@ export function TicketsCard({
       </header>
 
       {/* Tickets Stack */}
-      <div className="flex flex-1 flex-col gap-2">
+      <div className="flex flex-1 flex-col gap-2 md:overflow-y-auto md:pr-0.5">
         {tickets.length > 0 ? (
           tickets.map((ticket) => {
             const priorityKey = ticket.priority?.toLowerCase() ?? "";
@@ -125,7 +123,7 @@ export function TicketsCard({
             return (
               <Dialog key={ticket.id}>
                 <DialogTrigger asChild>
-                  <article className="group flex flex-col gap-2.5 rounded-lg border border-border/60 bg-card p-3.5 text-left transition-[border-color,background-color,transform] duration-150 hover:border-border hover:bg-accent/25 active:scale-[0.99] cursor-pointer">
+                  <article className="group flex flex-col gap-2.5 rounded-xl border border-border/80 bg-card p-3.5 text-left shadow-2xs transition-[border-color,background-color] duration-150 hover:border-primary/35 hover:bg-card active:scale-[0.99] cursor-pointer">
                     {/* Top row: ticket number + priority + actions */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5">

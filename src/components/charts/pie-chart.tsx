@@ -19,6 +19,7 @@ interface PieChartProps {
   title?: string;
   description?: string;
   className?: string;
+  colorMap?: Record<string, string>;
   dataKeys: {
     key: string;
     label: string;
@@ -29,7 +30,7 @@ const translateLabel = (label: string): string => {
   const translations: Record<string, string> = {
     "OPEN": "Abertos",
     "DONE": "Concluídos", 
-    "IN_PROGRESS": "Em Andamento",
+    "IN_PROGRESS": "Em andamento",
     "low": "Baixa",
     "medium": "Média",
     "high": "Alta",
@@ -39,13 +40,22 @@ const translateLabel = (label: string): string => {
   return translations[label] || label;
 };
 
-export function CustomPieChart({ data, title, className, dataKeys }: PieChartProps) {
+export function CustomPieChart({
+  data,
+  title,
+  className,
+  colorMap,
+  dataKeys,
+}: PieChartProps) {
+  const getColor = (name: string, index: number) =>
+    colorMap?.[name] ?? `var(--chart-${index + 1})`;
+
   const chartConfig = Object.fromEntries(
     data.map((item, index) => [
       item.name,
       {
         label: translateLabel(item.name),
-        color: `var(--chart-${index + 1})`,
+        color: getColor(item.name, index),
       },
     ]),
   ) satisfies ChartConfig;
@@ -76,8 +86,8 @@ export function CustomPieChart({ data, title, className, dataKeys }: PieChartPro
                   cornerRadius={4}
                   stroke="none"
                 >
-                  {data.map((_, index) => (
-                    <Cell key={index} fill={`var(--chart-${index + 1})`} />
+                  {data.map((item, index) => (
+                    <Cell key={item.name} fill={getColor(item.name, index)} />
                   ))}
                 </Pie>
               ))}
@@ -92,7 +102,7 @@ export function CustomPieChart({ data, title, className, dataKeys }: PieChartPro
             <div key={item.name} className="flex items-center gap-1.5">
               <span
                 className="h-2 w-2 shrink-0 rounded-full"
-                style={{ backgroundColor: `var(--chart-${index + 1})` }}
+                style={{ backgroundColor: getColor(item.name, index) }}
               />
               <span className="text-muted-foreground">
                 {translateLabel(item.name)}
