@@ -2,7 +2,10 @@ import { NavItem } from "@/types/navigation";
 import {
   LayoutDashboard,
   Ticket,
+  Kanban,
   Building2,
+  Users,
+  Briefcase,
   BarChart3,
   Settings,
 } from "lucide-react";
@@ -22,11 +25,13 @@ export const navMain: NavItem[] = [
       {
         title: "Todos os chamados",
         url: "/tickets/all-tickets",
+        icon: Ticket,
         permissions: ["ticket:assign"],
       },
       {
         title: "Painel de chamados",
         url: "/tickets/board",
+        icon: Kanban,
         permissions: ["ticket:kanban:view"],
       },
     ],
@@ -39,15 +44,18 @@ export const navMain: NavItem[] = [
       {
         title: "Colaboradores",
         url: "/management/collaborators",
+        icon: Users,
         permissions: ["user:manage"],
       },
       {
         title: "Setores",
         url: "/management/sectors",
+        icon: Building2,
       },
       {
         title: "Cargos",
         url: "/management/jobroles",
+        icon: Briefcase,
       },
     ],
   },
