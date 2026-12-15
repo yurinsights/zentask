@@ -1,13 +1,14 @@
 "use client";
 
-import { useState } from "react";
+import { runMutation } from "@/utils/mutation";
+
+import { useState, useTransition } from "react";
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { useAction } from "next-safe-action/hooks";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -16,7 +17,6 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogCancel,
-  AlertDialogAction,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { EllipsisVertical } from "lucide-react";
@@ -31,7 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { deactivateCollaborator } from "../actions/deactivate-collaborator";
+import { deactivateCollaborator, reactivateCollaborator } from "../actions/deactivate-collaborator";
 
 type Props = {
   user: UserRow;
@@ -42,27 +42,29 @@ type Props = {
 
 export function UserActions({ user, jobRoles, roles, sectors }: Props) {
   const [openEdit, setOpenEdit] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
+  const [accessOpen, setAccessOpen] = useState(false);
 
-  const { execute, isExecuting } = useAction(deactivateCollaborator, {
-    onSuccess() {
-      toast.success("Usuário inativado");
-      setOpenDelete(false);
-    },
-    onError({ error }) {
-      toast.error(error.serverError ?? error.validationErrors?._errors?.[0] ?? "Erro ao inativar usuário");
-    },
-  });
+  const action = user.isActive ? deactivateCollaborator : reactivateCollaborator;
+  const label = user.isActive ? "Desativar" : "Reativar";
+  const [isExecuting, startTransition] = useTransition();
 
-  function handleDeactivate() {
-    execute({ id: user.id });
+  function handleAccessChange() {
+    startTransition(async () => {
+      const error = await runMutation(() => action({ id: user.id }));
+      if (error) {
+        toast.error(error);
+        return;
+      }
+      toast.success(user.isActive ? "Usuário desativado" : "Usuário reativado");
+      setAccessOpen(false);
+    });
   }
 
   return (
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size={"icon"} variant={"outline"}>
+          <Button size="icon" variant="outline" disabled={isExecuting} aria-label={"Ações de " + user.name}>
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
@@ -72,8 +74,8 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
           <DropdownMenuItem onClick={() => setOpenEdit(true)}>
             Editar
           </DropdownMenuItem>
-          <DropdownMenuItem onClick={() => setOpenDelete(true)}>
-            Excluir
+          <DropdownMenuItem onClick={() => setAccessOpen(true)}>
+            {label}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
@@ -96,24 +98,26 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
         </DialogContent>
       </Dialog>
 
-      <AlertDialog open={openDelete} onOpenChange={setOpenDelete}>
+      <AlertDialog open={accessOpen} onOpenChange={isExecuting ? undefined : setAccessOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Ação irreversível</AlertDialogTitle>
+            <AlertDialogTitle>{label} usuário?</AlertDialogTitle>
             <AlertDialogDescription>
-              O que deseja fazer com <strong>{user.name}</strong>?
+              <strong>{user.name}</strong>{" "}
+              {user.isActive ? "perderá o acesso à empresa." : "poderá entrar novamente com as permissões atuais."}
             </AlertDialogDescription>
           </AlertDialogHeader>
 
           <AlertDialogFooter className="gap-2">
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogCancel disabled={isExecuting}>Cancelar</AlertDialogCancel>
 
-            <AlertDialogAction
-              onClick={handleDeactivate}
+            <Button
+              variant={user.isActive ? "destructive" : "default"}
+              onClick={handleAccessChange}
               disabled={isExecuting}
             >
-              Desativar Usuário
-            </AlertDialogAction>
+              {isExecuting ? "Salvando…" : label}
+            </Button>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

@@ -30,6 +30,7 @@ export const deactivateCollaborator = permissionActionClient("user:manage")
           and(
             eq(userTable.id, parsedInput.id),
             eq(userTable.companyId, manager.companyId),
+            eq(userTable.isActive, true),
           ),
         )
         .returning({ id: userTable.id });
@@ -53,5 +54,26 @@ export const deactivateCollaborator = permissionActionClient("user:manage")
     }
 
     invalidate(manager.companyId, "collaboratorChanged");
+    return { success: true };
+  });
+
+export const reactivateCollaborator = permissionActionClient("user:manage")
+  .inputSchema(deactivateUserSchema)
+  .action(async ({ ctx: { companyId }, parsedInput }) => {
+    const [updated] = await db.update(userTable)
+      .set({ isActive: true, updatedAt: new Date() })
+      .where(and(
+        eq(userTable.id, parsedInput.id),
+        eq(userTable.companyId, companyId),
+        eq(userTable.isActive, false),
+      ))
+      .returning({ id: userTable.id });
+
+    if (!updated) {
+      return returnValidationErrors(deactivateUserSchema, {
+        _errors: ["Colaborador inativo não encontrado. Atualize a lista."],
+      });
+    }
+    invalidate(companyId, "collaboratorChanged");
     return { success: true };
   });
