@@ -30,19 +30,19 @@ export async function checkPages(page, visit) {
       ["alphatechnician", [250, techAssigned]],
     ]) {
       const row = collaborator(id);
-      await row.waitFor();
-      const cells = await row.getByRole("cell").allTextContents();
+      const cells = await row.evaluate(node =>
+        Array.from(node.querySelectorAll("td"), cell => cell.textContent));
       assert.deepEqual(cells.slice(6, 8).map(Number), expected, id);
     }
   }
   await checkCounts(1, 0, 0);
   await visit(list + "?page=9999");
-  await page.getByText("26 / 26").waitFor();
+  await page.getByText("26 / 26").filter({ visible: true }).waitFor();
   await page
     .getByRole("link", { name: "Meus chamados", exact: true })
     .last()
     .click();
-  await page.getByText("1 / 1").waitFor();
+  await page.getByText("1 / 1").filter({ visible: true }).waitFor();
   assert.equal(new URL(page.url()).search, "?tab=my");
   await page.getByRole("button", { name: "Alterar responsáveis" }).click();
   await page.getByRole("menuitem", { name: "Atribuir chamado" }).click();
@@ -52,7 +52,7 @@ export async function checkPages(page, visit) {
   await adminTicket.getByRole("cell", { name: /alphaadmin.*alphatechnician|alphatechnician.*alphaadmin/ }).waitFor();
   await checkCounts(1, 1, 1);
   await visit(list + "?page=2&page=4");
-  await page.getByText("1 / 26").waitFor();
+  await page.getByText("1 / 26").filter({ visible: true }).waitFor();
   await visit("/alpha/management/sectors");
   const sector = page.getByRole("row").filter({ hasText: "Support" });
   await sector.waitFor();
@@ -61,9 +61,9 @@ export async function checkPages(page, visit) {
     ["3", "252"],
   );
   await page.getByRole("button", { name: "Próxima página" }).click();
-  await page.getByText("2 / 2").waitFor();
+  await page.getByText("2 / 2").filter({ visible: true }).waitFor();
   await visit("/alpha/tickets/board");
-  await page.getByText("Fixture 198", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Fixture 198", exact: true }).waitFor();
   for (const [label, count] of [
     ["Finalizado", 51],
     ["Em aberto", 200],
@@ -83,13 +83,18 @@ export async function checkPages(page, visit) {
       count,
     );
   }
+  const openCard = page.getByRole("button", { name: "Abrir chamado Case-alphaadmin" });
+  await openCard.press("Enter");
+  await page.getByRole("dialog").getByText("Case-alphaadmin").first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog").waitFor({ state: "hidden" });
   await page.getByRole("button", { name: "Mover status do chamado" }).click();
   await page.getByRole("menuitem", { name: "Em andamento" }).click();
   const progress = page.getByRole("region", { name: "Em andamento" });
   await progress.getByText("Case-alphaadmin").waitFor();
   await progress.getByText("2 de 2").waitFor();
   await page.getByText("50 de 199").waitFor();
-  const card = page.locator("article").filter({ hasText: "Case-alphaadmin" });
+  const card = page.getByRole("article").filter({ hasText: "Case-alphaadmin" });
   await card.getByTitle("alphatechnician", { exact: true }).waitFor();
   await card.getByTitle("alphaadmin", { exact: true }).waitFor();
   await visit(list);
@@ -124,7 +129,7 @@ export async function checkPages(page, visit) {
   await page.getByRole("row").filter({ hasText: "Chamado de teste" }).waitFor();
   await checkCounts(2, 0, 1);
   await visit("/alpha/tickets/board");
-  await page.getByText("Chamado de teste", { exact: true }).waitFor();
+  await page.getByRole("heading", { name: "Chamado de teste", exact: true }).waitFor();
   console.log("PASS pagination, warm caches, multiple assignees, status, rename and creation");
 }
 
