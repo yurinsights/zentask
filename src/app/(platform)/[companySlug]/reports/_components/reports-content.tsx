@@ -19,6 +19,7 @@ export default async function ReportsContent({
   return (
     <div className="space-y-6">
       <ReportsFiltersBar
+        key={`${filters.period}-${filters.from}-${filters.to}`}
         filters={filters}
         filterOptions={data.filterOptions}
         data={data}

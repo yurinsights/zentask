@@ -12,6 +12,7 @@ import {
 import { TicketDialog } from "./ticket-dialog";
 import { ServerUser } from "@/types/server-user";
 import { TicketActionsDropdown } from "./ticket-actions";
+import { AssigneeAvatars } from "./assignee-avatars";
 
 export interface Technician {
   id: string;
@@ -100,9 +101,15 @@ export function getTicketColumns(
       header: "Criado por",
     },
     {
-      accessorKey: "assignedTo",
+      id: "assignees",
+      accessorFn: (ticket) => ticket.assignees.map(user => user.name).join(", "),
       header: "Atendido por",
-      cell: ({ row }) => row.original.assignedTo ?? "-",
+      cell: ({ row, getValue }) => row.original.assignees.length ? (
+        <div className="flex items-center gap-2">
+          <span aria-hidden="true"><AssigneeAvatars assignees={row.original.assignees} /></span>
+          <span className="max-w-56 whitespace-normal wrap-anywhere">{getValue<string>()}</span>
+        </div>
+      ) : "-",
     },
     {
       accessorKey: "createdAt",
@@ -127,7 +134,7 @@ export function getTicketColumns(
         <TicketActionsDropdown
           key={`${row.original.id}-${row.original.version}`}
           version={row.original.version}
-          assignedIds={row.original.assignedIds}
+          assignedIds={row.original.assignees.map(user => user.id)}
           ticketId={row.original.id}
           technicians={technicians}
         />

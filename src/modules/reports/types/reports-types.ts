@@ -2,8 +2,8 @@ export type ReportPeriod = "7d" | "30d" | "90d" | "custom";
 
 export type ReportsFilters = {
   period: ReportPeriod;
-  from?: string;
-  to?: string;
+  from: string;
+  to: string;
   sectorId?: string;
   priority?: "low" | "medium" | "high";
   technicianId?: string;
@@ -54,7 +54,7 @@ export type ReportsTechnicianPerformance = {
   assigned: number;
   inProgress: number;
   resolved: number;
-  resolutionRate: number;
+  resolutionRate: number | null;
   avgResolutionHours: number | null;
 };
 

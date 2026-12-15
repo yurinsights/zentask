@@ -9,7 +9,7 @@ import {
   User,
   Users,
 } from "lucide-react";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { AssigneeAvatars } from "@/modules/tickets/components/assignee-avatars";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -95,16 +95,6 @@ const PRIORITY_META: Record<
     badgeClass: "border-border/80 bg-muted/60 text-muted-foreground",
   },
 };
-
-function getInitials(name: string): string {
-  return name
-    .split(" ")
-    .filter(Boolean)
-    .map((part) => part[0])
-    .slice(0, 2)
-    .join("")
-    .toUpperCase();
-}
 
 export function TicketsCard({
   status,
@@ -234,24 +224,7 @@ export function TicketsCard({
                       </span>
 
                       {ticket.assignments.length > 0 ? (
-                        <div className="flex shrink-0 items-center -space-x-1.5">
-                          {ticket.assignments.slice(0, 3).map((a, idx) => (
-                            <Avatar
-                              key={`${a.user.name}-${idx}`}
-                              className="h-6 w-6 ring-2 ring-card"
-                              title={a.user.name}
-                            >
-                              <AvatarFallback className="bg-primary/12 text-[10px] font-semibold text-primary">
-                                {getInitials(a.user.name)}
-                              </AvatarFallback>
-                            </Avatar>
-                          ))}
-                          {ticket.assignments.length > 3 && (
-                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted font-mono text-[10px] font-semibold text-muted-foreground ring-2 ring-card">
-                              +{ticket.assignments.length - 3}
-                            </span>
-                          )}
-                        </div>
+                        <AssigneeAvatars assignees={ticket.assignments.map(({ user }) => user)} />
                       ) : (
                         <span className="shrink-0 rounded-full border border-dashed border-border/80 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground/80">
                           Sem responsável

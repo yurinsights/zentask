@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "test:browser": "node --import tsx tests/browser/access.mjs",
-    "test": "tsx --test src/utils/parse-page.test.ts src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts src/modules/collaborators/invitations.test.ts",
+    "test": "tsx --test src/utils/parse-page.test.ts src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts src/modules/collaborators/invitations.test.ts src/modules/reports/report-data.test.ts",
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {

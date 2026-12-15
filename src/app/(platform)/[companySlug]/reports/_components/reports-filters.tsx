@@ -1,5 +1,8 @@
 "use client";
 
+import { useState, useTransition } from "react";
+import { validateRange } from "@/modules/reports/filters";
+import { reportCsv } from "@/modules/reports/report-csv";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,12 +26,6 @@ type Props = {
   data: ReportsData;
 };
 
-function escapeCsvCell(value: string | number | null | undefined): string {
-  const raw = value === null || value === undefined ? "" : String(value);
-  const formulaSafe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
-  return `"${formulaSafe.replace(/"/g, '""')}"`;
-}
-
 export default function ReportsFiltersBar({
   filters,
   filterOptions,
@@ -37,6 +34,18 @@ export default function ReportsFiltersBar({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  const [dates, setDates] = useState(data.range);
+  const [pending, startTransition] = useTransition();
+  const { error } = validateRange(dates.from, dates.to);
+
+  function changeDate(field: "from" | "to", value: string) {
+    const next = { ...dates, [field]: value };
+    setDates(next);
+    if (validateRange(next.from, next.to).range) {
+      updateParam({ period: "custom", ...next });
+    }
+  }
 
   function updateParam(updates: Record<string, string | undefined>) {
     const next = new URLSearchParams(searchParams.toString());
@@ -48,68 +57,15 @@ export default function ReportsFiltersBar({
       }
     });
     const qs = next.toString();
-    router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    startTransition(() => router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false }));
   }
 
   function handleReset() {
-    router.replace(pathname, { scroll: false });
+    startTransition(() => router.replace(pathname, { scroll: false }));
   }
 
   function handleExportCsv() {
-    const rows: string[][] = [
-      ["Relatório ZenTask", `${data.range.from} a ${data.range.to}`],
-      [],
-      ["Resumo Executivo"],
-      [
-        "Total Criados",
-        "Abertos",
-        "Em Andamento",
-        "Resolvidos",
-        "Tempo Médio (h)",
-        "P50 (h)",
-        "P90 (h)",
-      ],
-      [
-        String(data.summary.totalCreated),
-        String(data.summary.totalOpen),
-        String(data.summary.totalInProgress),
-        String(data.summary.totalResolved),
-        String(data.summary.avgResolutionHours),
-        String(data.summary.p50ResolutionHours),
-        String(data.summary.p90ResolutionHours),
-      ],
-      [],
-      ["Performance da Equipe"],
-      [
-        "Técnico",
-        "Atribuídos",
-        "Em Andamento",
-        "Resolvidos",
-        "Taxa de Resolução (%)",
-        "Tempo Médio (h)",
-      ],
-      ...data.technicians.map((t) => [
-        t.name,
-        String(t.assigned),
-        String(t.inProgress),
-        String(t.resolved),
-        String(t.resolutionRate),
-        t.avgResolutionHours !== null ? String(t.avgResolutionHours) : "-",
-      ]),
-      [],
-      ["Chamados por Setor"],
-      ["Setor", "Abertos", "Em Andamento", "Concluídos"],
-      ...data.sectors.map((s) => [
-        s.sector,
-        String(s.open),
-        String(s.inProgress),
-        String(s.done),
-      ]),
-    ];
-
-    const csvContent =
-      "\uFEFF" + rows.map((r) => r.map(escapeCsvCell).join(";")).join("\r\n");
-
+    const csvContent = reportCsv(data);
     const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
@@ -121,8 +77,6 @@ export default function ReportsFiltersBar({
 
   const hasActiveFilters = Boolean(
     filters.period !== "30d" ||
-      filters.from ||
-      filters.to ||
       filters.sectorId ||
       filters.priority ||
       filters.technicianId,
@@ -136,11 +90,11 @@ export default function ReportsFiltersBar({
           onValueChange={(value) =>
             updateParam({
               period: value,
-              ...(value !== "custom" ? { from: undefined, to: undefined } : {}),
+              ...(value === "custom" ? data.range : { from: undefined, to: undefined }),
             })
           }
         >
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger aria-label="Período" className="w-[160px]">
             <SelectValue placeholder="Período" />
           </SelectTrigger>
           <SelectContent>
@@ -152,22 +106,25 @@ export default function ReportsFiltersBar({
         </Select>
 
         {filters.period === "custom" && (
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Input
               type="date"
-              value={filters.from ?? data.range.from}
-              onChange={(e) => updateParam({ from: e.target.value })}
+              value={dates.from}
+              aria-invalid={Boolean(error)}
+              onChange={(e) => changeDate("from", e.target.value)}
               className="w-[145px]"
               aria-label="Data inicial"
             />
             <span className="text-xs text-muted-foreground">até</span>
             <Input
               type="date"
-              value={filters.to ?? data.range.to}
-              onChange={(e) => updateParam({ to: e.target.value })}
+              value={dates.to}
+              aria-invalid={Boolean(error)}
+              onChange={(e) => changeDate("to", e.target.value)}
               className="w-[145px]"
               aria-label="Data final"
             />
+            {error && <p role="alert" className="w-full text-sm text-destructive">{error}</p>}
           </div>
         )}
 
@@ -228,7 +185,7 @@ export default function ReportsFiltersBar({
         )}
       </div>
 
-      <Button variant="outline" size="sm" onClick={handleExportCsv}>
+      <Button variant="outline" size="sm" disabled={pending || Boolean(error) || dates.from !== data.range.from || dates.to !== data.range.to} onClick={handleExportCsv}>
         <Download className="mr-1.5 h-4 w-4" />
         Exportar CSV
       </Button>

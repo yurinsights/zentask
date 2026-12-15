@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { months } from "@/utils/months";
-import type { TimelineFilter } from "@/modules/dashboard/types/dashboard-types";
+import type { DashboardPeriod } from "@/modules/dashboard/queries/dashboard-timeline";
 import {
   Building2,
   CheckCircle2,
@@ -51,13 +51,14 @@ const PRIORITY_COLOR_MAP: Record<string, string> = {
 export async function DashboardContent({
   companyId,
   companySlug,
-  filter,
+  period,
 }: {
   companyId: string;
   companySlug: string;
-  filter: TimelineFilter;
+  period: DashboardPeriod;
 }) {
-  const data = await getCachedDashboardData(companyId, filter);
+  const { filter } = period;
+  const data = await getCachedDashboardData(companyId, period);
 
   const statusChartData = [...data.ticketStatus]
     .sort(
@@ -94,22 +95,14 @@ export async function DashboardContent({
   }[];
 
   if (filter === "monthly") {
-    const now = new Date();
-    const currentMonth = String(now.getMonth() + 1).padStart(2, "0");
-
-    timelineChartData = data.timeline
-      .filter((item) => {
-        const [, month] = item.date.split("-");
-        return month === currentMonth;
-      })
-      .map((item) => {
-        const [, month, day] = item.date.split("-");
-        return {
-          name: `${day}/${month}`,
-          criados: item.created,
-          resolvidos: item.resolved,
-        };
-      });
+    timelineChartData = data.timeline.map((item) => {
+      const [, month, day] = item.date.split("-");
+      return {
+        name: `${day}/${month}`,
+        criados: item.created,
+        resolvidos: item.resolved,
+      };
+    });
   } else {
     const timelineMap = new Map(
       data.timeline.map((item) => {
@@ -324,7 +317,7 @@ export async function DashboardContent({
                 variant="outline"
                 className="rounded-full border-border/80 bg-muted/40 px-2.5 py-0.5 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground"
               >
-                {filter === "monthly" ? "Mês atual" : "Visão anual"}
+                {filter === "monthly" ? "Mês atual" : "Ano atual"}
               </Badge>
             </div>
           </CardHeader>

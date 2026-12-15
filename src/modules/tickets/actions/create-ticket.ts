@@ -11,7 +11,6 @@ import { invalidate } from "@/server/cache";
 import { randomUUID } from "crypto";
 import { and, eq, sql } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
-import { revalidatePath } from "next/cache";
 import { inputSchema } from "../schemas/create-ticket";
 
 export const createTicket = permissionActionClient("ticket:create")
@@ -57,10 +56,6 @@ export const createTicket = permissionActionClient("ticket:create")
       });
     });
 
-    invalidate(user.companyId, "ticketChanged");
-    revalidatePath(`/${user.company.slug}/tickets/all-tickets`);
-    revalidatePath(`/${user.company.slug}/tickets/board`);
-    revalidatePath(`/${user.company.slug}/dashboard`);
-    revalidatePath(`/${user.company.slug}/reports`);
+    invalidate(user.companyId, "ticketCreated");
     return { success: true };
   });

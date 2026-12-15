@@ -10,8 +10,8 @@ import { inputSchema } from "../schemas/change-ticket-status";
 export const changeTicketStatus = permissionActionClient("ticket:close")
   .inputSchema(inputSchema)
   .action(async ({ ctx: { user }, parsedInput }) => {
-    await mutateTicket(db, user, parsedInput);
-    invalidate(user.companyId, "ticketChanged");
+    const { assignmentsChanged } = await mutateTicket(db, user, parsedInput);
+    invalidate(user.companyId, assignmentsChanged ? "assignmentsChanged" : "ticketStatusChanged");
     refresh();
     return { success: true };
   });

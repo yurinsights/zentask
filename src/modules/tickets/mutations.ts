@@ -161,6 +161,9 @@ export async function mutateTicket(
       .where(and(scope, eq(tickets.version, change.version)))
       .returning({ version: tickets.version });
     if (!updated) throw conflict();
-    return updated;
+    return {
+      ...updated,
+      assignmentsChanged: "userIds" in change || current.length !== eligible.length,
+    };
   });
 }

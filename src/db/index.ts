@@ -17,7 +17,8 @@ const client =
     ssl: caCert
       ? { rejectUnauthorized: true, ca: caCert }
       : { rejectUnauthorized: true },
-    max: 10,
+    max: env.DB_POOL_MAX,
+    prepare: env.DB_PREPARE === "true",
     idle_timeout: 20,
     connect_timeout: 10,
   });

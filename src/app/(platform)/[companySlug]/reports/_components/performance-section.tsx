@@ -33,14 +33,14 @@ export default function PerformanceSection({ data }: Props) {
         <CardHeader>
           <CardTitle>Volume por Colaborador</CardTitle>
           <CardDescription>
-            Comparativo de chamados atribuídos vs resolvidos no período
+            Criados e resolvidos no período. Chamados compartilhados contam uma vez para cada responsável.
           </CardDescription>
         </CardHeader>
         <CardContent>
           <CustomBarChart
             data={volumeChartData}
             dataKeys={[
-              { key: "atribuídos", label: "Atribuídos" },
+              { key: "atribuídos", label: "Criados" },
               { key: "resolvidos", label: "Resolvidos" },
             ]}
           />
@@ -51,7 +51,7 @@ export default function PerformanceSection({ data }: Props) {
         <CardHeader>
           <CardTitle>Ranking de Performance</CardTitle>
           <CardDescription>
-            Taxa de resolução e tempo médio de atendimento por técnico
+            A taxa indica quantos dos criados no período estão concluídos. O tempo médio considera as conclusões do período.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -61,7 +61,7 @@ export default function PerformanceSection({ data }: Props) {
                 <TableRow className="border-border/75 hover:bg-transparent">
                   <TableHead>#</TableHead>
                   <TableHead>Colaborador</TableHead>
-                  <TableHead className="text-right">Atribuídos</TableHead>
+                  <TableHead className="text-right">Criados</TableHead>
                   <TableHead className="text-right">Em Andamento</TableHead>
                   <TableHead className="text-right">Resolvidos</TableHead>
                   <TableHead className="text-right">Taxa</TableHead>
@@ -95,7 +95,7 @@ export default function PerformanceSection({ data }: Props) {
                         {tech.resolved}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
-                        {tech.resolutionRate}%
+                        {tech.resolutionRate === null ? "—" : `${tech.resolutionRate}%`}
                       </TableCell>
                       <TableCell className="text-right tabular-nums">
                         {tech.avgResolutionHours !== null

@@ -110,6 +110,48 @@ async function seed(sql, password) {
   }
 }
 
+async function checkReportDates(page, visit) {
+  const exportButton = page.getByRole("button", { name: "Exportar CSV" });
+  const period = page.getByRole("combobox", { name: "Período" });
+  async function verifyCsv(from, to) {
+    await page.getByText(`Período de ${from} até ${to}`).waitFor();
+    const [file] = await Promise.all([page.waitForEvent("download"), exportButton.click()]);
+    assert.equal(file.suggestedFilename(), `relatorio-zentask-${from}_${to}.csv`);
+    const csv = readFileSync(await file.path(), "utf8");
+    assert.ok(csv.split("\r\n")[0].includes(`${from} a ${to}`));
+    await file.delete();
+  }
+  const day = "2019-12-31";
+  await page.getByLabel("Data final").fill(day);
+  await page.waitForURL(url => url.searchParams.get("to") === day);
+  assert.equal(new URL(page.url()).searchParams.get("from"), day);
+  await verifyCsv(day, day);
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await verifyCsv(day, day);
+  await page.getByLabel("Data inicial").fill("2020-01-01");
+  await page.getByText(/A data inicial deve ser/).waitFor();
+  assert.ok(await exportButton.isDisabled());
+  await period.click();
+  await page.getByRole("option", { name: "Últimos 7 dias" }).click();
+  await page.waitForURL(url => url.searchParams.get("period") === "7d");
+  const query = new URL(page.url()).searchParams;
+  assert.equal(query.has("from") || query.has("to"), false);
+  assert.equal(query.get("priority"), "low");
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo" }).format();
+  const start = new Date(today + "T00:00:00Z");
+  start.setUTCDate(start.getUTCDate() - 6);
+  const from = start.toISOString().slice(0, 10);
+  await verifyCsv(from, today);
+  await period.click();
+  await page.getByRole("option", { name: "Personalizado" }).click();
+  await page.waitForURL(url => url.searchParams.get("from") === from && url.searchParams.get("to") === today);
+  await verifyCsv(from, today);
+  await visit("/alpha/reports?period=custom&from=2026-02-30&to=2026-03-01");
+  await page.getByText(/Informe uma data inicial/).waitFor();
+  assert.equal(await exportButton.count(), 0);
+  console.log("PASS report dates, URL, validation and CSV");
+}
+
 async function startServer() {
   server = spawn(
     process.execPath,
@@ -223,7 +265,35 @@ try {
         await page.waitForURL(origin + home, { waitUntil: "domcontentloaded" });
       }
       if (role === "admin" && c === "alpha") await checkPages(page, visit);
+      if (role === "admin" && c === "alpha") {
+        for (const [query, label, badge] of [
+          ["yearly", "Anual", "Ano atual"],
+          ["invalid", "Mensal", "Mês atual"],
+          ["yearly&filter=monthly", "Mensal", "Mês atual"],
+        ]) {
+          await visit("/alpha/dashboard?filter=" + query);
+          const active = page.getByRole("link", { name: label, exact: true });
+          await active.waitFor();
+          assert.equal(await active.getAttribute("aria-current"), "page");
+          await page.getByText(badge, { exact: true }).first().waitFor();
+        }
+      }
       if (role === "admin") {
+        const report = "/" + c + "/reports?period=custom&from=2019-12-31&to=2020-01-31";
+        for (const priority of ["low", "high", "low"]) {
+          await visit(report + "&priority=" + priority);
+          const [download] = await Promise.all([
+            page.waitForEvent("download"),
+            page.getByRole("button", { name: "Exportar CSV" }).click(),
+          ]);
+          const csv = readFileSync(await download.path(), "utf8");
+          const totals = csv.split("\r\n")[4].split(";").map(cell => Number(cell.replaceAll('"', "")));
+          const hasFixtures = c === "alpha" && priority === "low";
+          assert.equal(totals[0], hasFixtures ? 248 : 0);
+          assert.equal(totals[3], hasFixtures ? 51 : 0);
+          await download.delete();
+        }
+        if (c === "alpha") await checkReportDates(page, visit);
         await sql`update "user" set role_id='USER' where id=${c + role}`;
         await check(true);
         await sql`update "user" set role_id='ADMIN' where id=${c + role}`;

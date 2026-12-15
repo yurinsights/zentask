@@ -29,8 +29,7 @@ export function mapTicketsToRows(
       createdBy: t.createdBy.name,
 
       version: t.version,
-      assignedTo: t.assignments.map(a => a.user.name).join(", ") || null,
-      assignedIds: t.assignments.map(a => a.user.id),
+      assignees: t.assignments.map(({ user }) => user),
     };
   });
 }

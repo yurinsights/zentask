@@ -11,7 +11,7 @@ export const assignTicket = permissionActionClient("ticket:assign")
   .inputSchema(inputSchema)
   .action(async ({ ctx: { user }, parsedInput }) => {
     await mutateTicket(db, user, parsedInput);
-    invalidate(user.companyId, "ticketChanged");
+    invalidate(user.companyId, "assignmentsChanged");
     refresh();
     return { success: true };
   });

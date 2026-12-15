@@ -8,7 +8,7 @@ const { mutateTicket, checkActiveAssignments } = mutations;
 
 export async function seedPages(sql) {
   await sql`insert into sector (id, name, company_id)
-    select 's'||n, 'Z'||n, 'alpha' from generate_series(1,10) n`;
+    select gen_random_uuid()::text, 'Z'||n, 'alpha' from generate_series(1,10) n`;
   await sql`insert into ticket
     (id,title,description,status,priority,company_id,sector_id,created_by_id,created_at,finished_at)
     select 'fixture-'||n, 'Fixture '||n, 'test',
@@ -21,6 +21,21 @@ export async function seedPages(sql) {
 
 export async function checkPages(page, visit) {
   const list = "/alpha/tickets/all-tickets";
+  const adminTicket = page.getByRole("row").filter({ hasText: "Case-alphaadmin" });
+  const collaborator = (id) => page.getByRole("row").filter({ hasText: id + "@example.com" });
+  async function checkCounts(created, adminAssigned, techAssigned) {
+    await visit("/alpha/management/collaborators");
+    for (const [id, expected] of [
+      ["alphaadmin", [created, adminAssigned]],
+      ["alphatechnician", [250, techAssigned]],
+    ]) {
+      const row = collaborator(id);
+      await row.waitFor();
+      const cells = await row.getByRole("cell").allTextContents();
+      assert.deepEqual(cells.slice(6, 8).map(Number), expected, id);
+    }
+  }
+  await checkCounts(1, 0, 0);
   await visit(list + "?page=9999");
   await page.getByText("26 / 26").waitFor();
   await page
@@ -32,8 +47,10 @@ export async function checkPages(page, visit) {
   await page.getByRole("button", { name: "Alterar responsáveis" }).click();
   await page.getByRole("menuitem", { name: "Atribuir chamado" }).click();
   await page.getByRole("checkbox", { name: /alphatechnician/ }).click();
+  await page.getByRole("checkbox", { name: /alphaadmin/ }).click();
   await page.getByRole("button", { name: "Confirmar atribuição" }).click();
-  await page.getByRole("cell", { name: "alphatechnician", exact: true }).waitFor();
+  await adminTicket.getByRole("cell", { name: /alphaadmin.*alphatechnician|alphatechnician.*alphaadmin/ }).waitFor();
+  await checkCounts(1, 1, 1);
   await visit(list + "?page=2&page=4");
   await page.getByText("1 / 26").waitFor();
   await visit("/alpha/management/sectors");
@@ -55,7 +72,7 @@ export async function checkPages(page, visit) {
     await column.getByText("50 de " + count).waitFor();
     for (let n = 50; n < count; n += 50) {
       await column
-        .getByRole("button", { name: /Carregar mais/ })
+        .getByRole("button", { name: /Carregar mais/, disabled: false })
         .press("Enter");
       await column
         .getByText(Math.min(n + 50, count) + " de " + count)
@@ -72,7 +89,43 @@ export async function checkPages(page, visit) {
   await progress.getByText("Case-alphaadmin").waitFor();
   await progress.getByText("2 de 2").waitFor();
   await page.getByText("50 de 199").waitFor();
-  console.log("PASS pagination, assignment and board status");
+  const card = page.locator("article").filter({ hasText: "Case-alphaadmin" });
+  await card.getByTitle("alphatechnician", { exact: true }).waitFor();
+  await card.getByTitle("alphaadmin", { exact: true }).waitFor();
+  await visit(list);
+  await adminTicket.getByText(/alphatechnician/).waitFor();
+  await checkCounts(1, 1, 1);
+  await collaborator("alphatechnician").getByRole("button").click();
+  await page.getByRole("menuitem", { name: "Editar" }).click();
+  await page.getByRole("dialog").getByLabel("Nome").fill("Técnico Alpha");
+  await page.getByRole("button", { name: "Salvar alterações" }).click();
+  await collaborator("alphatechnician").getByText("Técnico Alpha").waitFor();
+  await visit("/alpha/tickets/board");
+  await card.getByTitle("Técnico Alpha", { exact: true }).waitFor();
+  await visit(list);
+  await adminTicket.getByText(/Técnico Alpha/).waitFor();
+  await adminTicket.getByRole("button", { name: "Alterar responsáveis" }).click();
+  await page.getByRole("menuitem", { name: "Atribuir chamado" }).click();
+  const admin = page.getByRole("checkbox", { name: /alphaadmin/ });
+  assert.ok(await admin.isChecked());
+  assert.ok(await page.getByRole("checkbox", { name: /Técnico Alpha/ }).isChecked());
+  await admin.click();
+  await page.getByRole("button", { name: "Confirmar atribuição" }).click();
+  await adminTicket.getByRole("cell", { name: "Técnico Alpha", exact: true }).waitFor();
+  await checkCounts(1, 0, 1);
+  await visit("/alpha/tickets/new");
+  await page.getByRole("combobox").first().click();
+  await page.getByRole("option", { name: "Z1", exact: true }).click();
+  await page.getByRole("combobox").last().click();
+  await page.getByRole("option", { name: "Baixa" }).click();
+  await page.getByLabel("Título", { exact: true }).fill("Chamado de teste");
+  await page.getByLabel("Descrição", { exact: true }).fill("Teste de contagem por autor");
+  await page.getByRole("button", { name: "Criar chamado", exact: true }).click();
+  await page.getByRole("row").filter({ hasText: "Chamado de teste" }).waitFor();
+  await checkCounts(2, 0, 1);
+  await visit("/alpha/tickets/board");
+  await page.getByText("Chamado de teste", { exact: true }).waitFor();
+  console.log("PASS pagination, warm caches, multiple assignees, status, rename and creation");
 }
 
 export async function checkConcurrency(sql) {
@@ -126,7 +179,8 @@ export async function checkConcurrency(sql) {
     change(version + 1, { newStatus: "IN_PROGRESS" }),
     /responsável/,
   );
-  await change(version + 1, { newStatus: "OPEN" });
+  const result = await change(version + 1, { newStatus: "OPEN" });
+  assert.equal(result.assignmentsChanged, true);
   const [reopened] =
     await sql`select finished_at from ticket where id='betaadmin'`;
   assert.equal(reopened.finished_at, null);

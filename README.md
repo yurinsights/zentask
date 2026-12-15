@@ -23,6 +23,8 @@ Crie um arquivo `.env` na raiz. Use a URL e as credenciais do seu banco de desen
 
 ```dotenv
 DATABASE_URL=postgresql://usuario:senha@host:5432/zentask?sslmode=require
+DB_POOL_MAX=10
+DB_PREPARE=true
 BETTER_AUTH_URL=http://localhost:3000
 BETTER_AUTH_SECRET=seu_segredo_gerado
 NEXT_PUBLIC_APP_URL=http://localhost:3000
@@ -33,6 +35,10 @@ SEED_ADMIN_PASSWORD=sua_senha_de_desenvolvimento
 `BETTER_AUTH_URL` define a origem da autenticação. `NEXT_PUBLIC_APP_URL` é a origem usada nos links de convite e na lista de origens confiáveis. Se o certificado do PostgreSQL exigir uma autoridade certificadora própria, defina `DATABASE_CA_CERT` com o conteúdo PEM da CA. `RESEND_API_KEY` configura o cliente de e-mail. Para enviar convites a destinatários externos, configure um remetente de domínio verificado no [módulo de envio](src/lib/email/send-invite.ts), que usa o domínio de teste `resend.dev`.
 
 ### Banco e primeiro acesso
+
+`DB_POOL_MAX` limita as conexões por instância da aplicação. O padrão é 10. Ajuste o valor considerando quantas instâncias compartilham o banco. Use `DB_PREPARE=false` se o pool de transações não aceitar prepared statements. Por padrão, eles ficam ativos.
+
+Com o Docker em execução, `node --import tsx scripts/measure-reports.mjs` mede o relatório em um PostgreSQL 16 descartável com 20 mil chamados sintéticos. O script compara consultas com e sem reaproveitamento das opções de filtro. Mede o tempo até o envio ao driver e o tempo total em milissegundos, sem incluir a renderização do Next.js.
 
 Em um banco de desenvolvimento vazio, aplique as migrações e execute o seed uma vez. `SEED_ADMIN_PASSWORD` precisa ter pelo menos oito caracteres.
 

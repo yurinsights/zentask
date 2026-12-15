@@ -59,9 +59,9 @@ export default function SlaSection({ data, companySlug }: Props) {
 
         <Card>
           <CardHeader>
-            <CardTitle>Aging do Backlog</CardTitle>
+            <CardTitle>Backlog atual por idade</CardTitle>
             <CardDescription>
-              Chamados abertos ou em andamento por tempo de espera
+              Inclui todos os chamados em aberto ou em andamento, independentemente do período.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -76,7 +76,7 @@ export default function SlaSection({ data, companySlug }: Props) {
       <Card>
         <CardHeader className="flex flex-row items-center justify-between">
           <div>
-            <CardTitle>Top 10 Chamados Mais Antigos em Aberto</CardTitle>
+            <CardTitle>10 chamados mais antigos do backlog atual</CardTitle>
             <CardDescription>
               Chamados aguardando atendimento ou conclusão há mais tempo
             </CardDescription>

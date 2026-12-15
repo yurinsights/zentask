@@ -7,6 +7,7 @@ export const cacheTags = {
   userTickets: (companyId: string, userId: string) =>
     `tickets:${companyId}:user:${userId}`,
   dashboard: (companyId: string) => `dashboard:${companyId}`,
+  reportOptions: (companyId: string) => `reportOptions:${companyId}`,
   sectors: (companyId: string) => `sectors:${companyId}`,
   collaborators: (companyId: string) => `collaborators:${companyId}`,
   invites: (companyId: string) => `invites:${companyId}`,
@@ -14,11 +15,13 @@ export const cacheTags = {
 
 // Every ticket listing, including user-filtered views, carries the company ticket tag.
 const affectedTags = {
-  ticketChanged: ["tickets", "dashboard", "sectors", "collaborators"],
-  collaboratorChanged: ["collaborators", "sectors", "dashboard", "tickets"],
+  ticketCreated: ["tickets", "dashboard", "sectors", "collaborators"],
+  assignmentsChanged: ["tickets", "dashboard", "collaborators"],
+  ticketStatusChanged: ["tickets", "dashboard"],
+  collaboratorChanged: ["collaborators", "sectors", "dashboard", "tickets", "reportOptions"],
   inviteSent: ["invites", "dashboard"],
-  inviteAccepted: ["invites", "collaborators", "sectors", "dashboard", "tickets"],
-  sectorCreated: ["sectors", "dashboard"],
+  inviteAccepted: ["invites", "collaborators", "sectors", "dashboard", "tickets", "reportOptions"],
+  sectorCreated: ["sectors", "dashboard", "reportOptions"],
   jobRoleCreated: ["jobRoles", "dashboard"],
 } as const;
 

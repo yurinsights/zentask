@@ -82,7 +82,7 @@ export default function OverviewSection({ data }: { data: ReportsData }) {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card className="bg-linear-148 from-primary/6 via-card via-52% to-card hover:border-primary/35 dark:from-primary/10">
           <CardHeader className="pb-2">
-            <CardDescription>Total de Chamados</CardDescription>
+            <CardDescription>Chamados criados</CardDescription>
             <CardTitle className="font-mono text-2xl tabular-nums">
               {summary.totalCreated}
             </CardTitle>
@@ -188,7 +188,7 @@ export default function OverviewSection({ data }: { data: ReportsData }) {
                 Chamados por Setor
               </CardTitle>
               <CardDescription>
-                Distribuição real por etapa do fluxo
+                Status atual dos chamados criados no período
               </CardDescription>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-[11px] text-muted-foreground">
@@ -232,7 +232,7 @@ export default function OverviewSection({ data }: { data: ReportsData }) {
         <Card className="gap-0 py-0 lg:col-span-6">
           <CardHeader className="gap-0.5 border-b border-border/60 px-5 py-4">
             <CardTitle className="text-[17px] tracking-[-0.03em]">
-              Status
+              Status atual dos criados no período
             </CardTitle>
           </CardHeader>
           <CardContent className="px-5 pt-4 pb-5">
@@ -248,7 +248,7 @@ export default function OverviewSection({ data }: { data: ReportsData }) {
         <Card className="gap-0 py-0 lg:col-span-6">
           <CardHeader className="gap-0.5 border-b border-border/60 px-5 py-4">
             <CardTitle className="text-[17px] tracking-[-0.03em]">
-              Prioridade
+              Prioridade dos criados no período
             </CardTitle>
           </CardHeader>
           <CardContent className="px-5 pt-4 pb-5">

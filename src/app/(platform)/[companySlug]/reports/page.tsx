@@ -4,23 +4,13 @@ import ReportsContent from "./_components/reports-content";
 import { Fallback } from "@/components/common/fallback";
 import { requireTenantUser } from "@/modules/auth/guards/require-tenant-user";
 import { requirePermission } from "@/modules/auth/guards/require-permission";
-import {
-  ReportPeriod,
-  ReportsFilters,
-} from "@/modules/reports/types/reports-types";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { companyPath } from "@/utils/company-path";
+import { parseReportFilters, type ReportParams } from "@/modules/reports/filters";
 
 type Params = Promise<{ companySlug: string }>;
-type SearchParams = Promise<{
-  period?: string;
-  from?: string;
-  to?: string;
-  sectorId?: string;
-  priority?: string;
-  technicianId?: string;
-}>;
-
-const VALID_PERIODS: ReportPeriod[] = ["7d", "30d", "90d", "custom"];
-const VALID_PRIORITIES = ["low", "medium", "high"] as const;
+type SearchParams = Promise<ReportParams>;
 
 export default function ReportsPage({
   params,
@@ -47,24 +37,15 @@ async function ReportsPageContent({
   const user = await requireTenantUser(companySlug);
   await requirePermission("ticket:assign");
 
-  const period: ReportPeriod = VALID_PERIODS.includes(sp.period as ReportPeriod)
-    ? (sp.period as ReportPeriod)
-    : "30d";
-
-  const priority = VALID_PRIORITIES.includes(
-    sp.priority as (typeof VALID_PRIORITIES)[number],
-  )
-    ? (sp.priority as "low" | "medium" | "high")
-    : undefined;
-
-  const filters: ReportsFilters = {
-    period,
-    from: sp.from || undefined,
-    to: sp.to || undefined,
-    sectorId: sp.sectorId || undefined,
-    priority,
-    technicianId: sp.technicianId || undefined,
-  };
+  const result = parseReportFilters(sp);
+  const path = companyPath(user.company.slug, "/reports");
+  if ("filters" in result && result.filters.period !== "custom" && (sp.from !== undefined || sp.to !== undefined)) {
+    const query = new URLSearchParams();
+    for (const [key, value] of Object.entries(sp)) {
+      if (key !== "from" && key !== "to" && typeof value === "string") query.set(key, value);
+    }
+    redirect(query.size ? `${path}?${query}` : path);
+  }
 
   return (
     <div className="space-y-6">
@@ -78,13 +59,20 @@ async function ReportsPageContent({
         </div>
       </header>
 
-      <Suspense fallback={<Fallback />}>
-        <ReportsContent
-          companyId={user.companyId}
-          companySlug={companySlug}
-          filters={filters}
-        />
-      </Suspense>
+      {"error" in result ? (
+        <div className="space-y-2">
+          <p role="alert" className="text-sm text-destructive">{result.error}</p>
+          <Link className="text-sm underline" href={path}>Voltar aos últimos 30 dias</Link>
+        </div>
+      ) : (
+        <Suspense fallback={<Fallback />}>
+          <ReportsContent
+            companyId={user.companyId}
+            companySlug={companySlug}
+            filters={result.filters}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

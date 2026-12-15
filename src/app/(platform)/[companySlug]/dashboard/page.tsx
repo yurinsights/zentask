@@ -1,4 +1,4 @@
-import type { TimelineFilter } from "@/modules/dashboard/types/dashboard-types";
+import { dashboardPeriod } from "@/modules/dashboard/queries/dashboard-timeline";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -17,7 +17,7 @@ export default function DashboardPage({
   searchParams,
 }: {
   params: Params;
-  searchParams: Promise<{ filter?: TimelineFilter }>;
+  searchParams: Promise<{ filter?: string | string[] }>;
 }) {
   return (
     <Suspense fallback={<DashboardSkeleton />}>
@@ -31,12 +31,12 @@ async function DashboardPageContent({
   searchParams,
 }: {
   params: Params;
-  searchParams: Promise<{ filter?: TimelineFilter }>;
+  searchParams: Promise<{ filter?: string | string[] }>;
 }) {
   const { companySlug } = await params;
   const user = await requireTenantUser(companySlug);
   await requirePermission("ticket:assign");
-  const { filter = "monthly" } = await searchParams;
+  const period = dashboardPeriod((await searchParams).filter);
 
   return (
     <div className="space-y-6">
@@ -56,17 +56,17 @@ async function DashboardPageContent({
             className="inline-flex items-center gap-1 rounded-xl border border-border/90 bg-muted/75 p-0.75"
             aria-label="Período da linha do tempo"
           >
-            {(["monthly", "yearly"] as const).map((period) => (
+            {(["monthly", "yearly"] as const).map((option) => (
               <Link
-                key={period}
+                key={option}
                 className="inline-flex min-h-7.5 items-center justify-center rounded-[9px] border border-transparent px-3 text-xs font-semibold tracking-tight text-muted-foreground transition-[background-color,color,border-color,box-shadow] duration-200 ease-[var(--ease-out)] hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring aria-[current=page]:border-border/85 aria-[current=page]:bg-card aria-[current=page]:text-foreground aria-[current=page]:shadow-xs"
-                aria-current={filter === period ? "page" : undefined}
+                aria-current={period.filter === option ? "page" : undefined}
                 href={companyPath(
                   user.company.slug,
-                  `/dashboard?filter=${period}`,
+                  `/dashboard?filter=${option}`,
                 )}
               >
-                {period === "monthly" ? "Mensal" : "Anual"}
+                {option === "monthly" ? "Mensal" : "Anual"}
               </Link>
             ))}
           </nav>
@@ -89,7 +89,7 @@ async function DashboardPageContent({
         <DashboardContent
           companyId={user.companyId}
           companySlug={user.company.slug}
-          filter={filter}
+          period={period}
         />
       </Suspense>
     </div>
