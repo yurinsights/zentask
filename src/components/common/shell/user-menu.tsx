@@ -1,9 +1,8 @@
 "use client";
 
 import * as React from "react";
-import Link from "next/link";
 import { useTheme } from "next-themes";
-import { Building2, LogOut, Moon, Settings, Sun } from "lucide-react";
+import { Building2, LogOut, Moon, Sun } from "lucide-react";
 import { toast } from "sonner";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
@@ -20,7 +19,6 @@ import {
 import { ConfirmationDialog } from "@/components/common/confirmation-dialog";
 import { authClient } from "@/lib/auth-client";
 import type { ServerUser } from "@/types/server-user";
-import { companyPath } from "@/utils/company-path";
 
 interface UserMenuProps {
   user: ServerUser;
@@ -42,12 +40,20 @@ export function UserMenu({ user }: UserMenuProps) {
     [user.name],
   );
 
-  const canManage = user.permissions.includes("user:manage");
-
+  const [signingOut, setSigningOut] = React.useState(false);
   const handleLogout = async () => {
-    await authClient.signOut();
-    toast.success("Deslogado com sucesso");
-    window.location.href = "/authentication";
+    setSigningOut(true);
+    try {
+      const result = await authClient.signOut();
+      if (result.data?.success) {
+        window.location.href = "/authentication";
+        return;
+      }
+    } catch {
+      // The session may still be active if the request failed.
+    }
+    setSigningOut(false);
+    toast.error("Não foi possível sair da conta. Tente novamente.");
   };
 
   const handleToggleTheme = () => {
@@ -109,14 +115,6 @@ export function UserMenu({ user }: UserMenuProps) {
           <DropdownMenuSeparator />
 
           <DropdownMenuGroup>
-            {canManage && (
-              <DropdownMenuItem asChild className="cursor-pointer">
-                <Link href={companyPath(user.company.slug, "/settings")}>
-                  <Settings className="h-4 w-4 text-muted-foreground" />
-                  Configurações
-                </Link>
-              </DropdownMenuItem>
-            )}
             <DropdownMenuItem
               onClick={handleToggleTheme}
               className="cursor-pointer"
@@ -146,7 +144,8 @@ export function UserMenu({ user }: UserMenuProps) {
         open={openLogoutDialog}
         title="Tem certeza?"
         description="Você terá que efetuar novamente login para acessar esta página."
-        actionText="Sair"
+        pending={signingOut}
+        actionText={signingOut ? "Saindo…" : "Sair"}
         onOpenChange={setOpenLogoutDialog}
         onConfirm={handleLogout}
         variant="destructive"

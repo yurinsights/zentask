@@ -32,6 +32,7 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
     searchParams,
   ]);
 
+  const mine = !manager.permissions.includes("ticket:assign") || resolvedSearchParams.tab === "my";
   const page = parsePageParam(resolvedSearchParams.page);
 
   return (
@@ -40,18 +41,20 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
         <div className="space-y-1.5">
           <PageEyebrow>Chamados</PageEyebrow>
           <div className="space-y-1">
-            <HeadingTitle>Chamados</HeadingTitle>
+            <HeadingTitle>{mine ? "Meus chamados" : "Chamados"}</HeadingTitle>
             <p className="text-xs leading-snug text-muted-foreground sm:text-sm">
-              Veja e gerencie todos os chamados da empresa
+              {mine ? "Acompanhe os chamados que você abriu." : "Veja e gerencie todos os chamados da empresa."}
             </p>
           </div>
         </div>
-        <Button size="sm" asChild className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium">
-          <Link href={companyPath(manager.company.slug, "/tickets/new")}>
-            <Plus className="h-3.5 w-3.5" />
-            Criar chamado
-          </Link>
-        </Button>
+        {manager.permissions.includes("ticket:create") && (
+          <Button size="sm" asChild className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium">
+            <Link href={companyPath(manager.company.slug, "/tickets/new")}>
+              <Plus className="h-3.5 w-3.5" />
+              Criar chamado
+            </Link>
+          </Button>
+        )}
       </header>
 
       <Suspense fallback={<Fallback />}>
@@ -59,7 +62,7 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
           companyId={manager.companyId}
           userId={manager.id}
           manager={manager}
-          page={page} mine={resolvedSearchParams.tab === "my"}
+          page={page} mine={mine}
         />
       </Suspense>
     </div>

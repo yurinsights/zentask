@@ -1,3 +1,4 @@
+import type { PermissionKey } from "@/types/permissions";
 import { getCachedDashboardData } from "@/modules/dashboard/queries/get-dashboard-data";
 import { CustomPieChart } from "@/components/charts/pie-chart";
 import { CustomBarChart } from "@/components/charts/bar-chart";
@@ -51,10 +52,12 @@ const PRIORITY_COLOR_MAP: Record<string, string> = {
 export async function DashboardContent({
   companyId,
   companySlug,
+  permissions,
   period,
 }: {
   companyId: string;
   companySlug: string;
+  permissions: PermissionKey[];
   period: DashboardPeriod;
 }) {
   const { filter } = period;
@@ -417,30 +420,38 @@ export async function DashboardContent({
           </CardHeader>
           <CardContent className="px-4 py-4">
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-1">
-              <QuickActionCard
-                title="Novo chamado"
-                description="Abrir solicitação"
-                icon={Plus}
-                href={`/${companySlug}/tickets/new`}
-              />
-              <QuickActionCard
-                title="Painel Kanban"
-                description="Acompanhar fluxo"
-                icon={Kanban}
-                href={`/${companySlug}/tickets/board`}
-              />
-              <QuickActionCard
-                title="Setores"
-                description="Estrutura interna"
-                icon={Building2}
-                href={`/${companySlug}/management/sectors`}
-              />
-              <QuickActionCard
-                title="Colaboradores"
-                description="Equipe e permissões"
-                icon={Users}
-                href={`/${companySlug}/management/collaborators`}
-              />
+              {permissions.includes("ticket:create") && (
+                <QuickActionCard
+                  title="Novo chamado"
+                  description="Abrir solicitação"
+                  icon={Plus}
+                  href={`/${companySlug}/tickets/new`}
+                />
+              )}
+              {permissions.includes("ticket:kanban:view") && (
+                <QuickActionCard
+                  title="Painel Kanban"
+                  description="Acompanhar fluxo"
+                  icon={Kanban}
+                  href={`/${companySlug}/tickets/board`}
+                />
+              )}
+              {permissions.includes("user:manage") && (
+                <QuickActionCard
+                  title="Setores"
+                  description="Estrutura interna"
+                  icon={Building2}
+                  href={`/${companySlug}/management/sectors`}
+                />
+              )}
+              {permissions.includes("user:manage") && (
+                <QuickActionCard
+                  title="Colaboradores"
+                  description="Equipe e permissões"
+                  icon={Users}
+                  href={`/${companySlug}/management/collaborators`}
+                />
+              )}
             </div>
           </CardContent>
         </Card>

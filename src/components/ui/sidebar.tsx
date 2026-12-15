@@ -97,6 +97,8 @@ function SidebarProvider({
   React.useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       if (
+        !event.repeat && !event.defaultPrevented && !event.isComposing &&
+        !(event.target instanceof HTMLElement && event.target.closest("input, textarea, [contenteditable], [role=dialog]")) &&
         event.key === SIDEBAR_KEYBOARD_SHORTCUT &&
         (event.metaKey || event.ctrlKey)
       ) {

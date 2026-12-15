@@ -33,6 +33,7 @@ import {
 } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { navMain } from "@/constants/sidebar-links";
+import { homePath } from "@/modules/auth/rules/access";
 import { filterNavByPermissions } from "@/lib/filter-nav";
 import type { NavItem } from "@/types/navigation";
 import type { ServerUser } from "@/types/server-user";
@@ -68,12 +69,7 @@ export function AppShell({ user, children }: AppShellProps) {
     [pathname],
   );
 
-  const defaultHomeUrl = React.useMemo(() => {
-    const first = filteredNav[0];
-    if (first?.url) return buildUrl(first.url);
-    if (first?.items?.[0]?.url) return buildUrl(first.items[0].url);
-    return buildUrl("/dashboard");
-  }, [filteredNav, buildUrl]);
+  const defaultHomeUrl = homePath(user.company.slug, user.permissions) ?? "/inactive";
 
   const getBreadcrumb = () => {
     for (const item of filteredNav) {
@@ -151,7 +147,6 @@ export function AppShell({ user, children }: AppShellProps) {
                     width={28}
                     height={28}
                     className="hidden size-7 shrink-0 object-contain group-data-[collapsible=icon]:block"
-                    priority
                   />
                 </Link>
               </SidebarMenuButton>
@@ -313,20 +308,12 @@ export function AppShell({ user, children }: AppShellProps) {
           </div>
 
           <div className="flex shrink-0 items-center gap-2">
-            <div className="hidden items-center gap-1.5 rounded-full border border-border/80 bg-card/85 px-2.5 py-1 shadow-2xs xl:flex">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-60 motion-reduce:animate-none" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-success" />
-              </span>
-              <span className="font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
-                Online
-              </span>
-            </div>
-
             <Button
               type="button"
               variant="outline"
               size="sm"
+              aria-label="Abrir comandos"
+              aria-keyshortcuts="Control+k Meta+k"
               onClick={() => setCommandOpen(true)}
               className="h-8 gap-2 rounded-xl border-border/80 bg-card/85 px-2.5 text-xs font-normal text-muted-foreground hover:bg-card hover:text-foreground"
             >
@@ -343,7 +330,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 size="sm"
                 className="h-8 gap-1.5 rounded-xl px-3 text-xs"
               >
-                <Link href={buildUrl("/tickets/new")}>
+                <Link aria-label="Novo chamado" href={buildUrl("/tickets/new")}>
                   <Plus className="h-3.5 w-3.5" />
                   <span className="hidden sm:inline">Novo chamado</span>
                 </Link>
@@ -360,6 +347,7 @@ export function AppShell({ user, children }: AppShellProps) {
         <div className="flex flex-1 flex-col px-2 pt-2 pb-2 sm:pr-3 sm:pl-0 sm:pb-3">
           <div
             id="main-content"
+            tabIndex={-1}
             className="flex w-full flex-1 flex-col rounded-[22px] border border-border/85 bg-background shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_12px_32px_-18px_color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--foreground)_5%,transparent)]"
           >
             <div className="w-full flex-1 p-6 sm:p-8">

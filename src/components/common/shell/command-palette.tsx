@@ -49,10 +49,13 @@ export function CommandPalette({
   const { setTheme } = useTheme();
   const [query, setQuery] = React.useState("");
   const [activeIndex, setActiveIndex] = React.useState(0);
-  const inputRef = React.useRef<HTMLInputElement>(null);
+  const listId = React.useId();
+  const previousFocus = React.useRef<HTMLElement | null>(null);
 
   React.useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || e.repeat) return;
+      if (!open && e.target instanceof HTMLElement && e.target.closest("[role=dialog], [role=alertdialog]")) return;
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
         onOpenChange(!open);
@@ -62,12 +65,6 @@ export function CommandPalette({
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [open, onOpenChange]);
 
-  React.useEffect(() => {
-    if (open) {
-      setQuery("");
-      setActiveIndex(0);
-    }
-  }, [open]);
 
   const actions = React.useMemo<CommandAction[]>(() => {
     const list: CommandAction[] = [];
@@ -143,9 +140,6 @@ export function CommandPalette({
     });
   }, [actions, query]);
 
-  React.useEffect(() => {
-    setActiveIndex(0);
-  }, [query]);
 
   const grouped = React.useMemo(() => {
     const map = new Map<string, CommandAction[]>();
@@ -157,7 +151,14 @@ export function CommandPalette({
     return Array.from(map.entries());
   }, [filtered]);
 
+  const ordered = grouped.flatMap(([, items]) => items);
+  const selectedId = ordered[activeIndex] ? listId + "-" + activeIndex : undefined;
+  React.useEffect(() => {
+    if (open && selectedId) document.getElementById(selectedId)?.scrollIntoView({ block: "nearest" });
+  }, [open, selectedId]);
+
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    if (e.nativeEvent.isComposing) return;
     if (e.key === "ArrowDown") {
       e.preventDefault();
       setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
@@ -166,19 +167,26 @@ export function CommandPalette({
       setActiveIndex((prev) =>
         filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0,
       );
-    } else if (e.key === "Enter" && filtered[activeIndex]) {
+    } else if (e.key === "Enter" && ordered[activeIndex]) {
       e.preventDefault();
-      filtered[activeIndex].onSelect();
+      ordered[activeIndex].onSelect();
     }
   };
 
-  let flatIndex = -1;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
-        onKeyDown={handleKeyDown}
+        onOpenAutoFocus={() => {
+          previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          previousFocus.current?.focus();
+          setQuery("");
+          setActiveIndex(0);
+        }}
         className="max-w-lg gap-0 overflow-hidden border-border/70 p-0 shadow-lg data-[state=open]:animate-none data-[state=closed]:animate-none"
       >
         <DialogTitle className="sr-only">Navegação rápida</DialogTitle>
@@ -186,20 +194,24 @@ export function CommandPalette({
         <div className="flex items-center gap-2.5 border-b border-border/60 px-3.5 py-3">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
-            ref={inputRef}
+            role="combobox"
+            aria-expanded={open}
+            aria-controls={listId}
+            aria-activedescendant={selectedId}
+            aria-autocomplete="list"
+            onKeyDown={handleKeyDown}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setActiveIndex(0); }}
             placeholder="Ir para página ou executar ação..."
             aria-label="Buscar páginas e ações"
             className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
-            autoFocus
           />
           <kbd className="hidden rounded border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-medium text-muted-foreground sm:inline-block">
             ESC
           </kbd>
         </div>
 
-        <div className="max-h-80 overflow-y-auto p-1.5">
+        <div id={listId} role="listbox" aria-label="Comandos" className="max-h-80 overflow-y-auto p-1.5">
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-sm text-muted-foreground">
               Nenhum resultado para &ldquo;{query}&rdquo;.
@@ -212,16 +224,19 @@ export function CommandPalette({
                 </div>
                 <div className="space-y-0.5">
                   {groupItems.map((action) => {
-                    flatIndex += 1;
-                    const idx = flatIndex;
+                    const idx = ordered.indexOf(action);
                     const isSelected = idx === activeIndex;
                     const Icon = action.icon ?? ArrowRight;
 
                     return (
                       <button
                         key={action.id}
+                        tabIndex={-1}
+                        role="option"
+                        id={listId + "-" + idx}
+                        aria-selected={isSelected}
                         type="button"
-                        onMouseEnter={() => setActiveIndex(idx)}
+                        onMouseMove={() => setActiveIndex(idx)}
                         onClick={action.onSelect}
                         className={cn(
                           "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-sm transition-colors duration-150",

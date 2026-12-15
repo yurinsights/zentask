@@ -31,16 +31,18 @@ async function TicketsBoardPageContent() {
             </p>
           </div>
         </div>
-        <Button
-          asChild
-          size="sm"
-          className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium"
-        >
-          <Link href={companyPath(user.company.slug, "/tickets/new")}>
-            <Plus className="h-3.5 w-3.5" />
-            Novo chamado
-          </Link>
-        </Button>
+        {user.permissions.includes("ticket:create") && (
+          <Button
+            asChild
+            size="sm"
+            className="h-9 gap-1.5 rounded-xl px-3.5 text-xs font-medium"
+          >
+            <Link href={companyPath(user.company.slug, "/tickets/new")}>
+              <Plus className="h-3.5 w-3.5" />
+              Novo chamado
+            </Link>
+          </Button>
+        )}
       </header>
 
       <Suspense fallback={<Fallback />}>

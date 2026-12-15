@@ -87,6 +87,7 @@ async function DashboardPageContent({
 
       <Suspense fallback={<DashboardSkeleton />}>
         <DashboardContent
+          permissions={user.permissions}
           companyId={user.companyId}
           companySlug={user.company.slug}
           period={period}

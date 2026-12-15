@@ -10,6 +10,7 @@ import {
 import { Button } from "../ui/button";
 
 interface ConfirmationDialogProps {
+  pending?: boolean;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onConfirm: () => void;
@@ -19,6 +20,7 @@ interface ConfirmationDialogProps {
   variant?: "default" | "destructive" | "ghost" | "outline";
 }
 export function ConfirmationDialog({
+  pending = false,
   open,
   onConfirm,
   onOpenChange,
@@ -28,7 +30,7 @@ export function ConfirmationDialog({
   variant
 }: ConfirmationDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={onOpenChange}>
+    <AlertDialog open={open} onOpenChange={pending ? undefined : onOpenChange}>
       <AlertDialogContent>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
@@ -37,8 +39,8 @@ export function ConfirmationDialog({
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel>Cancelar</AlertDialogCancel>
-          <Button variant={variant} onClick={onConfirm}>{actionText}</Button>
+          <AlertDialogCancel disabled={pending}>Cancelar</AlertDialogCancel>
+          <Button disabled={pending} variant={variant} onClick={onConfirm}>{actionText}</Button>
         </AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>

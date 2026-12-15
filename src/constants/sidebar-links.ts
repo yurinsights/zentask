@@ -7,7 +7,6 @@ import {
   Users,
   Briefcase,
   BarChart3,
-  Settings,
 } from "lucide-react";
 
 export const navMain: NavItem[] = [
@@ -64,11 +63,5 @@ export const navMain: NavItem[] = [
     url: "/reports",
     icon: BarChart3,
     permissions: ["ticket:assign"],
-  },
-  {
-    title: "Configurações",
-    url: "/settings",
-    icon: Settings,
-    permissions: ["user:manage"],
   },
 ];
