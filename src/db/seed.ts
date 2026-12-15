@@ -14,27 +14,8 @@ import {
   jobRoleTable,
 } from "./schema";
 
-const PERMISSIONS = [
-  "ticket:create",
-  "ticket:edit",
-  "ticket:view",
-  "ticket:assign",
-  "ticket:close",
-  "ticket:kanban:view",
-  "user:manage",
-];
-
-const ROLE_PERMISSIONS: Record<string, string[]> = {
-  admin: [
-    "ticket:create",
-    "ticket:edit",
-    "ticket:view",
-    "ticket:assign",
-    "ticket:close",
-    "ticket:kanban:view",
-    "user:manage",
-  ],
-};
+import { PERMISSIONS } from "../types/permissions";
+import { ROLES } from "../types/roles";
 
 async function seed() {
   if (process.env.NODE_ENV === "production") {
@@ -53,7 +34,7 @@ async function seed() {
 
   const companyId = randomUUID();
   const sectorId = randomUUID();
-  const roleId = randomUUID();
+  const adminRoleId = randomUUID();
   const userId = randomUUID();
   const jobRoleId = randomUUID();
 
@@ -78,33 +59,18 @@ async function seed() {
     companyId,
   });
 
-  // ---------------- Role ----------------
-  await db.insert(roleTable).values({
-    id: roleId,
-    name: "admin",
-    description: "Administrador do sistema",
-  });
+  const permissions = await db.insert(permissionTable)
+    .values(PERMISSIONS.map(key => ({ id: randomUUID(), key })))
+    .returning();
 
-  // ---------------- Permissions ----------------
-  const permissionMap = new Map<string, string>();
-
-  for (const key of PERMISSIONS) {
-    const permissionId = randomUUID();
-
-    await db.insert(permissionTable).values({
-      id: permissionId,
-      key,
-    });
-
-    permissionMap.set(key, permissionId);
-  }
-
-  // ---------------- Role → Permissions ----------------
-  for (const permissionKey of ROLE_PERMISSIONS.admin) {
-    await db.insert(rolePermissionTable).values({
-      roleId,
-      permissionId: permissionMap.get(permissionKey)!,
-    });
+  for (const [name, keys] of Object.entries(ROLES)) {
+    const roleId = name === "ADMIN" ? adminRoleId : randomUUID();
+    await db.insert(roleTable).values({ id: roleId, name: name.toLowerCase() });
+    await db.insert(rolePermissionTable).values(
+      permissions
+        .filter(permission => keys.some(key => key === permission.key))
+        .map(permission => ({ roleId, permissionId: permission.id })),
+    );
   }
 
   // ---------------- User ----------------
@@ -115,7 +81,7 @@ async function seed() {
     companyId,
     jobRoleId,
     sectorId,
-    roleId,
+    roleId: adminRoleId,
     emailVerified: true,
     isActive: true,
   });

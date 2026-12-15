@@ -2,7 +2,8 @@
 
 import { DomainError } from "@/server/errors";
 import { db } from "@/db";
-import { ticketAssignmentTable, userTable } from "@/db/schema";
+import { eligibleTechnician } from "@/modules/collaborators/queries/get-technician";
+import { roleTable, ticketAssignmentTable, userTable } from "@/db/schema";
 import { permissionActionClient } from "@/server/action-clients";
 import { invalidate } from "@/server/cache";
 import { and, eq, inArray } from "drizzle-orm";
@@ -29,17 +30,17 @@ export const assignTicket = permissionActionClient("ticket:assign")
     const validUsers = await db
       .select({ id: userTable.id })
       .from(userTable)
+      .innerJoin(roleTable, eq(roleTable.id, userTable.roleId))
       .where(
         and(
           inArray(userTable.id, uniqueUserIds),
-          eq(userTable.companyId, technician.companyId),
-          eq(userTable.isActive, true),
+          eligibleTechnician(technician.companyId),
         ),
       );
 
     if (validUsers.length !== uniqueUserIds.length) {
       throw new DomainError("INVALID_STATE",
-        "Um ou mais usuários são inválidos ou pertencem a outra empresa",
+        "Selecione técnicos ou administradores ativos da empresa",
       );
     }
 

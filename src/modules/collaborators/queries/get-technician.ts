@@ -1,7 +1,15 @@
 import { db } from "@/db";
 import { jobRoleTable, roleTable, userTable } from "@/db/schema";
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, sql } from "drizzle-orm";
 import { requireServerUser } from "@/modules/auth/guards/require-server-user";
+
+export function eligibleTechnician(companyId: string) {
+  return and(
+    eq(userTable.companyId, companyId),
+    eq(userTable.isActive, true),
+    sql`lower(${roleTable.name}) in ('technician', 'admin')`,
+  );
+}
 
 export async function listTechnicians(companyId: string) {
   const rows = await db
@@ -14,13 +22,7 @@ export async function listTechnicians(companyId: string) {
     .from(userTable)
     .innerJoin(roleTable, eq(userTable.roleId, roleTable.id))
     .leftJoin(jobRoleTable, eq(userTable.jobRoleId, jobRoleTable.id))
-    .where(
-      and(
-        eq(userTable.companyId, companyId),
-        eq(roleTable.name, "technician"),
-        eq(userTable.isActive, true)
-      )
-    )
+    .where(eligibleTechnician(companyId))
     .orderBy(asc(userTable.name));
 
   return rows.map((u) => ({

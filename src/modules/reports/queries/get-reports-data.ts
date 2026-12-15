@@ -1,3 +1,4 @@
+import { eligibleTechnician } from "@/modules/collaborators/queries/get-technician";
 import { db } from "@/db";
 import {
   roleTable,
@@ -307,13 +308,7 @@ export async function getReportsData(
       .select({ id: userTable.id, name: userTable.name })
       .from(userTable)
       .innerJoin(roleTable, eq(userTable.roleId, roleTable.id))
-      .where(
-        and(
-          eq(userTable.companyId, companyId),
-          eq(roleTable.name, "technician"),
-          eq(userTable.isActive, true),
-        ),
-      )
+      .where(eligibleTechnician(companyId))
       .orderBy(asc(userTable.name)),
   ]);
 
