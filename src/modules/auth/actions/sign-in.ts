@@ -1,5 +1,6 @@
 "use server";
 
+import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
 import { redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
@@ -11,12 +12,15 @@ type SignInResult =
   | { ok: false; error: "INVALID_CREDENTIALS" | "ACCOUNT_INACTIVE" };
 
 export async function signIn(email: string, password: string): Promise<SignInResult> {
-  const result = await auth.api.signInEmail({
-    body: {
-      email,
-      password,
-    },
-  });
+  let result;
+  try {
+    result = await auth.api.signInEmail({ body: { email, password } });
+  } catch (error) {
+    if (error instanceof APIError && error.status === "UNAUTHORIZED") {
+      return { ok: false, error: "INVALID_CREDENTIALS" };
+    }
+    throw error;
+  }
 
   if (!result?.user?.id) {
     return { ok: false, error: "INVALID_CREDENTIALS" };

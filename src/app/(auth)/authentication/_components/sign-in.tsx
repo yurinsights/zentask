@@ -44,15 +44,17 @@ export function SignInForm() {
 
   async function onSubmit(values: FormValues) {
     setIsLoading(true);
-    const result = await signIn(values.email, values.password);
-
-    if (!result.ok) {
+    try {
+      const result = await signIn(values.email, values.password);
+      if (!result.ok) {
+        toast.error(
+          result.error === "ACCOUNT_INACTIVE"
+            ? "O acesso à conta ou empresa está suspenso"
+            : "E-mail ou senha inválidos",
+        );
+      }
+    } finally {
       setIsLoading(false);
-      toast.error(
-        result.error === "ACCOUNT_INACTIVE"
-          ? "Sua conta foi desativada"
-          : "E-mail ou senha inválidos",
-      );
     }
   }
   return (
