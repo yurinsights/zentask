@@ -19,6 +19,7 @@ export const updateCollaborator = permissionActionClient("user:manage")
         jobRoleId: parsedInput.jobRoleId,
         sectorId: parsedInput.sectorId,
       },
+      db,
     );
 
     if (!validRelations) {

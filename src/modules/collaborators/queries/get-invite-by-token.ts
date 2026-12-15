@@ -13,6 +13,7 @@ export async function getInviteByToken(token: string) {
       and(
         eq(inviteTable.token, token),
         isNull(inviteTable.acceptedAt),
+        isNull(inviteTable.cancelledAt),
         gt(inviteTable.expiresAt, new Date()),
       ),
     )

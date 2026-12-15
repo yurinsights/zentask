@@ -3,6 +3,7 @@ import { InviteEmail } from "./invite-email";
 import { resend } from "./resend";
 
 type SendInviteEmailProps = {
+  inviteId: string;
   email: string;
   inviteUrl: string;
   company: {
@@ -12,6 +13,7 @@ type SendInviteEmailProps = {
 };
 
 export async function sendInviteEmail({
+  inviteId,
   email,
   inviteUrl,
   company,
@@ -28,11 +30,15 @@ export async function sendInviteEmail({
     }),
   );
 
-  const { error } = await resend.emails.send({
+  const { data, error } = await resend.emails.send({
     from: "teste@resend.dev",
     to: email,
     subject: `Aceite o convite para desbloquear o acesso à ${company.name} workspace!`,
     html,
-  });
-  if (error) throw new Error("Resend recusou o envio");
+  }, { idempotencyKey: `invite/${inviteId}` });
+  if (data?.id) return "sent";
+  const status = error?.statusCode;
+  return status && status >= 400 && status < 500 && status !== 408
+    ? "rejected"
+    : "unknown";
 }

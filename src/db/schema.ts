@@ -177,10 +177,17 @@ export const inviteTable = pgTable(
     token: text("token").notNull(),
     expiresAt: timestamp("expires_at").notNull(),
     acceptedAt: timestamp("accepted_at"),
+    cancelledAt: timestamp("cancelled_at"),
+    deliveryStatus: text("delivery_status", {
+      enum: ["pending", "sent", "rejected", "unknown"],
+    }).notNull().default("unknown"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => ({
     tokenIdx: uniqueIndex("invite_token_unique").on(t.token),
+    pendingIdx: uniqueIndex("invite_pending_email_unique")
+      .on(t.companyId, sql`lower(btrim(${t.email}))`)
+      .where(sql`${t.acceptedAt} is null and ${t.cancelledAt} is null`),
     companyIdx: index("invite_company_idx").on(t.companyId),
     emailIdx: index("invite_email_idx").on(t.email),
   })

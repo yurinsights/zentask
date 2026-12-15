@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx --test src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts",
+    "test": "tsx --test src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts src/modules/collaborators/invitations.test.ts",
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
@@ -56,6 +56,7 @@
     "zod": "^4.3.5"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.3.2",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

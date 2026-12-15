@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { db } from "@/db";
+import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
 import { jobRoleTable, roleTable, sectorTable } from "@/db/schema";
 
 interface RelationInput {
@@ -11,7 +11,7 @@ interface RelationInput {
 export async function validateCollaboratorRelations(
   companyId: string,
   { roleId, jobRoleId, sectorId }: RelationInput,
-  database: Pick<typeof db, "select"> = db,
+  database: Pick<PgDatabase<PgQueryResultHKT>, "select">,
 ): Promise<boolean> {
   const [roleRows, jobRoleRows, sectorRows] = await Promise.all([
     database

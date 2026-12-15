@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -56,9 +57,15 @@ export function InviteCollaboratorForm({
 
   const router = useRouter();
 
+  const [pending, setPending] = useState<{ id: string; message: string } | null>(null);
+
   async function onSubmit(values: InviteCollaboratorValues) {
     try {
-      const result = await inviteCollaborator(values);
+      const result = await inviteCollaborator({ ...values, replaceId: pending?.id });
+      if (result?.data?.replaceId && result.data.message) {
+        setPending({ id: result.data.replaceId, message: result.data.message });
+        return;
+      }
 
       if (!result?.data?.success) {
         toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira os dados informados.");
@@ -68,11 +75,8 @@ export function InviteCollaboratorForm({
       toast.success("Convite enviado com sucesso!");
       router.push(companyPath(companySlug, "/management/collaborators"));
       form.reset();
-    } catch (err) {
-      toast.error(
-        "Erro ao enviar convite",
-        err instanceof Error ? { description: err.message } : undefined
-      );
+    } catch {
+      toast.error("Não foi possível confirmar o envio. Confira o convite antes de tentar novamente.");
     }
   }
 
@@ -102,7 +106,10 @@ export function InviteCollaboratorForm({
                 <FormItem>
                   <FormLabel>Email</FormLabel>
                   <FormControl>
-                    <Input placeholder="email@empresa.com" {...field} />
+                    <Input placeholder="email@empresa.com" {...field} onChange={(event) => {
+                      setPending(null);
+                      field.onChange(event);
+                    }} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -192,8 +199,14 @@ export function InviteCollaboratorForm({
                 </FormItem>
               )}
             />
-            <Button type="submit" className="w-full">
-              Enviar convite
+            {pending && (
+              <p role="alert" className="text-sm text-muted-foreground">
+                {pending.message} Reenviar usa os dados deste formulário e invalida
+                o link anterior. Aguarde um minuto entre envios.
+              </p>
+            )}
+            <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+              {form.formState.isSubmitting ? "Enviando…" : pending ? "Reenviar convite" : "Enviar convite"}
             </Button>
           </CardContent>
         </form>

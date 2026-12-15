@@ -36,6 +36,13 @@
       "when": 1796434258038,
       "tag": "0004_tearful_bruce_banner",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797306939726,
+      "tag": "0005_invite_delivery",
+      "breakpoints": true
     }
   ]
 }

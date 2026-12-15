@@ -138,6 +138,9 @@ importers:
         specifier: ^4.3.5
         version: 4.3.5
     devDependencies:
+      '@electric-sql/pglite':
+        specifier: 0.3.2
+        version: 0.3.2
       '@types/node':
         specifier: ^20
         version: 20.19.27
