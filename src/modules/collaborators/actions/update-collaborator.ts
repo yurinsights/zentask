@@ -33,7 +33,7 @@ export const updateCollaborator = permissionActionClient("user:manage")
         name: parsedInput.name,
         roleId: parsedInput.roleId,
         jobRoleId: parsedInput.jobRoleId,
-        sectorId: parsedInput.sectorId,
+        sectorId: parsedInput.sectorId === "" ? null : parsedInput.sectorId,
         updatedAt: new Date(),
       })
       .where(

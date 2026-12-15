@@ -55,7 +55,7 @@ export const inviteCollaborator = permissionActionClient("user:manage")
       id,
       email: normalizedEmail,
       companyId: manager.companyId,
-      sectorId: parsedInput.sectorId,
+      sectorId: parsedInput.sectorId || null,
       roleId: parsedInput.roleId,
       jobRoleId: parsedInput.jobRoleId,
       token,

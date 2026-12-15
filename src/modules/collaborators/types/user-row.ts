@@ -6,6 +6,7 @@ export type UserRow = {
   roleId: string,
   sectorId: string;
   sector: string;
+  jobRoleId: string;
   jobRole: string | null;
   emailVerified: boolean;
   isActive: boolean;

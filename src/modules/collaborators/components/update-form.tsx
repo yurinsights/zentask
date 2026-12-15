@@ -34,7 +34,7 @@ type Props = {
     id: string;
     name: string;
     roleId: string;
-    jobRoleId?: string | null;
+    jobRoleId: string;
     sectorId: string;
   };
   roles: { id: string; name: string }[];
@@ -56,7 +56,7 @@ export function UpdateCollaboratorForm({
       id: user.id,
       name: user.name,
       roleId: user.roleId,
-      jobRoleId: user.jobRoleId ?? undefined,
+      jobRoleId: user.jobRoleId,
       sectorId: user.sectorId,
     },
   });
@@ -148,13 +148,14 @@ export function UpdateCollaboratorForm({
           render={({ field }) => (
             <FormItem>
               <FormLabel>Setor</FormLabel>
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select value={field.value || "__none"} onValueChange={(id) => field.onChange(id === "__none" ? "" : id)}>
                 <FormControl>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Selecione o setor" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent className="mt-10">
+                  <SelectItem value="__none">Sem setor</SelectItem>
                   {sectors.map((sector) => (
                     <SelectItem key={sector.id} value={sector.id}>
                       {sector.name}

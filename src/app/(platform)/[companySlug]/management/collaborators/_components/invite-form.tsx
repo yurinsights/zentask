@@ -34,7 +34,6 @@ import { companyPath } from "@/utils/company-path";
 type Props = {
   roles: { id: string; name: string }[];
   jobRoles: { id: string; name: string }[];
-  companyId: string;
   sectors: { id: string; name: string }[];
   companySlug: string;
 };
@@ -116,7 +115,7 @@ export function InviteCollaboratorForm({
                 <FormItem>
                   <FormLabel>Setor</FormLabel>
 
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select value={field.value || "__none"} onValueChange={(id) => field.onChange(id === "__none" ? "" : id)}>
                     <FormControl>
                       <SelectTrigger className="w-full">
                         <SelectValue placeholder="Selecione o setor" />
@@ -124,6 +123,7 @@ export function InviteCollaboratorForm({
                     </FormControl>
 
                     <SelectContent className="mt-10">
+                      <SelectItem value="__none">Sem setor</SelectItem>
                       {sectors.map((sector) => (
                         <SelectItem key={sector.id} value={sector.id}>
                           {sector.name}

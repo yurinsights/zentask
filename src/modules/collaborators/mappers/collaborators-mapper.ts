@@ -10,6 +10,7 @@ export function mapCollaboratorToUserRow(
     email: user.email,
     role: user.role?.name ?? "—",
     sector: user.sector?.name ?? "—",
+    jobRoleId: user.jobRoleId,
     jobRole: user.jobRole?.name ?? null,
     roleId: user.roleId,
     sectorId: user.sectorId? user.sectorId : "",

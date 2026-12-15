@@ -1,7 +1,7 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
 import { getRolesAndJobRoles } from "@/modules/collaborators/queries/get-roles";
-import { getSectors } from "@/modules/sectors/queries/get-sectors";
+import { getSectorOptions } from "@/modules/sectors/queries/get-sector-options";
 import { Metadata } from "next";
 import { InviteCollaboratorForm } from "../_components/invite-form";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
@@ -25,7 +25,7 @@ export default function CreateCollaboratorPage() {
 async function CreateCollaboratorPageContent() {
   const manager = await requirePermission("user:manage");
   const { roles, jobRoles } = await getRolesAndJobRoles(manager.companyId);
-  const sectors = await getSectors();
+  const sectors = await getSectorOptions(manager.companyId);
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">
@@ -45,8 +45,7 @@ async function CreateCollaboratorPageContent() {
       <InviteCollaboratorForm
         roles={roles}
         jobRoles={jobRoles}
-        companyId={manager.companyId}
-        sectors={sectors.rows}
+        sectors={sectors}
         companySlug={manager.company.slug}
       />
     </div>
