@@ -19,7 +19,7 @@ cd zentask
 pnpm install --frozen-lockfile
 ```
 
-Crie um arquivo `.env` na raiz. Use a URL e as credenciais do seu banco de desenvolvimento e gere um valor exclusivo para `BETTER_AUTH_SECRET` com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
+Copie [`.env.example`](.env.example) para `.env` na raiz. Use a URL e as credenciais do seu banco de desenvolvimento e gere um valor exclusivo para `BETTER_AUTH_SECRET` com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
 
 ```dotenv
 DATABASE_URL=postgresql://usuario:senha@host:5432/zentask?sslmode=require
@@ -32,7 +32,7 @@ RESEND_API_KEY=sua_chave_resend
 SEED_ADMIN_PASSWORD=sua_senha_de_desenvolvimento
 ```
 
-`BETTER_AUTH_URL` define a origem da autenticação. `NEXT_PUBLIC_APP_URL` é a origem usada nos links de convite e na lista de origens confiáveis. Se o certificado do PostgreSQL exigir uma autoridade certificadora própria, defina `DATABASE_CA_CERT` com o conteúdo PEM da CA. `RESEND_API_KEY` configura o cliente de e-mail. Para enviar convites a destinatários externos, configure um remetente de domínio verificado no [módulo de envio](src/lib/email/send-invite.ts), que usa o domínio de teste `resend.dev`.
+`BETTER_AUTH_URL` define a origem da autenticação. `NEXT_PUBLIC_APP_URL` é a origem usada nos links de convite e na lista de origens confiáveis. Se o certificado do PostgreSQL exigir uma autoridade certificadora própria, defina `DATABASE_CA_CERT` com o conteúdo PEM da CA. `RESEND_API_KEY` configura o cliente de e-mail. Para enviar convites externos, defina `EMAIL_FROM` com um remetente de domínio verificado. O padrão de desenvolvimento é `teste@resend.dev`.
 
 ### Banco e primeiro acesso
 
@@ -47,7 +47,7 @@ pnpm exec drizzle-kit migrate
 pnpm db:seed
 ```
 
-O seed cria a empresa `acme` e a conta `admin@acme.com`. O administrador inicial já possui uma credencial compatível com o Better Auth e permissão para visualizar o Kanban.
+O seed cria a empresa `acme` e a conta `admin@acme.com` em uma transação. O administrador inicial já possui uma credencial compatível com o Better Auth e permissão para visualizar o Kanban. Repetir o seed preserva a senha e os dados existentes. Se a empresa já existir sem a conta inicial, o comando interrompe a operação.
 
 Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. Entre com `admin@acme.com` e o valor de `SEED_ADMIN_PASSWORD` para acessar `/acme/dashboard`.
 
@@ -56,10 +56,19 @@ Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. E
 | Comando | Uso |
 | --- | --- |
 | `pnpm dev` | Inicia o servidor de desenvolvimento. |
-| `pnpm test` | Testa permissões, escopo de leitura e regras dos chamados. |
-| `pnpm lint` | Executa o ESLint. |
+| `pnpm test` | Executa os testes de regras, formulários, convites e relatórios em Node e PGlite. |
+| `pnpm lint` | Executa o ESLint e rejeita avisos. |
+| `pnpm typecheck` | Gera os tipos das rotas e executa o TypeScript. |
+| `pnpm test:browser` | Testa migrações, seed, concorrência e navegação após o build. |
+| `pnpm run check` | Executa a sequência local de validação, incluindo Drizzle e navegador. |
 | `pnpm build` | Gera o build de produção. |
 | `pnpm start` | Inicia o servidor com o build de produção. |
+
+### Validação local e CI
+
+O [workflow de CI](.github/workflows/ci.yml) roda em pushes e pull requests. Para reproduzir a sequência localmente, use Node 22, pnpm 12.18.0, Docker com contêineres Linux e OpenSSL 3. No Windows, o teste usa o Edge e o OpenSSL do Git. Configure `OPENSSL_BIN` para outro caminho. No Linux, instale o navegador com `pnpm exec playwright-core install --with-deps chromium`. Execute `pnpm run check` com a porta 34987 disponível.
+
+O teste inicia um PostgreSQL 16 temporário com TLS. Uma base verifica a atualização desde a 0004, o seed repetido, dez criações simultâneas de chamados e o aceite único de um convite com e-mail simulado. Outra recebe as migrações desde o início e dados fictícios para testar os três perfis. A recuperação de falhas simula uma tabela indisponível nessa segunda base. O teste descarta o contêiner ao terminar. O CI usa configurações fictícias e não executa migrações no banco da aplicação.
 
 ## Arquitetura
 
