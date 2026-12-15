@@ -1,4 +1,5 @@
 import "dotenv/config";
+import { and, eq } from "drizzle-orm";
 import { randomUUID } from "crypto";
 import { hashPassword } from "better-auth/crypto";
 import { db } from "./index";
@@ -30,69 +31,76 @@ async function seed() {
   }
 
   console.log("🌱 Seeding database...");
-  console.log("SEED START");
 
-  const companyId = randomUUID();
-  const sectorId = randomUUID();
-  const adminRoleId = randomUUID();
-  const userId = randomUUID();
-  const jobRoleId = randomUUID();
+  await db.transaction(async (tx) => {
+    const companyId = randomUUID();
+    const sectorId = randomUUID();
+    const adminRoleId = randomUUID();
+    const userId = randomUUID();
+    const jobRoleId = randomUUID();
 
-  // ---------------- Company ----------------
-  await db.insert(companyTable).values({
-    id: companyId,
-    name: "Acme Inc",
-    slug: "acme",
-  });
+    const [created] = await tx.insert(companyTable).values({
+      id: companyId,
+      name: "Acme Inc",
+      slug: "acme",
+    }).onConflictDoNothing({ target: companyTable.slug }).returning({ id: companyTable.id });
 
-  // ---------------- Job Role ----------------
-  await db.insert(jobRoleTable).values({
-    id: jobRoleId,
-    name: "Gestor",
-    companyId,
-  });
+    if (!created) {
+      const [admin] = await tx.select({ id: userTable.id })
+        .from(userTable)
+        .innerJoin(companyTable, eq(companyTable.id, userTable.companyId))
+        .innerJoin(accountTable, eq(accountTable.userId, userTable.id))
+        .where(and(eq(companyTable.slug, "acme"), eq(userTable.email, "admin@acme.com"),
+          eq(accountTable.providerId, "credential")));
+      if (!admin) throw new Error("A empresa acme já existe sem a conta inicial. Confira a base.");
+      return;
+    }
 
-  // ---------------- Sector ----------------
-  await db.insert(sectorTable).values({
-    id: sectorId,
-    name: "Suporte",
-    companyId,
-  });
+    await tx.insert(jobRoleTable).values({
+      id: jobRoleId,
+      name: "Gestor",
+      companyId,
+    });
 
-  const permissions = await db.insert(permissionTable)
-    .values(PERMISSIONS.map(key => ({ id: randomUUID(), key })))
-    .returning();
+    await tx.insert(sectorTable).values({
+      id: sectorId,
+      name: "Suporte",
+      companyId,
+    });
 
-  for (const [name, keys] of Object.entries(ROLES)) {
-    const roleId = name === "ADMIN" ? adminRoleId : randomUUID();
-    await db.insert(roleTable).values({ id: roleId, name: name.toLowerCase() });
-    await db.insert(rolePermissionTable).values(
-      permissions
-        .filter(permission => keys.some(key => key === permission.key))
-        .map(permission => ({ roleId, permissionId: permission.id })),
-    );
-  }
+    const permissions = await tx.insert(permissionTable)
+      .values(PERMISSIONS.map(key => ({ id: randomUUID(), key })))
+      .returning();
 
-  // ---------------- User ----------------
-  await db.insert(userTable).values({
-    id: userId,
-    name: "Admin",
-    email: "admin@acme.com",
-    companyId,
-    jobRoleId,
-    sectorId,
-    roleId: adminRoleId,
-    emailVerified: true,
-    isActive: true,
-  });
+    for (const [name, keys] of Object.entries(ROLES)) {
+      const roleId = name === "ADMIN" ? adminRoleId : randomUUID();
+      await tx.insert(roleTable).values({ id: roleId, name: name.toLowerCase() });
+      await tx.insert(rolePermissionTable).values(
+        permissions
+          .filter(permission => keys.some(key => key === permission.key))
+          .map(permission => ({ roleId, permissionId: permission.id })),
+      );
+    }
 
-  // ---------------- Account ----------------
-  await db.insert(accountTable).values({
-    id: randomUUID(),
-    userId,
-    providerId: "credential",
-    accountId: userId,
-    password: await hashPassword(adminPassword),
+    await tx.insert(userTable).values({
+      id: userId,
+      name: "Admin",
+      email: "admin@acme.com",
+      companyId,
+      jobRoleId,
+      sectorId,
+      roleId: adminRoleId,
+      emailVerified: true,
+      isActive: true,
+    });
+
+    await tx.insert(accountTable).values({
+      id: randomUUID(),
+      userId,
+      providerId: "credential",
+      accountId: userId,
+      password: await hashPassword(adminPassword),
+    });
   });
 
   console.log("✅ Seed finalizado com sucesso");
@@ -101,6 +109,6 @@ async function seed() {
 }
 
 seed().catch((err) => {
-  console.error("❌ Erro no seed", err);
+  console.error("Erro no seed", err instanceof Error ? err.name : "Erro inesperado");
   process.exit(1);
 });

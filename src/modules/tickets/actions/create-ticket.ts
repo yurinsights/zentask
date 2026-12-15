@@ -1,15 +1,11 @@
 "use server";
 
 import { db } from "@/db";
-import {
-  companyTicketCounterTable,
-  sectorTable,
-  ticketTable,
-} from "@/db/schema";
+import { sectorTable } from "@/db/schema";
+import { insertTicket } from "../insert-ticket";
 import { permissionActionClient } from "@/server/action-clients";
 import { invalidate } from "@/server/cache";
-import { randomUUID } from "crypto";
-import { and, eq, sql } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { returnValidationErrors } from "next-safe-action";
 import { inputSchema } from "../schemas/create-ticket";
 
@@ -30,32 +26,7 @@ export const createTicket = permissionActionClient("ticket:create")
       });
     }
 
-    await db.transaction(async (tx) => {
-      const [counter] = await tx
-        .insert(companyTicketCounterTable)
-        .values({ companyId: user.companyId, lastSeq: 1 })
-        .onConflictDoUpdate({
-          target: companyTicketCounterTable.companyId,
-          set: { lastSeq: sql`${companyTicketCounterTable.lastSeq} + 1` },
-        })
-        .returning({ lastSeq: companyTicketCounterTable.lastSeq });
-
-      const ticketNumber = `TCKT-${counter.lastSeq}`;
-
-      await tx.insert(ticketTable).values({
-        id: randomUUID(),
-        title,
-        ticketNumber,
-        description,
-        companyId: user.companyId,
-        sectorId,
-        status: "OPEN",
-        createdById: user.id,
-        priority,
-        createdAt: new Date(),
-      });
-    });
-
+    await insertTicket(db, user, { title, description, priority, sectorId });
     invalidate(user.companyId, "ticketCreated");
     return { success: true };
   });

@@ -1,4 +1,4 @@
-// Run pnpm build first. Requires Docker, Edge and OpenSSL 3 (OPENSSL_BIN).
+// Run pnpm build first. Requires Docker, Chromium (Edge on Windows) and OpenSSL 3.
 import { execFileSync, spawn } from "node:child_process";
 import { readFileSync, mkdtempSync, unlinkSync, rmdirSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -12,6 +12,7 @@ import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { checkConcurrency, checkPages, seedPages } from "./tickets.mjs";
+import { checkDatabase } from "./database.mjs";
 import roles from "../../src/types/roles.ts";
 const { ROLES } = roles;
 const run = (cmd, ...args) =>
@@ -43,7 +44,7 @@ async function provision() {
     key,
     "-out",
     cert,
-    "-quiet",
+    "-batch",
   );
   ca = readFileSync(cert, "utf8");
   id = run(
@@ -81,6 +82,7 @@ async function provision() {
     }
   }
   await sql`CREATE EXTENSION pg_stat_statements`;
+  await checkDatabase(sql, url, ca, origin);
   const db = drizzle(sql);
   for (let i = 0; i < 2; i++)
     await migrate(db, { migrationsFolder: "drizzle" });
@@ -199,7 +201,10 @@ async function startServer() {
 try {
   await provision();
   await startServer();
-  browser = await chromium.launch({ channel: "msedge", headless: true });
+  browser = await chromium.launch({
+    channel: process.platform === "win32" ? "msedge" : undefined,
+    headless: true,
+  });
   const list = "/tickets/all-tickets";
   for (const c of ["alpha", "beta"]) {
     for (const role of ["admin", "technician", "user"]) {
