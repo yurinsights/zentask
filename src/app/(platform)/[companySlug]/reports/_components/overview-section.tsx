@@ -8,7 +8,7 @@ import {
 import { CustomBarChart } from "@/components/charts/bar-chart";
 import { CustomLineChart } from "@/components/charts/line-chart";
 import { CustomPieChart } from "@/components/charts/pie-chart";
-import { ReportsData } from "@/helpers/services/reports/reports-types";
+import { ReportsData } from "@/modules/reports/types/reports-types";
 
 const STATUS_ORDER: Record<string, number> = {
   OPEN: 0,

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requireServerUser } from "@/modules/auth/guards/require-server-user";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";

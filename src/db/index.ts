@@ -1,12 +1,11 @@
-import "dotenv/config";
-
+import { env } from "@/server/env";
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
 import * as schema from "./schema";
 import * as relations from "./relations";
 
-const caCert = process.env.DATABASE_CA_CERT;
+const caCert = env.DATABASE_CA_CERT;
 
 const globalForDb = globalThis as unknown as {
   postgresClient?: ReturnType<typeof postgres>;
@@ -14,7 +13,7 @@ const globalForDb = globalThis as unknown as {
 
 const client =
   globalForDb.postgresClient ??
-  postgres(process.env.DATABASE_URL!, {
+  postgres(env.DATABASE_URL, {
     ssl: caCert
       ? { rejectUnauthorized: true, ca: caCert }
       : { rejectUnauthorized: true },

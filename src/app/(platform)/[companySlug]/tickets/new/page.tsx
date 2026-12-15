@@ -4,10 +4,8 @@ import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Metadata } from "next";
 import NewTicketActions from "./_components/actions";
 import { NewTicketForm } from "./_components/form";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
-import { db } from "@/db";
-import { sectorTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { requireServerUser } from "@/modules/auth/guards/require-server-user";
+import { getSectorOptions } from "@/modules/sectors/queries/get-sector-options";
 
 export const metadata: Metadata = {
   title: "Criar Chamado",
@@ -24,14 +22,7 @@ export default function NewTicketPage() {
 async function NewTicketPageContent() {
   const user = await requireServerUser();
 
-  const sectors = await db.query.sectorTable.findMany({
-    where: eq(sectorTable.companyId, user.company.id),
-    orderBy: [sectorTable.name],
-    columns: {
-      id: true,
-      name: true,
-    },
-  });
+  const sectors = await getSectorOptions(user.companyId);
   return (
     <div className="space-y-6">
       <header className="flex flex-col gap-4 border-b border-border/70 pb-5 sm:flex-row sm:items-end sm:justify-between">

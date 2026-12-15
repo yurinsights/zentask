@@ -1,6 +1,6 @@
 import dynamic from "next/dynamic";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ReportsData } from "@/helpers/services/reports/reports-types";
+import { ReportsData } from "@/modules/reports/types/reports-types";
 
 type Props = {
   data: ReportsData;

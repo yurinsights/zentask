@@ -18,7 +18,7 @@ import { toast } from "sonner";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 import { companyPath } from "@/utils/company-path";
-import { createTicket } from "@/actions/tickets/create-ticket";
+import { createTicket } from "@/modules/tickets/actions/create-ticket";
 import {
   Select,
   SelectContent,

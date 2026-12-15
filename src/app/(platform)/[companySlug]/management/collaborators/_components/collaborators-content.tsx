@@ -1,7 +1,7 @@
-import { UserTable } from "@/features/users/user-table";
-import { getCollaboratorsForTable } from "@/helpers/services/collaborators/get-collaborators";
-import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
-import { listSectors } from "@/helpers/services/get-sectors";
+import { UserTable } from "@/modules/collaborators/components/user-table";
+import { getCollaboratorsForTable } from "@/modules/collaborators/queries/get-collaborators";
+import { getRolesAndJobRoles } from "@/modules/collaborators/queries/get-roles";
+import { listSectors } from "@/modules/sectors/queries/get-sectors";
 import { ServerUser } from "@/types/server-user";
 
 type Props = {

@@ -1,7 +1,7 @@
-import { getJobRolesForTable } from "@/helpers/services/get-job-roles";
+import { getJobRolesForTable } from "@/modules/job-roles/queries/get-job-roles";
 import { ServerUser } from "@/types/server-user";
 
-import { JobRoleTable } from "@/features/job-roles/job-role-table";
+import { JobRoleTable } from "@/modules/job-roles/components/job-role-table";
 
 type Props = {
   manager: ServerUser;

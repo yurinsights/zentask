@@ -1,4 +1,4 @@
-import type { TimelineFilter } from "@/helpers/services/dashboard/dashboard-types";
+import type { TimelineFilter } from "@/modules/dashboard/types/dashboard-types";
 import { Suspense } from "react";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
@@ -6,7 +6,7 @@ import { DashboardContent } from "./_components/dashboard-content";
 import { DashboardSkeleton } from "./_components/dashboard-skeleton";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
-import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
+import { requireTenantUser } from "@/modules/auth/guards/require-tenant-user";
 import { companyPath } from "@/utils/company-path";
 
 type Params = Promise<{ companySlug: string }>;

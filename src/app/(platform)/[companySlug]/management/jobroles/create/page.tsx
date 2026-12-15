@@ -5,7 +5,7 @@ import { JobRoleManagementForm } from "../_components/jobrole-management-form";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 
 export default function CreateJobRole() {
   return (

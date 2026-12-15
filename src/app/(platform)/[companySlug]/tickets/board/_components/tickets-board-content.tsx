@@ -1,71 +1,15 @@
-import { db } from "@/db";
-import { ticketTable } from "@/db/schema";
-import { and, desc, eq, inArray } from "drizzle-orm";
-import { cacheLife, cacheTag } from "next/cache";
 import { TicketsCard } from "./ticket-card";
-import { can } from "@/lib/can";
-import { cacheTags } from "@/lib/cache-tags";
+import { getCachedBoardTickets } from "@/modules/tickets/queries/get-board-tickets";
+import { isTicketParticipant } from "@/modules/tickets/rules/participation";
+import type { ServerUser } from "@/types/server-user";
 
-type Props = {
-  userId: string;
-  companyId: string;
-};
-
-const DONE_BOARD_LIMIT = 50;
-
-async function getCachedBoardTickets(companyId: string) {
-  "use cache";
-  cacheTag(cacheTags.tickets(companyId));
-  cacheLife("minutes");
-
-  const ticketRelations = {
-    company: {
-      columns: { name: true },
-    },
-    sector: {
-      columns: { name: true },
-    },
-    createdBy: {
-      columns: { id: true, name: true },
-    },
-    assignments: {
-      with: {
-        user: {
-          columns: { id: true, name: true },
-        },
-      },
-    },
-  } as const;
-
-  const [activeTickets, doneTickets] = await Promise.all([
-    db.query.ticketTable.findMany({
-      with: ticketRelations,
-      where: and(
-        eq(ticketTable.companyId, companyId),
-        inArray(ticketTable.status, ["OPEN", "IN_PROGRESS"]),
-      ),
-      orderBy: desc(ticketTable.createdAt),
-      limit: 200,
-    }),
-    db.query.ticketTable.findMany({
-      with: ticketRelations,
-      where: and(
-        eq(ticketTable.companyId, companyId),
-        eq(ticketTable.status, "DONE"),
-      ),
-      orderBy: [desc(ticketTable.finishedAt), desc(ticketTable.createdAt)],
-      limit: DONE_BOARD_LIMIT,
-    }),
-  ]);
-
-  return [...activeTickets, ...doneTickets];
-}
-
-export default async function TicketsBoardContent({ userId, companyId }: Props) {
-  const [canChangeStatus, tickets] = await Promise.all([
-    userId ? can(userId, "ticket:close", { companyId }) : Promise.resolve(false),
-    getCachedBoardTickets(companyId),
-  ]);
+export default async function TicketsBoardContent({ user }: { user: ServerUser }) {
+  const rows = await getCachedBoardTickets(user.companyId);
+  const allowed = user.permissions.includes("ticket:close");
+  const tickets = rows.map(ticket => ({
+    ...ticket,
+    canChangeStatus: allowed && isTicketParticipant(user, ticket),
+  }));
 
   const ticketsByStatus = tickets.reduce(
     (acc, ticket) => {
@@ -83,7 +27,6 @@ export default async function TicketsBoardContent({ userId, companyId }: Props) 
           key={status}
           status={status}
           tickets={ticketsByStatus[status] || []}
-          canChangeStatus={canChangeStatus}
         />
       ))}
     </div>

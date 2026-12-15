@@ -1,14 +1,14 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
-import { getRolesAndJobRoles } from "@/helpers/services/get-roles";
-import { getSectors } from "@/helpers/services/get-sectors";
+import { getRolesAndJobRoles } from "@/modules/collaborators/queries/get-roles";
+import { getSectors } from "@/modules/sectors/queries/get-sectors";
 import { Metadata } from "next";
 import { InviteCollaboratorForm } from "../_components/invite-form";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { companyPath } from "@/utils/company-path";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 
 export const metadata: Metadata = {
   title: "Criar Colaborador",

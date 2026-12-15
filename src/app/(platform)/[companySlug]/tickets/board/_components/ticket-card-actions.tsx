@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { changeTicketStatus } from "@/actions/tickets/change-ticket-status";
+import { changeTicketStatus } from "@/modules/tickets/actions/change-ticket-status";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -37,16 +37,8 @@ export const TicketCardActions = ({
       newStatus,
     });
 
-    if (result?.data?.success === false) {
-      toast.error(result.data.error?.[0] ?? "Erro ao alterar status");
-      return;
-    }
-
-    if (result?.serverError) {
-      toast.error(result.serverError, {
-        duration: 5000,
-        description: result?.data?.description,
-      });
+    if (!result || result.serverError || result.validationErrors) {
+      toast.error(result?.serverError ?? "Erro ao alterar status");
       return;
     }
 

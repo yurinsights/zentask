@@ -4,7 +4,7 @@ import "../globals.css";
 import { AppShell } from "@/components/common/shell/app-shell";
 import { Fallback } from "@/components/common/fallback";
 import { ThemeProvider } from "@/components/ui/theme-provider";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requireServerUser } from "@/modules/auth/guards/require-server-user";
 
 export const metadata: Metadata = {
   title: {

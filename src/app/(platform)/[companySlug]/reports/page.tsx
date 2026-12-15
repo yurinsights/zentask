@@ -2,12 +2,12 @@ import { Suspense } from "react";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import ReportsContent from "./_components/reports-content";
 import { Fallback } from "@/components/common/fallback";
-import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requireTenantUser } from "@/modules/auth/guards/require-tenant-user";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import {
   ReportPeriod,
   ReportsFilters,
-} from "@/helpers/services/reports/reports-types";
+} from "@/modules/reports/types/reports-types";
 
 type Params = Promise<{ companySlug: string }>;
 type SearchParams = Promise<{

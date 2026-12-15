@@ -1,6 +1,6 @@
-import { TicketsTable } from "@/features/tickets/ticket-table";
-import { getTechnicians } from "@/helpers/services/get-technician";
-import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
+import { TicketsTable } from "@/modules/tickets/components/ticket-table";
+import { getTechnicians } from "@/modules/collaborators/queries/get-technician";
+import { getTicketsForTable } from "@/modules/tickets/queries/get-tickets";
 import { ServerUser } from "@/types/server-user";
 
 type Props = {

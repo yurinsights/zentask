@@ -1,7 +1,7 @@
 import { Separator } from "@/components/ui/separator";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
-import { requireServerUser } from "@/helpers/server/user/require-server-user";
+import { requireServerUser } from "@/modules/auth/guards/require-server-user";
 
 export async function SiteHeader() {
   const user = await requireServerUser();

@@ -1,5 +1,5 @@
-import { TicketsTable } from "@/features/tickets/ticket-table";
-import { getTicketsForTable } from "@/helpers/services/tickets/get-tickets";
+import { TicketsTable } from "@/modules/tickets/components/ticket-table";
+import { getTicketsForTable } from "@/modules/tickets/queries/get-tickets";
 import { ServerUser } from "@/types/server-user";
 
 type Props = {

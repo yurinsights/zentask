@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { companyPath } from "@/utils/company-path";
 import { Fallback } from "@/components/common/fallback";
 import { Plus } from "lucide-react";

@@ -1,5 +1,5 @@
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import TicketsBoardContent from "./_components/tickets-board-content";
 import { Fallback } from "@/components/common/fallback";
 import { Suspense } from "react";
@@ -44,7 +44,7 @@ async function TicketsBoardPageContent() {
       </header>
 
       <Suspense fallback={<Fallback />}>
-        <TicketsBoardContent userId={user.id} companyId={user.companyId} />
+        <TicketsBoardContent user={user} />
       </Suspense>
     </div>
   );

@@ -1,12 +1,7 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
-
-import { auth } from "@/lib/auth";
-import { db } from "@/db";
-import { userTable } from "@/db/schema";
-import { eq } from "drizzle-orm";
+import { getSessionUser, getUserById } from "@/modules/auth/queries/get-server-user";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -22,25 +17,18 @@ export default function InactiveAccountPage() {
 }
 
 async function InactiveAccountContent() {
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await getSessionUser();
 
   if (!session?.user) {
     redirect("/authentication");
   }
 
-  const dbUser = await db.query.userTable.findFirst({
-    where: eq(userTable.id, session.user.id),
-    with: {
-      company: true,
-    },
-  });
+  const dbUser = await getUserById(session.user.id);
 
   if (!dbUser) {
     redirect("/authentication");
   }
-  if (dbUser.isActive) {
+  if (dbUser.isActive && dbUser.company?.isActive) {
     if (dbUser.company?.slug) {
       redirect(`/${dbUser.company.slug}/dashboard`);
     }
@@ -58,7 +46,7 @@ async function InactiveAccountContent() {
           <h1 className="text-xl font-semibold">Acesso bloqueado</h1>
 
           <p className="text-sm text-muted-foreground">
-            Sua conta foi desativada por um administrador.
+            O acesso à sua conta ou empresa está suspenso.
           </p>
         </CardHeader>
 

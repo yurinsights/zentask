@@ -1,5 +1,5 @@
-import { SectorTable } from "@/features/sectors/sector-table";
-import { getSectorsForTable } from "@/helpers/services/get-sectors";
+import { SectorTable } from "@/modules/sectors/components/sector-table";
+import { getSectorsForTable } from "@/modules/sectors/queries/get-sectors";
 import { ServerUser } from "@/types/server-user";
 
 type SectorsContentProps = {

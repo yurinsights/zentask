@@ -1,5 +1,5 @@
-import { getCachedReportsData } from "@/helpers/services/reports/get-reports-data";
-import { ReportsFilters } from "@/helpers/services/reports/reports-types";
+import { getCachedReportsData } from "@/modules/reports/queries/get-reports-data";
+import { ReportsFilters } from "@/modules/reports/types/reports-types";
 import ReportsFiltersBar from "./reports-filters";
 import ReportsTabs from "./reports-tabs";
 

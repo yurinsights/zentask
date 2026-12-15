@@ -84,6 +84,8 @@ Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. E
 
 ## Arquitetura
 
+O ZenTask é um monólito modular. Os módulos compartilham uma aplicação Next.js, um banco PostgreSQL e um único processo de implantação.
+
 O projeto usa Next.js 16 com App Router, React 19, TypeScript e Tailwind CSS 4. O Better Auth gerencia sessões com e-mail e senha. Drizzle ORM conecta a aplicação ao PostgreSQL, Zod valida entradas nas Server Actions e Recharts renderiza os gráficos.
 
 As páginas privadas ficam sob `/{companySlug}`. No servidor, o layout confere o slug da empresa da sessão, as consultas usam o ID da empresa como escopo e as operações protegidas verificam permissões por papel. As consultas em cache usam tags por empresa para atualizar as telas após alterações.
@@ -91,7 +93,23 @@ As páginas privadas ficam sob `/{companySlug}`. No servidor, o layout confere o
 | Diretório | Conteúdo |
 | --- | --- |
 | [`src/app/`](src/app/) | Página pública, login, convites, rotas autenticadas e endpoints de autenticação. |
-| [`src/actions/`](src/actions/) | Operações de escrita para chamados, colaboradores, setores e cargos. |
-| [`src/helpers/`](src/helpers/) | Consultas para as telas e verificações de sessão, empresa e permissões. |
-| [`src/db/`](src/db/) e [`drizzle/`](drizzle/) | Esquema, relações, seed e migrações SQL. |
-| [`src/features/`](src/features/) e [`src/components/`](src/components/) | Interface dos módulos e componentes compartilhados. |
+| [src/modules/](src/modules/) | Autenticação, chamados, colaboradores, setores, cargos, dashboard e relatórios. |
+| [src/server/](src/server/) | Clientes de Server Actions, escopo de empresa, cache, ambiente e erros. |
+| [src/lib/](src/lib/) | Integrações com Better Auth e Resend e utilitários comuns. |
+| [src/db/](src/db/) e [drizzle/](drizzle/) | Esquema, relações, seed e migrações SQL. |
+| [src/components/](src/components/) | Interface compartilhada entre módulos. |
+
+### Organização de um módulo
+
+Cada módulo cria apenas as pastas de que precisa. Em [chamados](src/modules/tickets/), a ação [change-ticket-status.ts](src/modules/tickets/actions/change-ticket-status.ts) valida a entrada, consulta o chamado da empresa, aplica as regras de participação e status, grava a mudança e invalida o cache.
+
+| Pasta | Responsabilidade |
+| --- | --- |
+| [actions/](src/modules/tickets/actions/) | Uma Server Action por arquivo, com autorização, escrita e transações. |
+| [queries/](src/modules/tickets/queries/) | Leituras e consultas com cache. |
+| [schemas/](src/modules/tickets/schemas/) | Validação de entradas com Zod. |
+| [rules/](src/modules/tickets/rules/) | Regras puras e testes unitários. |
+| [components/](src/modules/tickets/components/) | Interface reutilizável do módulo. |
+| [types/](src/modules/tickets/types/), [mappers/](src/modules/tickets/mappers/) e [constants/](src/modules/tickets/constants/) | Tipos, conversões de dados e constantes do módulo. |
+
+Execute os testes de chamados com `pnpm exec tsx --test src/modules/tickets/rules/status.test.ts`.

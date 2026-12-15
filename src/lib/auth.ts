@@ -1,3 +1,4 @@
+import { env } from "@/server/env";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 
@@ -25,10 +26,9 @@ export const auth = betterAuth({
   verification: {
     modelName: "verificationTable",
   },
-  secret: process.env.BETTER_AUTH_SECRET,
-  trustedOrigins: process.env.NEXT_PUBLIC_APP_URL
-    ? [process.env.NEXT_PUBLIC_APP_URL]
-    : undefined,
+  secret: env.BETTER_AUTH_SECRET,
+  baseURL: env.BETTER_AUTH_URL,
+  trustedOrigins: [env.NEXT_PUBLIC_APP_URL],
   rateLimit: {
     enabled: true,
     window: 60,

@@ -14,7 +14,7 @@ import {
   ReportsData,
   ReportsFilterOptions,
   ReportsFilters,
-} from "@/helpers/services/reports/reports-types";
+} from "@/modules/reports/types/reports-types";
 import { Download, RotateCcw } from "lucide-react";
 
 type Props = {

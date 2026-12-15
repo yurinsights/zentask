@@ -23,7 +23,7 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { useState } from "react";
-import { signIn } from "@/actions/authentication";
+import { signIn } from "@/modules/auth/actions/sign-in";
 import { Spinner } from "@/components/ui/spinner";
 
 const formSchema = z.object({

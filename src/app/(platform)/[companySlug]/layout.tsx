@@ -1,4 +1,4 @@
-import { requireTenantUser } from "@/helpers/server/user/require-tenant-user";
+import { requireTenantUser } from "@/modules/auth/guards/require-tenant-user";
 
 export default async function CompanyLayout({
   children,

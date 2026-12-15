@@ -29,6 +29,7 @@ interface TicketCardProps {
   ticketNumber: string | null;
   company: { name: string };
   sector: { name: string };
+  canChangeStatus: boolean;
   createdBy: { name: string };
   assignments: { user: { name: string } }[];
 }
@@ -86,10 +87,8 @@ function getInitials(name: string): string {
 export function TicketsCard({
   status,
   tickets,
-  canChangeStatus,
 }: {
   status: string;
-  canChangeStatus: boolean;
   tickets: TicketCardProps[];
 }) {
   const meta = STATUS_META[status] ?? STATUS_META.DONE;
@@ -144,7 +143,7 @@ export function TicketsCard({
                       </div>
 
                       <TicketCardActions
-                        canChangeStatus={canChangeStatus}
+                        canChangeStatus={ticket.canChangeStatus}
                         status={status}
                         ticket={ticket}
                         stopPropagation={true}
@@ -232,7 +231,7 @@ export function TicketsCard({
                       </DialogTitle>
                     </div>
                     <TicketCardActions
-                      canChangeStatus={canChangeStatus}
+                      canChangeStatus={ticket.canChangeStatus}
                       status={status}
                       ticket={ticket}
                     />

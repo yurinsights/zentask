@@ -9,7 +9,7 @@ import {
 import { Badge } from "@/components/ui/badge";
 import { CustomBarChart } from "@/components/charts/bar-chart";
 import { CustomLineChart } from "@/components/charts/line-chart";
-import { ReportsData } from "@/helpers/services/reports/reports-types";
+import { ReportsData } from "@/modules/reports/types/reports-types";
 import { ExternalLink } from "lucide-react";
 
 type Props = {

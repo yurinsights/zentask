@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { companyPath } from "@/utils/company-path";
-import { requirePermission } from "@/helpers/server/user/require-permission";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { CollaboratorsContent } from "./_components/collaborators-content";
 import { Fallback } from "@/components/common/fallback";
 

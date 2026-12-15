@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { authClient } from "@/lib/auth-client";
 
-import { acceptInvite } from "@/actions/collaborators/accept-invite";
+import { acceptInvite } from "@/modules/collaborators/actions/accept-invite";
 
 import {
   Form,

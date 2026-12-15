@@ -1,5 +1,5 @@
 'use client'
-import { createCompanySector } from "@/actions/sector/create-company-sector";
+import { createCompanySector } from "@/modules/sectors/actions/create-company-sector";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
@@ -37,7 +37,11 @@ export const SectorManagementForm = ({ companySlug }: SectorManagementFormProps)
   const router = useRouter();
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
-      await createCompanySector(data);
+      const result = await createCompanySector(data);
+      if (!result || result.serverError || result.validationErrors) {
+        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira o nome informado.");
+        return;
+      }
       toast.success("Setor criado com sucesso!");
       router.push(companyPath(companySlug, "/management/sectors"));
       

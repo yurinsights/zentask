@@ -28,10 +28,11 @@ export async function sendInviteEmail({
     }),
   );
 
-  await resend.emails.send({
+  const { error } = await resend.emails.send({
     from: "teste@resend.dev",
     to: email,
     subject: `Aceite o convite para desbloquear o acesso à ${company.name} workspace!`,
     html,
   });
+  if (error) throw new Error("Resend recusou o envio");
 }

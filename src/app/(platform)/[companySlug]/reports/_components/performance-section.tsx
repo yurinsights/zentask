@@ -14,7 +14,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { CustomBarChart } from "@/components/charts/bar-chart";
-import { ReportsData } from "@/helpers/services/reports/reports-types";
+import { ReportsData } from "@/modules/reports/types/reports-types";
 
 type Props = {
   data: ReportsData;

@@ -7,8 +7,8 @@ import { toast } from "sonner";
 import {
   InviteCollaboratorValues,
   inviteCollaboratorSchema,
-} from "@/actions/collaborators/schema";
-import { inviteCollaborator } from "@/actions/collaborators/invite-collaborator";
+} from "@/modules/collaborators/schemas/invite-collaborator";
+import { inviteCollaborator } from "@/modules/collaborators/actions/invite-collaborator";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -42,7 +42,6 @@ type Props = {
 export function InviteCollaboratorForm({
   roles,
   jobRoles,
-  companyId,
   sectors,
   companySlug,
 }: Props) {
@@ -62,8 +61,8 @@ export function InviteCollaboratorForm({
     try {
       const result = await inviteCollaborator(values);
 
-      if (result?.serverError) {
-        toast.error(result.serverError);
+      if (!result?.data?.success) {
+        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira os dados informados.");
         return;
       }
 

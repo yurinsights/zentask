@@ -1,4 +1,4 @@
-import { getCachedDashboardData } from "@/helpers/services/dashboard/get-dashboard-data";
+import { getCachedDashboardData } from "@/modules/dashboard/queries/get-dashboard-data";
 import { CustomPieChart } from "@/components/charts/pie-chart";
 import { CustomBarChart } from "@/components/charts/bar-chart";
 import { CustomLineChart } from "@/components/charts/line-chart";
@@ -11,7 +11,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { months } from "@/utils/months";
-import type { TimelineFilter } from "@/helpers/services/dashboard/dashboard-types";
+import type { TimelineFilter } from "@/modules/dashboard/types/dashboard-types";
 import {
   Building2,
   CheckCircle2,

@@ -1,3 +1,4 @@
+import "dotenv/config";
 import { randomUUID } from "crypto";
 import bcrypt from "bcryptjs";
 import { db } from "./index";

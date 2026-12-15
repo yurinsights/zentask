@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
-import { getInviteByToken } from "@/actions/collaborators/get-invite-by-token";
+import { getInviteByToken } from "@/modules/collaborators/queries/get-invite-by-token";
 import { AcceptInviteClientWrapper } from "./_components/accept-wrapper";
 
 interface AcceptInvitePageProps {

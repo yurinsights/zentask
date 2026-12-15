@@ -14,7 +14,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
-import { createCompanyJobRole } from "@/actions/jobrole/create-company-jobrole";
+import { createCompanyJobRole } from "@/modules/job-roles/actions/create-company-jobrole";
 import { useRouter } from "next/navigation";
 import { companyPath } from "@/utils/company-path";
 
@@ -38,7 +38,11 @@ export const JobRoleManagementForm = ({ companySlug }: JobRoleManagementFormProp
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
     try {
-      await createCompanyJobRole(data);
+      const result = await createCompanyJobRole(data);
+      if (!result || result.serverError || result.validationErrors) {
+        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira o nome informado.");
+        return;
+      }
       toast.success("Cargo criado com sucesso!");
       router.push(companyPath(companySlug, "/management/jobroles"));
       form.reset();
