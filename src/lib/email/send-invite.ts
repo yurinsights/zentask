@@ -1,6 +1,7 @@
 import { render } from "@react-email/render";
 import { InviteEmail } from "./invite-email";
 import { resend } from "./resend";
+import { env } from "@/server/env";
 
 type SendInviteEmailProps = {
   inviteId: string;
@@ -31,7 +32,7 @@ export async function sendInviteEmail({
   );
 
   const { data, error } = await resend.emails.send({
-    from: "teste@resend.dev",
+    from: env.EMAIL_FROM,
     to: email,
     subject: `Aceite o convite para desbloquear o acesso à ${company.name} workspace!`,
     html,

@@ -10,6 +10,7 @@ const schema = z.object({
   BETTER_AUTH_URL: httpUrl,
   NEXT_PUBLIC_APP_URL: httpUrl.transform(value => new URL(value).origin),
   RESEND_API_KEY: z.string().trim().min(1),
+  EMAIL_FROM: z.string().trim().min(1).default("teste@resend.dev"),
 });
 
 const result = schema.safeParse(process.env);
