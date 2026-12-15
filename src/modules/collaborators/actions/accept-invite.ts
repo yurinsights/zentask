@@ -1,115 +1,81 @@
 "use server";
 
+import { hashPassword } from "better-auth/crypto";
+import { and, eq, gt, isNull } from "drizzle-orm";
 import { db } from "@/db";
-import { inviteTable, userTable } from "@/db/schema";
+import {
+  accountTable,
+  companyTable,
+  inviteTable,
+  userTable,
+} from "@/db/schema";
+import { publicActionClient } from "@/server/action-clients";
 import { invalidate } from "@/server/cache";
 import { DomainError } from "@/server/errors";
-import { publicActionClient } from "@/server/action-clients";
-import { and, eq, isNull } from "drizzle-orm";
-import { returnValidationErrors } from "next-safe-action";
+import { validateCollaboratorRelations } from "../queries/validate-collaborator-relations";
 import { acceptInviteSchema } from "../schemas/accept-invite";
-import { getSessionUser } from "@/modules/auth/queries/get-server-user";
 
 export const acceptInvite = publicActionClient
   .inputSchema(acceptInviteSchema)
-  .action(async ({ parsedInput }) => {
-    const session = await getSessionUser();
-    if (!session?.user?.email) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Usuário não autenticado"],
-      });
-    }
-
-    const invite = await db
-      .select()
+  .action(async ({ parsedInput: { token, name, password } }) => {
+    const [pending] = await db
+      .select({ id: inviteTable.id })
       .from(inviteTable)
-      .where(eq(inviteTable.token, parsedInput.token))
-      .limit(1)
-      .then((res) => res[0]);
+      .where(and(
+        eq(inviteTable.token, token),
+        isNull(inviteTable.acceptedAt),
+        gt(inviteTable.expiresAt, new Date()),
+      ));
+    if (!pending) throw new DomainError("INVALID_STATE", "Convite inválido ou expirado.");
 
-    if (!invite) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Convite inválido"],
-      });
-    }
+    // Hash outside the transaction. Only the conditional update can consume the token.
+    const passwordHash = await hashPassword(password);
+    const companyId = await db.transaction(async (tx) => {
+      const now = new Date();
+      const [invite] = await tx.update(inviteTable)
+        .set({ acceptedAt: now })
+        .where(and(
+          eq(inviteTable.id, pending.id),
+          eq(inviteTable.token, token),
+          isNull(inviteTable.acceptedAt),
+          gt(inviteTable.expiresAt, now),
+        ))
+        .returning();
 
-    if (invite.acceptedAt) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Convite já utilizado"],
-      });
-    }
+      if (!invite) throw new DomainError("INVALID_STATE", "Convite inválido ou expirado.");
 
-    if (invite.expiresAt < new Date()) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Convite expirado"],
-      });
-    }
-
-    if (!invite.companyId || !invite.roleId || !invite.jobRoleId) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Convite incompleto"],
-      });
-    }
-
-    if (session.user.email.toLowerCase() !== invite.email.toLowerCase()) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Este convite não pertence ao usuário autenticado"],
-      });
-    }
-
-    const [existingUser] = await db
-      .select({
-        id: userTable.id,
-        companyId: userTable.companyId,
-      })
-      .from(userTable)
-      .where(eq(userTable.id, session.user.id))
-      .limit(1);
-
-    if (!existingUser) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Usuário não encontrado no auth"],
-      });
-    }
-
-    if (existingUser.companyId && existingUser.companyId !== invite.companyId) {
-      return returnValidationErrors(acceptInviteSchema, {
-        _errors: ["Esta conta já está vinculada a outra empresa"],
-      });
-    }
-
-    await db.transaction(async (tx) => {
-      const updatedInvite = await tx
-        .update(inviteTable)
-        .set({ acceptedAt: new Date() })
-        .where(
-          and(eq(inviteTable.id, invite.id), isNull(inviteTable.acceptedAt)),
-        )
-        .returning({ id: inviteTable.id });
-
-      if (!updatedInvite.length) {
-        throw new DomainError("INVALID_STATE", "Convite já utilizado");
+      const [company] = await tx.select({ id: companyTable.id })
+        .from(companyTable)
+        .where(and(
+          eq(companyTable.id, invite.companyId),
+          eq(companyTable.isActive, true),
+        ));
+      if (!company || !(await validateCollaboratorRelations(invite.companyId, invite, tx))) {
+        throw new DomainError("INVALID_STATE", "Solicite um novo convite à empresa.");
       }
 
-      await tx
-        .update(userTable)
-        .set({
-          name: parsedInput.name,
-          companyId: invite.companyId,
-          sectorId: invite.sectorId,
-          roleId: invite.roleId,
-          jobRoleId: invite.jobRoleId,
-          isActive: true,
-          emailVerified: true,
-        })
-        .where(
-          and(
-            eq(userTable.id, session.user.id),
-            eq(userTable.email, session.user.email),
-          ),
-        );
+      const [user] = await tx.insert(userTable).values({
+        id: crypto.randomUUID(),
+        email: invite.email.trim().toLowerCase(),
+        emailVerified: true,
+        name,
+        companyId: invite.companyId,
+        jobRoleId: invite.jobRoleId,
+        roleId: invite.roleId,
+        sectorId: invite.sectorId,
+      }).onConflictDoNothing().returning({ id: userTable.id });
+      if (!user) throw new DomainError("INVALID_STATE", "Já existe uma conta para este e-mail.");
+
+      await tx.insert(accountTable).values({
+        id: crypto.randomUUID(),
+        userId: user.id,
+        providerId: "credential",
+        accountId: user.id,
+        password: passwordHash,
+      });
+      return invite.companyId;
     });
 
-    invalidate(invite.companyId, "inviteAccepted");
+    invalidate(companyId, "inviteAccepted");
     return { success: true };
   });

@@ -11,15 +11,16 @@ interface RelationInput {
 export async function validateCollaboratorRelations(
   companyId: string,
   { roleId, jobRoleId, sectorId }: RelationInput,
+  database: Pick<typeof db, "select"> = db,
 ): Promise<boolean> {
   const [roleRows, jobRoleRows, sectorRows] = await Promise.all([
-    db
+    database
       .select({ id: roleTable.id })
       .from(roleTable)
       .where(eq(roleTable.id, roleId))
       .limit(1),
     jobRoleId
-      ? db
+      ? database
           .select({ id: jobRoleTable.id })
           .from(jobRoleTable)
           .where(
@@ -31,7 +32,7 @@ export async function validateCollaboratorRelations(
           .limit(1)
       : Promise.resolve([{ id: "skip" }]),
     sectorId
-      ? db
+      ? database
           .select({ id: sectorTable.id })
           .from(sectorTable)
           .where(

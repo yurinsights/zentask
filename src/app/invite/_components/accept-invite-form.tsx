@@ -3,7 +3,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
-import { authClient } from "@/lib/auth-client";
+import { acceptInviteSchema } from "@/modules/collaborators/schemas/accept-invite";
 
 import { acceptInvite } from "@/modules/collaborators/actions/accept-invite";
 
@@ -20,11 +20,8 @@ import { Input } from "@/components/ui/input";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
 
-const acceptInviteFormSchema = z
-  .object({
-    token: z.string().uuid(),
-    name: z.string().min(2, "Nome obrigatório"),
-    password: z.string().min(8, "Senha mínima de 8 caracteres"),
+const acceptInviteFormSchema = acceptInviteSchema
+  .extend({
     passwordConfirmation: z.string().min(8),
   })
   .refine((data) => data.password === data.passwordConfirmation, {
@@ -56,31 +53,19 @@ export function AcceptInviteForm({
 
   async function onSubmit(values: AcceptInviteFormValues) {
     try {
-      const signUpRes = await authClient.signUp.email({
+      const result = await acceptInvite({
+        token: values.token,
         name: values.name,
-        email,
         password: values.password,
       });
 
-      if (signUpRes?.error) {
-        toast.error("Erro ao criar conta", {
-          description: signUpRes.error.message,
-        });
-        return;
-      }
-
-      const inviteRes = await acceptInvite({
-        token: values.token,
-        name: values.name,
-      });
-
-      if (inviteRes?.serverError || inviteRes?.validationErrors) {
-        toast.error("Erro ao aceitar convite");
+      if (!result?.data?.success) {
+        toast.error(result?.serverError ?? "Erro ao aceitar convite");
         return;
       }
 
       toast.success("Conta criada com sucesso!");
-      router.push("/authentication");
+      router.replace("/authentication");
       form.reset();
     } catch (err) {
       toast.error("Erro ao aceitar convite", err instanceof Error ? { description: err.message } : undefined);
