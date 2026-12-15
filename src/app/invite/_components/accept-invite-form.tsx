@@ -1,5 +1,7 @@
 "use client";
 
+import { runMutation } from "@/utils/mutation";
+
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
@@ -15,6 +17,7 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { z } from "zod";
@@ -52,24 +55,19 @@ export function AcceptInviteForm({
   const router = useRouter();
 
   async function onSubmit(values: AcceptInviteFormValues) {
-    try {
-      const result = await acceptInvite({
-        token: values.token,
-        name: values.name,
-        password: values.password,
-      });
-
-      if (!result?.data?.success) {
-        toast.error(result?.serverError ?? "Erro ao aceitar convite");
-        return;
-      }
-
-      toast.success("Conta criada com sucesso!");
-      router.replace("/authentication");
-      form.reset();
-    } catch (err) {
-      toast.error("Erro ao aceitar convite", err instanceof Error ? { description: err.message } : undefined);
+    const error = await runMutation(() => acceptInvite({
+      token: values.token,
+      name: values.name,
+      password: values.password,
+    }));
+    if (error) {
+      toast.error(error);
+      return;
     }
+
+    toast.success("Conta criada com sucesso!");
+    router.replace("/authentication");
+    form.reset();
   }
 
   return (
@@ -121,7 +119,8 @@ export function AcceptInviteForm({
           )}
         />
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+          {form.formState.isSubmitting && <Spinner />}
           Criar conta
         </Button>
       </form>

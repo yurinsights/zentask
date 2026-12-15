@@ -1,4 +1,6 @@
-'use client'
+"use client";
+
+import { runMutation } from "@/utils/mutation";
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
@@ -9,6 +11,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -19,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { companyPath } from "@/utils/company-path";
 
 const formSchema = z.object({
-  name: z.string().min(2, "O nome do cargo deve ter ao menos 2 caracteres"),
+  name: z.string().trim().min(2, "O nome do cargo deve ter ao menos 2 caracteres"),
 });
 
 interface JobRoleManagementFormProps {
@@ -37,23 +40,15 @@ export const JobRoleManagementForm = ({ companySlug }: JobRoleManagementFormProp
   const router = useRouter();
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    try {
-      const result = await createCompanyJobRole(data);
-      if (!result || result.serverError || result.validationErrors) {
-        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira o nome informado.");
-        return;
-      }
-      toast.success("Cargo criado com sucesso!");
-      router.push(companyPath(companySlug, "/management/jobroles"));
-      form.reset();
-    } catch (error) {
-      toast.error(
-        "Erro ao criar cargo",
-        error instanceof Error
-          ? { description: error.message }
-          : undefined
-      );
+    const error = await runMutation(() => createCompanyJobRole(data));
+    if (error) {
+      toast.error(error);
+      return;
     }
+
+    toast.success("Cargo criado com sucesso!");
+    router.push(companyPath(companySlug, "/management/jobroles"));
+    form.reset();
   }
 
   return (
@@ -75,8 +70,9 @@ export const JobRoleManagementForm = ({ companySlug }: JobRoleManagementFormProp
               )}
             />
 
-            <Button type="submit" className="w-full">
-              Criar setor
+            <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+              {form.formState.isSubmitting && <Spinner />}
+              Criar cargo
             </Button>
           </form>
         </Form>

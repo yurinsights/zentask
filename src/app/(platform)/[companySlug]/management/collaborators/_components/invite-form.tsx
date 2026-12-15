@@ -1,5 +1,7 @@
 "use client";
 
+import { mutationError } from "@/utils/mutation";
+
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -11,6 +13,7 @@ import {
 } from "@/modules/collaborators/schemas/invite-collaborator";
 import { inviteCollaborator } from "@/modules/collaborators/actions/invite-collaborator";
 
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -67,8 +70,9 @@ export function InviteCollaboratorForm({
         return;
       }
 
-      if (!result?.data?.success) {
-        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira os dados informados.");
+      const error = mutationError(result);
+      if (error) {
+        toast.error(error);
         return;
       }
 
@@ -129,7 +133,7 @@ export function InviteCollaboratorForm({
                       </SelectTrigger>
                     </FormControl>
 
-                    <SelectContent className="mt-10">
+                    <SelectContent position="popper" sideOffset={4}>
                       <SelectItem value="__none">Sem setor</SelectItem>
                       {sectors.map((sector) => (
                         <SelectItem key={sector.id} value={sector.id}>
@@ -158,7 +162,7 @@ export function InviteCollaboratorForm({
                       </SelectTrigger>
                     </FormControl>
 
-                    <SelectContent className="mt-10">
+                    <SelectContent position="popper" sideOffset={4}>
                       {roles.map((role) => (
                         <SelectItem key={role.id} value={role.id}>
                           {role.name}
@@ -206,6 +210,7 @@ export function InviteCollaboratorForm({
               </p>
             )}
             <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+              {form.formState.isSubmitting && <Spinner />}
               {form.formState.isSubmitting ? "Enviando…" : pending ? "Reenviar convite" : "Enviar convite"}
             </Button>
           </CardContent>

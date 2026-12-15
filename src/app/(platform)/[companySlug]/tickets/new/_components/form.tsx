@@ -1,5 +1,7 @@
 "use client";
 
+import { runMutation } from "@/utils/mutation";
+
 import { Card, CardContent } from "@/components/ui/card";
 import {
   Form,
@@ -10,6 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -55,42 +58,16 @@ export const NewTicketForm = ({ companySlug, sectors }: NewTicketFormProps) => {
   const router = useRouter();
 
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    try {
-      const result = await createTicket(data);
-
-      if (result?.serverError) {
-        toast.error("Erro ao criar chamado", {
-          description: result.serverError,
-        });
-        return;
-      }
-
-      if (result?.validationErrors) {
-        const firstFieldError = Object.values(result.validationErrors)
-          .flatMap((err) =>
-            err && typeof err === "object" && "_errors" in err
-              ? (err._errors ?? [])
-              : [],
-          )
-          .find(Boolean);
-
-        toast.error("Erro de validação ao criar chamado", {
-          description:
-            firstFieldError ?? "Verifique os campos e tente novamente.",
-        });
-        return;
-      }
-
-      toast.success("Chamado criado com sucesso!");
-      router.push(companyPath(companySlug, "/tickets/all-tickets"));
-      router.refresh();
-      form.reset();
-    } catch (error) {
-      toast.error(
-        "Erro ao criar chamado",
-        error instanceof Error ? { description: error.message } : undefined,
-      );
+    const error = await runMutation(() => createTicket(data));
+    if (error) {
+      toast.error(error);
+      return;
     }
+
+    toast.success("Chamado criado com sucesso!");
+    router.push(companyPath(companySlug, "/tickets/all-tickets"));
+    router.refresh();
+    form.reset();
   }
 
   return (
@@ -181,7 +158,8 @@ export const NewTicketForm = ({ companySlug, sectors }: NewTicketFormProps) => {
               )}
             />
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+              {form.formState.isSubmitting && <Spinner />}
               Criar chamado
             </Button>
           </form>

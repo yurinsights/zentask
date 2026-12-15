@@ -1,5 +1,7 @@
 "use client";
 
+import { runMutation } from "@/utils/mutation";
+
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -14,6 +16,7 @@ import {
   FormControl,
   FormMessage,
 } from "@/components/ui/form";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -64,10 +67,9 @@ export function UpdateCollaboratorForm({
   const router = useRouter()
 
   async function onSubmit(values: UpdateCollaboratorValues) {
-    const result = await updateCollaborator(values);
-
-    if (!result?.data?.success) {
-      toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira os dados informados.");
+    const error = await runMutation(() => updateCollaborator(values));
+    if (error) {
+      toast.error(error);
       return;
     }
 
@@ -105,7 +107,7 @@ export function UpdateCollaboratorForm({
                     <SelectValue placeholder="Selecione a função" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className="mt-10">
+                <SelectContent position="popper" sideOffset={4}>
                   {roles.map((role) => (
                     <SelectItem key={role.id} value={role.id}>
                       {role.name}
@@ -130,7 +132,7 @@ export function UpdateCollaboratorForm({
                     <SelectValue placeholder="Selecione o cargo" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className="mt-10">
+                <SelectContent position="popper" sideOffset={4}>
                   {jobRoles.map((job) => (
                     <SelectItem key={job.id} value={job.id}>
                       {job.name}
@@ -154,7 +156,7 @@ export function UpdateCollaboratorForm({
                     <SelectValue placeholder="Selecione o setor" />
                   </SelectTrigger>
                 </FormControl>
-                <SelectContent className="mt-10">
+                <SelectContent position="popper" sideOffset={4}>
                   <SelectItem value="__none">Sem setor</SelectItem>
                   {sectors.map((sector) => (
                     <SelectItem key={sector.id} value={sector.id}>
@@ -168,7 +170,8 @@ export function UpdateCollaboratorForm({
           )}
         />
 
-        <Button type="submit" className="w-full">
+        <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+          {form.formState.isSubmitting && <Spinner />}
           Salvar alterações
         </Button>
       </form>

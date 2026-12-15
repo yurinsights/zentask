@@ -1,4 +1,6 @@
-'use client'
+"use client";
+
+import { runMutation } from "@/utils/mutation";
 import { createCompanySector } from "@/modules/sectors/actions/create-company-sector";
 import { Card, CardContent } from "@/components/ui/card";
 import {
@@ -10,6 +12,7 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -19,7 +22,7 @@ import { useRouter } from "next/navigation";
 import { companyPath } from "@/utils/company-path";
 
 const formSchema = z.object({
-  name: z.string().min(2, "O nome do setor deve ter ao menos 2 caracteres"),
+  name: z.string().trim().min(2, "O nome do setor deve ter ao menos 2 caracteres"),
 });
 
 interface SectorManagementFormProps {
@@ -36,24 +39,16 @@ export const SectorManagementForm = ({ companySlug }: SectorManagementFormProps)
 
   const router = useRouter();
   async function onSubmit(data: z.infer<typeof formSchema>) {
-    try {
-      const result = await createCompanySector(data);
-      if (!result || result.serverError || result.validationErrors) {
-        toast.error(result?.serverError ?? result?.validationErrors?._errors?.[0] ?? "Confira o nome informado.");
-        return;
-      }
-      toast.success("Setor criado com sucesso!");
-      router.push(companyPath(companySlug, "/management/sectors"));
-      
-      form.reset();
-    } catch (error) {
-      toast.error(
-        "Erro ao criar setor",
-        error instanceof Error
-          ? { description: error.message }
-          : undefined
-      );
+    const error = await runMutation(() => createCompanySector(data));
+    if (error) {
+      toast.error(error);
+      return;
     }
+
+    toast.success("Setor criado com sucesso!");
+    router.push(companyPath(companySlug, "/management/sectors"));
+
+    form.reset();
   }
 
   return (
@@ -75,7 +70,8 @@ export const SectorManagementForm = ({ companySlug }: SectorManagementFormProps)
               )}
             />
 
-            <Button type="submit" className="w-full">
+            <Button type="submit" disabled={form.formState.isSubmitting} className="w-full">
+              {form.formState.isSubmitting && <Spinner />}
               Criar setor
             </Button>
           </form>
