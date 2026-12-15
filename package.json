@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test:browser": "node --import tsx tests/browser/access.mjs",
     "test": "tsx --test src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts src/modules/collaborators/invitations.test.ts",
     "db:seed": "tsx src/db/seed.ts"
   },
@@ -63,6 +64,7 @@
     "drizzle-kit": "^0.31.8",
     "eslint": "^9",
     "eslint-config-next": "16.1.1",
+    "playwright-core": "1.56.1",
     "tw-animate-css": "^1.4.0",
     "typescript": "^5"
   }
