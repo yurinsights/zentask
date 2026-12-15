@@ -21,6 +21,14 @@ export default function TicketsTabs({
   manager,
   page,
 }: Props) {
+  if (!manager.permissions.includes("ticket:assign")) {
+    return (
+      <Suspense fallback={<Fallback />}>
+        <UserTicketsContent companyId={companyId} userId={userId} manager={manager} page={page} />
+      </Suspense>
+    );
+  }
+
   return (
     <Tabs defaultValue="all" className="space-y-4">
       <TabsList>

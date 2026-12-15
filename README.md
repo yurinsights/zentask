@@ -50,6 +50,7 @@ Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. E
 | Comando | Uso |
 | --- | --- |
 | `pnpm dev` | Inicia o servidor de desenvolvimento. |
+| `pnpm test` | Testa permissões, escopo de leitura e regras dos chamados. |
 | `pnpm lint` | Executa o ESLint. |
 | `pnpm build` | Gera o build de produção. |
 | `pnpm start` | Inicia o servidor com o build de produção. |
@@ -84,4 +85,4 @@ Cada módulo cria apenas as pastas de que precisa. Em [chamados](src/modules/tic
 | [components/](src/modules/tickets/components/) | Interface reutilizável do módulo. |
 | [types/](src/modules/tickets/types/), [mappers/](src/modules/tickets/mappers/) e [constants/](src/modules/tickets/constants/) | Tipos, conversões de dados e constantes do módulo. |
 
-Execute os testes de chamados com `pnpm exec tsx --test src/modules/tickets/rules/status.test.ts`.
+O seed de desenvolvimento cria os papéis de administrador, técnico e usuário comum. Apenas o administrador recebe uma conta inicial. Para testar os outros perfis pela interface, envie convites pela gestão de colaboradores.

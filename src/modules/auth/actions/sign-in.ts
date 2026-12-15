@@ -2,7 +2,9 @@
 
 import { APIError } from "better-auth/api";
 import { auth } from "@/lib/auth";
-import { redirect } from "next/navigation";
+import { getPermissionsByRoleId } from "@/modules/auth/queries/get-server-user";
+import { homePath } from "@/modules/auth/rules/access";
+import { notFound, redirect } from "next/navigation";
 import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import { sessionTable, userTable } from "@/db/schema";
@@ -42,5 +44,7 @@ export async function signIn(email: string, password: string): Promise<SignInRes
     throw new Error("Company slug not found");
   }
 
-  redirect(`/${dbUser.company.slug}/dashboard`);
+  const path = homePath(dbUser.company.slug, await getPermissionsByRoleId(dbUser.roleId));
+  if (!path) notFound();
+  redirect(path);
 }

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
-import { requireServerUser } from "@/modules/auth/guards/require-server-user";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { companyPath } from "@/utils/company-path";
 import { Plus } from "lucide-react";
 import { Metadata } from "next";
@@ -27,7 +27,7 @@ export default function Page({ searchParams }: PageProps) {
 
 async function AllTicketsPageContent({ searchParams }: PageProps) {
   const [manager, resolvedSearchParams] = await Promise.all([
-    requireServerUser(),
+    requirePermission("ticket:view"),
     searchParams,
   ]);
 

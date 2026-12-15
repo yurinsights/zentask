@@ -7,6 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "test": "tsx --test src/modules/auth/rules/access.test.ts src/modules/tickets/rules/status.test.ts",
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {

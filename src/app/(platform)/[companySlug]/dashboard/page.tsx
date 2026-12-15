@@ -6,6 +6,7 @@ import { DashboardContent } from "./_components/dashboard-content";
 import { DashboardSkeleton } from "./_components/dashboard-skeleton";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { requireTenantUser } from "@/modules/auth/guards/require-tenant-user";
 import { companyPath } from "@/utils/company-path";
 
@@ -34,6 +35,7 @@ async function DashboardPageContent({
 }) {
   const { companySlug } = await params;
   const user = await requireTenantUser(companySlug);
+  await requirePermission("ticket:assign");
   const { filter = "monthly" } = await searchParams;
 
   return (

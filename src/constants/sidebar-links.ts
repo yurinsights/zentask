@@ -23,10 +23,10 @@ export const navMain: NavItem[] = [
     permissions: ["ticket:view"],
     items: [
       {
-        title: "Todos os chamados",
+        title: "Lista de chamados",
         url: "/tickets/all-tickets",
         icon: Ticket,
-        permissions: ["ticket:assign"],
+        permissions: ["ticket:view"],
       },
       {
         title: "Painel de chamados",

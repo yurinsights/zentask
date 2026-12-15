@@ -1,7 +1,8 @@
 import { Suspense } from "react";
 import { Fallback } from "@/components/common/fallback";
-import { redirect } from "next/navigation";
-import { getSessionUser, getUserById } from "@/modules/auth/queries/get-server-user";
+import { homePath } from "@/modules/auth/rules/access";
+import { notFound, redirect } from "next/navigation";
+import { getPermissionsByRoleId, getSessionUser, getUserById } from "@/modules/auth/queries/get-server-user";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -30,7 +31,9 @@ async function InactiveAccountContent() {
   }
   if (dbUser.isActive && dbUser.company?.isActive) {
     if (dbUser.company?.slug) {
-      redirect(`/${dbUser.company.slug}/dashboard`);
+      const path = homePath(dbUser.company.slug, await getPermissionsByRoleId(dbUser.roleId));
+      if (!path) notFound();
+      redirect(path);
     }
     redirect("/authentication");
   }

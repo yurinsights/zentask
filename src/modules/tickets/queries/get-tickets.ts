@@ -1,14 +1,15 @@
 import { db } from "@/db";
 import { ticketTable } from "@/db/schema";
 import { TicketRow } from "../types/ticket-row";
-import { requireServerUser } from "@/modules/auth/guards/require-server-user";
+import { ticketOwnerFilter } from "@/modules/auth/rules/access";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { cacheTags } from "@/server/cache";
 import { and, count, eq } from "drizzle-orm";
 import { cacheLife, cacheTag } from "next/cache";
 
 const PAGE_SIZE = 10;
 
-export const listTickets = async (
+const listTickets = async (
   companyId: string,
   userId?: string,
   page = 1,
@@ -79,16 +80,14 @@ export const listTickets = async (
   };
 };
 
-export const getTickets = async () => {
-  const user = await requireServerUser();
-  return listTickets(user.companyId, user.id);
-};
+export async function getTicketsForTable(companyId: string, page = 1, userId?: string) {
+  const user = await requirePermission("ticket:view");
+  if (user.companyId !== companyId) throw new Error("Empresa inválida");
+  const ownerId = ticketOwnerFilter(user, userId);
+  return getCachedTickets(user.companyId, page, ownerId);
+}
 
-export const getTicketsForTable = async (
-  companyId: string,
-  page: number = 1,
-  userId?: string,
-) => {
+async function getCachedTickets(companyId: string, page: number, userId?: string) {
   "use cache";
   cacheTag(cacheTags.tickets(companyId));
   if (userId) {
@@ -97,4 +96,4 @@ export const getTicketsForTable = async (
   cacheLife("minutes");
 
   return listTickets(companyId, userId, page);
-};
+}

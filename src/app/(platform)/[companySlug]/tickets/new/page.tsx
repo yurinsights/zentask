@@ -4,7 +4,7 @@ import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Metadata } from "next";
 import NewTicketActions from "./_components/actions";
 import { NewTicketForm } from "./_components/form";
-import { requireServerUser } from "@/modules/auth/guards/require-server-user";
+import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { getSectorOptions } from "@/modules/sectors/queries/get-sector-options";
 
 export const metadata: Metadata = {
@@ -20,7 +20,7 @@ export default function NewTicketPage() {
 }
 
 async function NewTicketPageContent() {
-  const user = await requireServerUser();
+  const user = await requirePermission("ticket:create");
 
   const sectors = await getSectorOptions(user.companyId);
   return (
