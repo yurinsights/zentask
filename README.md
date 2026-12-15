@@ -41,37 +41,9 @@ pnpm exec drizzle-kit migrate
 pnpm db:seed
 ```
 
-O seed cria a empresa `acme` e a conta `admin@acme.com`. Como o seed grava o provedor `email` e um hash bcrypt, ajuste a credencial dessa conta de desenvolvimento para o formato `credential` do Better Auth antes de entrar. Execute o trecho abaixo na raiz em Bash ou Git Bash, usando o mesmo `.env` do seed.
+O seed cria a empresa `acme` e a conta `admin@acme.com`. O administrador inicial já possui uma credencial compatível com o Better Auth e permissão para visualizar o Kanban.
 
-```bash
-node --env-file=.env --input-type=module <<'JS'
-import { hashPassword } from "better-auth/crypto";
-import postgres from "postgres";
-
-const { DATABASE_URL, DATABASE_CA_CERT, SEED_ADMIN_PASSWORD } = process.env;
-const sql = postgres(DATABASE_URL, {
-  ssl: { rejectUnauthorized: true, ca: DATABASE_CA_CERT },
-});
-
-try {
-  const passwordHash = await hashPassword(SEED_ADMIN_PASSWORD);
-  const { count } = await sql`
-    UPDATE account
-    SET provider_id = 'credential', password = ${passwordHash}, updated_at = NOW()
-    FROM "user" AS u JOIN company AS c ON c.id = u.company_id
-    WHERE account.user_id = u.id
-      AND account.provider_id = 'email'
-      AND u.email = 'admin@acme.com'
-      AND c.slug = 'acme'
-  `;
-  if (count !== 1) throw new Error("A conta inicial do seed não foi encontrada.");
-} finally {
-  await sql.end();
-}
-JS
-```
-
-Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. Entre com `admin@acme.com` e o valor de `SEED_ADMIN_PASSWORD` para acessar `/acme/dashboard`. O quadro Kanban exige a permissão `ticket:kanban:view`, que o seed atual não atribui ao administrador inicial.
+Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. Entre com `admin@acme.com` e o valor de `SEED_ADMIN_PASSWORD` para acessar `/acme/dashboard`.
 
 ### Comandos
 

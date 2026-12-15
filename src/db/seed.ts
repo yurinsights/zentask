@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { randomUUID } from "crypto";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "better-auth/crypto";
 import { db } from "./index";
 
 import {
@@ -20,6 +20,7 @@ const PERMISSIONS = [
   "ticket:view",
   "ticket:assign",
   "ticket:close",
+  "ticket:kanban:view",
   "user:manage",
 ];
 
@@ -30,6 +31,7 @@ const ROLE_PERMISSIONS: Record<string, string[]> = {
     "ticket:view",
     "ticket:assign",
     "ticket:close",
+    "ticket:kanban:view",
     "user:manage",
   ],
 };
@@ -122,9 +124,9 @@ async function seed() {
   await db.insert(accountTable).values({
     id: randomUUID(),
     userId,
-    providerId: "email",
+    providerId: "credential",
     accountId: userId,
-    password: await bcrypt.hash(adminPassword, 10),
+    password: await hashPassword(adminPassword),
   });
 
   console.log("✅ Seed finalizado com sucesso");
