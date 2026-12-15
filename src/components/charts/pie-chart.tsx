@@ -1,6 +1,6 @@
 "use client";
 
-import { Pie, PieChart, Cell, ResponsiveContainer } from "recharts";
+import { Pie, PieChart, Cell } from "recharts";
 
 import {
   ChartContainer,
@@ -70,29 +70,27 @@ export function CustomPieChart({
 
       <div className={className ?? "h-52 w-full"}>
         <ChartContainer config={chartConfig} className="h-full w-full">
-          <ResponsiveContainer width="100%" height="100%">
-            <PieChart>
-              <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+          <PieChart>
+            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
 
-              {dataKeys.map((metric) => (
-                <Pie
-                  key={metric.key}
-                  data={data}
-                  dataKey={metric.key}
-                  nameKey="name"
-                  innerRadius="58%"
-                  outerRadius="86%"
-                  paddingAngle={3}
-                  cornerRadius={4}
-                  stroke="none"
-                >
-                  {data.map((item, index) => (
-                    <Cell key={item.name} fill={getColor(item.name, index)} />
-                  ))}
-                </Pie>
-              ))}
-            </PieChart>
-          </ResponsiveContainer>
+            {dataKeys.map((metric) => (
+              <Pie
+                key={metric.key}
+                data={data}
+                dataKey={metric.key}
+                nameKey="name"
+                innerRadius="58%"
+                outerRadius="86%"
+                paddingAngle={3}
+                cornerRadius={4}
+                stroke="none"
+              >
+                {data.map((item, index) => (
+                  <Cell key={item.name} fill={getColor(item.name, index)} />
+                ))}
+              </Pie>
+            ))}
+          </PieChart>
         </ChartContainer>
       </div>
 
