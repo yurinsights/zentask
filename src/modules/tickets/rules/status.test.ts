@@ -27,3 +27,9 @@ test("concluir registra a data e reabrir limpa a conclusão", () => {
   assert.equal(statusUpdate("OPEN", now).finishedAt, null);
   assert.equal(statusUpdate("IN_PROGRESS", now).finishedAt, null);
 });
+
+test("voltar à fila dispensa responsável e iniciar ou concluir exige um elegível", () => {
+  assert.equal(transitionError("DONE", "OPEN", false), null);
+  assert.ok(transitionError("DONE", "IN_PROGRESS", false));
+  assert.ok(transitionError("IN_PROGRESS", "DONE", false));
+});

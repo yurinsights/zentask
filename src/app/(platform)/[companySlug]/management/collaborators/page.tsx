@@ -1,3 +1,4 @@
+import { parsePageParam, type PageParams } from "@/utils/parse-page";
 import { Suspense } from "react";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Button } from "@/components/ui/button";
@@ -8,15 +9,16 @@ import { requirePermission } from "@/modules/auth/guards/require-permission";
 import { CollaboratorsContent } from "./_components/collaborators-content";
 import { Fallback } from "@/components/common/fallback";
 
-export default function CollaboratorsPage() {
+export default function CollaboratorsPage(props: PageParams) {
   return (
     <Suspense fallback={<Fallback />}>
-      <CollaboratorsPageContent />
+      <CollaboratorsPageContent {...props} />
     </Suspense>
   );
 }
 
-async function CollaboratorsPageContent() {
+async function CollaboratorsPageContent({ searchParams }: PageParams) {
+  const page = parsePageParam((await searchParams).page);
   const manager = await requirePermission("user:manage");
 
   return (
@@ -46,7 +48,7 @@ async function CollaboratorsPageContent() {
       </header>
 
       <Suspense fallback={<Fallback />}>
-        <CollaboratorsContent manager={manager} />
+        <CollaboratorsContent manager={manager} page={page} />
       </Suspense>
     </div>
   );

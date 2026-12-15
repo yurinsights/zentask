@@ -8,7 +8,7 @@ import { TicketRow } from "../types/ticket-row";
 type Props = {
   data: TicketRow[];
   manager: ServerUser;
-  tecnicians?: Technician[];
+  technicians?: Technician[];
   currentPage: number;
   pageCount: number;
   total: number;
@@ -18,13 +18,13 @@ type Props = {
 export function TicketsTable({
   data,
   manager,
-  tecnicians,
+  technicians,
   currentPage,
   pageCount,
   total,
   pageSize,
 }: Props) {
-  const safeTechnicians = tecnicians ?? [];
+  const safeTechnicians = technicians ?? [];
 
   const columns = getTicketColumns(manager, safeTechnicians);
 

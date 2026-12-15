@@ -49,8 +49,8 @@ export function UserActions({ user, jobRoles, roles, sectors }: Props) {
       toast.success("Usuário inativado");
       setOpenDelete(false);
     },
-    onError() {
-      toast.error("Erro ao inativar usuário");
+    onError({ error }) {
+      toast.error(error.serverError ?? error.validationErrors?._errors?.[0] ?? "Erro ao inativar usuário");
     },
   });
 

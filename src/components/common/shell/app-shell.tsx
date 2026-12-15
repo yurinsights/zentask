@@ -41,7 +41,7 @@ import { CommandPalette } from "./command-palette";
 import { UserMenu } from "./user-menu";
 
 const navButtonClass =
-  "h-10 rounded-xl border border-transparent px-3 text-sm font-medium tracking-tight text-muted-foreground transition-[background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-card/75 hover:text-foreground active:scale-[0.985] data-[active=true]:border-primary/25 data-[active=true]:bg-linear-148 data-[active=true]:from-primary/8 data-[active=true]:via-card data-[active=true]:to-card data-[active=true]:font-semibold data-[active=true]:text-foreground data-[active=true]:shadow-[0_2px_4px_color-mix(in_oklab,var(--foreground)_4%,transparent),0_6px_14px_-8px_color-mix(in_oklab,var(--foreground)_12%,transparent)] dark:data-[active=true]:from-primary/14 [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!";
+  "h-10 rounded-xl border border-transparent px-3 text-sm font-medium tracking-tight text-muted-foreground transition-[background-color,color,border-color,box-shadow] duration-150 ease-[var(--ease-out)] hover:bg-card/75 hover:text-foreground active:scale-[0.985] data-[active=true]:border-[#0782f0] data-[active=true]:bg-[linear-gradient(180deg,#0c98ff,#076fe1_35%,#076ae2)] data-[active=true]:font-semibold data-[active=true]:text-white data-[active=true]:shadow-[inset_0_1px_2px_#ffffff70,inset_0_-2px_2px_#006ada5c,0_3px_5px_#085fbb1a,0_7px_19px_#0985ee38] data-[active=true]:hover:border-[#066fd8] data-[active=true]:hover:text-white data-[active=true]:hover:shadow-[0_9px_22px_#097ff344,inset_0_2px_2px_#ffffff66] [&>svg]:size-[18px] group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:size-9! group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:p-0!";
 
 interface AppShellProps {
   user: ServerUser;
@@ -171,7 +171,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   key={item.title}
                   className={
                     index === 0
-                      ? "border-t border-sidebar-border/65 px-1 pt-3 pb-0.5 group-data-[collapsible=icon]:border-t-0 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
+                      ? "px-1 pt-2 pb-0.5 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
                       : "px-1 py-0.5 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
                   }
                 >
@@ -185,11 +185,7 @@ export function AppShell({ user, children }: AppShellProps) {
                           className={navButtonClass}
                         >
                           <Link href={url}>
-                            {Icon && (
-                              <Icon
-                                className={active ? "text-primary" : undefined}
-                              />
-                            )}
+                            {Icon && <Icon />}
                             <span className="group-data-[collapsible=icon]:hidden">
                               {item.title}
                             </span>
@@ -209,7 +205,7 @@ export function AppShell({ user, children }: AppShellProps) {
                 key={item.title}
                 className={
                   index === 0
-                    ? "border-t border-sidebar-border/65 px-1 pt-3 pb-1 group-data-[collapsible=icon]:border-t-0 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
+                    ? "px-1 pt-2 pb-1 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
                     : "px-1 pt-3 pb-1 group-data-[collapsible=icon]:px-2 group-data-[collapsible=icon]:py-1"
                 }
               >
@@ -233,13 +229,7 @@ export function AppShell({ user, children }: AppShellProps) {
                             className={navButtonClass}
                           >
                             <Link href={subUrl}>
-                              {SubIcon && (
-                                <SubIcon
-                                  className={
-                                    subActive ? "text-primary" : undefined
-                                  }
-                                />
-                              )}
+                              {SubIcon && <SubIcon />}
                               <span className="group-data-[collapsible=icon]:hidden">
                                 {sub.title}
                               </span>
@@ -292,7 +282,7 @@ export function AppShell({ user, children }: AppShellProps) {
 
       {/* Main Column sharing bg-sidebar on header, framing the bordered rounded-2xl content container */}
       <SidebarInset className="bg-sidebar">
-        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center bg-sidebar px-2 pt-2 sm:px-3">
+        <header className="sticky top-0 z-30 flex h-14 shrink-0 items-center bg-sidebar px-2 pt-2 sm:pr-3 sm:pl-0">
           <div className="flex w-full items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-2.5">
             <SidebarTrigger className="-ml-0.5 rounded-xl" />
@@ -367,12 +357,12 @@ export function AppShell({ user, children }: AppShellProps) {
         </header>
 
         {/* Bordered Rounded Content Container fluidly tracking sidebar width */}
-        <div className="flex flex-1 flex-col px-2 pt-2 pb-2 sm:px-3 sm:pb-3">
+        <div className="flex flex-1 flex-col px-2 pt-2 pb-2 sm:pr-3 sm:pl-0 sm:pb-3">
           <div
             id="main-content"
             className="flex w-full flex-1 flex-col rounded-[22px] border border-border/85 bg-background shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_12px_32px_-18px_color-mix(in_oklab,var(--foreground)_10%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--foreground)_5%,transparent)]"
           >
-            <div className="w-full flex-1 px-4 pt-9 pb-4 sm:px-6 lg:px-8">
+            <div className="w-full flex-1 p-6 sm:p-8">
               {children}
             </div>
           </div>

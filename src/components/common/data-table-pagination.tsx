@@ -36,16 +36,24 @@ export function DataTablePagination({
   const to = Math.min(currentPage * pageSize, total);
 
   return (
-    <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-      <p className="font-mono text-xs tabular-nums text-muted-foreground">
-        {from}–{to} de {total} resultados
+    <div className="flex flex-col gap-2.5 sm:flex-row sm:items-center sm:justify-between">
+      <p className="text-xs text-muted-foreground">
+        Mostrando{" "}
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {from}–{to}
+        </span>{" "}
+        de{" "}
+        <span className="font-mono font-medium tabular-nums text-foreground">
+          {total}
+        </span>{" "}
+        {total === 1 ? "resultado" : "resultados"}
       </p>
 
-      <div className="flex items-center gap-1">
+      <div className="inline-flex w-fit items-center gap-1 rounded-xl border border-border/80 bg-card/90 p-1">
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-sm"
-          className="h-8 w-8 rounded-lg border-border/70 bg-background/70"
+          className="h-7 w-7 rounded-lg"
           onClick={() => goTo(1)}
           disabled={currentPage <= 1}
           aria-label="Primeira página"
@@ -53,9 +61,9 @@ export function DataTablePagination({
           <ChevronsLeft className="h-3.5 w-3.5" />
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-sm"
-          className="h-8 w-8 rounded-lg border-border/70 bg-background/70"
+          className="h-7 w-7 rounded-lg"
           onClick={() => goTo(currentPage - 1)}
           disabled={currentPage <= 1}
           aria-label="Página anterior"
@@ -63,14 +71,14 @@ export function DataTablePagination({
           <ChevronLeft className="h-3.5 w-3.5" />
         </Button>
 
-        <span className="px-2.5 font-mono text-xs tabular-nums text-muted-foreground">
+        <span className="rounded-lg bg-muted/60 px-2.5 py-1 font-mono text-[11px] font-medium tabular-nums text-foreground">
           {currentPage} / {Math.max(1, pageCount)}
         </span>
 
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-sm"
-          className="h-8 w-8 rounded-lg border-border/70 bg-background/70"
+          className="h-7 w-7 rounded-lg"
           onClick={() => goTo(currentPage + 1)}
           disabled={currentPage >= pageCount}
           aria-label="Próxima página"
@@ -78,9 +86,9 @@ export function DataTablePagination({
           <ChevronRight className="h-3.5 w-3.5" />
         </Button>
         <Button
-          variant="outline"
+          variant="ghost"
           size="icon-sm"
-          className="h-8 w-8 rounded-lg border-border/70 bg-background/70"
+          className="h-7 w-7 rounded-lg"
           onClick={() => goTo(pageCount)}
           disabled={currentPage >= pageCount}
           aria-label="Última página"

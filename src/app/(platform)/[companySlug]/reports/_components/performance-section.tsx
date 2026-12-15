@@ -55,10 +55,10 @@ export default function PerformanceSection({ data }: Props) {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="overflow-x-auto rounded-lg border">
+          <div className="overflow-x-auto rounded-2xl border border-border/80">
             <Table>
-              <TableHeader className="bg-card">
-                <TableRow>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="border-border/75 hover:bg-transparent">
                   <TableHead>#</TableHead>
                   <TableHead>Colaborador</TableHead>
                   <TableHead className="text-right">Atribuídos</TableHead>

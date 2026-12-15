@@ -10,6 +10,7 @@ export type TicketRow = {
   sectorId: string;
   createdBy: string;
   assignedTo: string | null;
-  assignedToId: string | null;
+  assignedIds: string[];
+  version: number;
   finishedAt: string | null;
 };

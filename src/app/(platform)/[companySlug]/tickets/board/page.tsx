@@ -44,7 +44,7 @@ async function TicketsBoardPageContent() {
       </header>
 
       <Suspense fallback={<Fallback />}>
-        <TicketsBoardContent user={user} />
+        <TicketsBoardContent />
       </Suspense>
     </div>
   );

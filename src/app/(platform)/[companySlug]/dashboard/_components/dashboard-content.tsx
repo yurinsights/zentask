@@ -239,7 +239,7 @@ export async function DashboardContent({
             </span>
           </div>
           <div>
-            <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+            <p className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground 2xl:text-3xl">
               {total}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">No workspace</p>
@@ -264,7 +264,7 @@ export async function DashboardContent({
             </span>
           </div>
           <div>
-            <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+            <p className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground 2xl:text-3xl">
               {data.openTickets}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -286,7 +286,7 @@ export async function DashboardContent({
             </span>
           </div>
           <div>
-            <p className="font-mono text-3xl font-semibold tracking-tight tabular-nums text-foreground">
+            <p className="font-mono text-2xl font-semibold tracking-tight tabular-nums text-foreground 2xl:text-3xl">
               {formattedAvgTime}
             </p>
             <p className="mt-0.5 text-xs text-muted-foreground">Até encerrar</p>

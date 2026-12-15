@@ -1,3 +1,4 @@
+import { parsePageParam, type PageParams } from "@/utils/parse-page";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { Metadata } from "next";
 import { Button } from "@/components/ui/button";
@@ -12,15 +13,16 @@ import { Suspense } from "react";
 export const metadata: Metadata = {
   title: "Setores",
 };
-export default function SectorManagementPage() {
+export default function SectorManagementPage(props: PageParams) {
   return (
     <Suspense fallback={<Fallback />}>
-      <SectorManagementPageContent />
+      <SectorManagementPageContent {...props} />
     </Suspense>
   );
 }
 
-async function SectorManagementPageContent() {
+async function SectorManagementPageContent({ searchParams }: PageParams) {
+  const page = parsePageParam((await searchParams).page);
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
@@ -48,7 +50,7 @@ async function SectorManagementPageContent() {
       </header>
 
       <Suspense fallback={<Fallback />}>
-        <SectorsContent manager={manager} />
+        <SectorsContent manager={manager} page={page} />
       </Suspense>
     </div>
   );

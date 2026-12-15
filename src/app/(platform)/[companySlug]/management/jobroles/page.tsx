@@ -1,3 +1,4 @@
+import { parsePageParam, type PageParams } from "@/utils/parse-page";
 import { Button } from "@/components/ui/button";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { requirePermission } from "@/modules/auth/guards/require-permission";
@@ -12,15 +13,16 @@ import { JobRolesContent } from "./_components/jobrole-content";
 export const metadata: Metadata = {
   title: "Cargos",
 };
-export default function JobRoleManagementPage() {
+export default function JobRoleManagementPage(props: PageParams) {
   return (
     <Suspense fallback={<Fallback />}>
-      <JobRoleManagementPageContent />
+      <JobRoleManagementPageContent {...props} />
     </Suspense>
   );
 }
 
-async function JobRoleManagementPageContent() {
+async function JobRoleManagementPageContent({ searchParams }: PageParams) {
+  const page = parsePageParam((await searchParams).page);
   const manager = await requirePermission("user:manage");
   return (
     <div className="space-y-6">
@@ -48,7 +50,7 @@ async function JobRoleManagementPageContent() {
       </header>
 
       <Suspense fallback={<Fallback />}>
-        <JobRolesContent manager={manager} />
+        <JobRolesContent manager={manager} page={page} />
       </Suspense>
     </div>
   );

@@ -1,5 +1,7 @@
 "use server";
 
+import { checkActiveAssignments } from "@/modules/tickets/mutations";
+
 import { permissionActionClient } from "@/server/action-clients";
 import { db } from "@/db";
 import { userTable } from "@/db/schema";
@@ -28,22 +30,27 @@ export const updateCollaborator = permissionActionClient("user:manage")
       });
     }
 
-    const updated = await db
-      .update(userTable)
-      .set({
-        name: parsedInput.name,
-        roleId: parsedInput.roleId,
-        jobRoleId: parsedInput.jobRoleId,
-        sectorId: parsedInput.sectorId === "" ? null : parsedInput.sectorId,
-        updatedAt: new Date(),
-      })
-      .where(
-        and(
-          eq(userTable.id, parsedInput.id),
-          eq(userTable.companyId, manager.companyId),
-        ),
-      )
-      .returning({ id: userTable.id });
+    const updated = await db.transaction(async (tx) => {
+      const rows = await tx
+        .update(userTable)
+        .set({
+          name: parsedInput.name,
+          roleId: parsedInput.roleId,
+          jobRoleId: parsedInput.jobRoleId,
+          sectorId: parsedInput.sectorId === "" ? null : parsedInput.sectorId,
+          updatedAt: new Date(),
+        })
+        .where(
+          and(
+            eq(userTable.id, parsedInput.id),
+            eq(userTable.companyId, manager.companyId),
+          ),
+        )
+        .returning({ id: userTable.id });
+      if (rows.length)
+        await checkActiveAssignments(tx, manager.companyId, parsedInput.id);
+      return rows;
+    });
 
     if (!updated.length) {
       return returnValidationErrors(updateCollaboratorSchema, {

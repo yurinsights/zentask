@@ -205,6 +205,7 @@ export const ticketTable = pgTable(
   {
     id: text("id").primaryKey(),
     ticketNumber: text("ticket_number"),
+    version: integer("version").notNull().default(1),
     title: text("title").notNull(),
     description: text("description").notNull(),
     status: ticketStatusEnum("status").notNull(),

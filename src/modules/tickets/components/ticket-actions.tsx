@@ -18,6 +18,7 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { EllipsisVertical } from "lucide-react";
 import { useTransition, useState } from "react";
+import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 
 interface Technician {
@@ -31,10 +32,18 @@ interface Technician {
 
 interface Props {
   ticketId: string;
+  version: number;
+  assignedIds: string[];
   technicians: Technician[];
 }
 
-export function TicketActionsDropdown({ ticketId, technicians }: Props) {
+export function TicketActionsDropdown({
+  ticketId,
+  technicians,
+  version,
+  assignedIds,
+}: Props) {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [selectedTechnicians, setSelectedTechnicians] = useState<string[]>([]);
   const [isAssigning, startTransition] = useTransition();
@@ -51,11 +60,15 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
     startTransition(async () => {
       const result = await assignTicket({
         ticketId,
+        version,
         userIds: selectedTechnicians,
       });
 
       if (!result?.data?.success) {
-        toast.error(result?.serverError ?? "Não foi possível atribuir o chamado.");
+        toast.error(
+          result?.serverError ?? "Não foi possível atribuir o chamado.",
+        );
+        router.refresh();
         return;
       }
       toast.success("Chamado atribuído com sucesso!");
@@ -68,14 +81,23 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon-sm">
+          <Button size="icon-sm" aria-label="Alterar responsáveis">
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent align="end">
           <DropdownMenuGroup>
-            <DropdownMenuItem onClick={() => setOpen(true)}>
+            <DropdownMenuItem
+              onClick={() => {
+                setSelectedTechnicians(
+                  technicians
+                    .filter((t) => assignedIds.includes(t.id))
+                    .map((t) => t.id),
+                );
+                setOpen(true);
+              }}
+            >
               Atribuir chamado
             </DropdownMenuItem>
           </DropdownMenuGroup>
@@ -86,7 +108,8 @@ export function TicketActionsDropdown({ ticketId, technicians }: Props) {
         <DialogContent>
           <DialogTitle>Atribuir técnicos</DialogTitle>
           <DialogDescription>
-            Selecione um ou mais técnicos para este chamado.
+            Selecione todos os responsáveis. Quem ficar desmarcado será
+            removido.
           </DialogDescription>
 
           <div className="mt-4 space-y-2">

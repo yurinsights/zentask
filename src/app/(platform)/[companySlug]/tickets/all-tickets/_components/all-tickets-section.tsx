@@ -19,7 +19,7 @@ export default async function AllTicketsContent({ companyId, manager, page = 1 }
     <TicketsTable
       data={result.rows}
       manager={manager}
-      tecnicians={technicians}
+      technicians={technicians}
       currentPage={result.page}
       pageCount={result.pageCount}
       total={result.total}

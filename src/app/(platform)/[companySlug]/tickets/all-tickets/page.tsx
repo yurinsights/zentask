@@ -1,3 +1,4 @@
+import { parsePageParam } from "@/utils/parse-page";
 import { Button } from "@/components/ui/button";
 import { HeadingTitle, PageEyebrow } from "@/components/ui/texts";
 import { requirePermission } from "@/modules/auth/guards/require-permission";
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
 };
 
 type PageProps = {
-  searchParams: Promise<{ page?: string }>;
+  searchParams: Promise<{ page?: string | string[]; tab?: string | string[] }>;
 };
 
 export default function Page({ searchParams }: PageProps) {
@@ -31,7 +32,7 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
     searchParams,
   ]);
 
-  const page = Number(resolvedSearchParams.page ?? 1);
+  const page = parsePageParam(resolvedSearchParams.page);
 
   return (
     <div className="space-y-6">
@@ -58,7 +59,7 @@ async function AllTicketsPageContent({ searchParams }: PageProps) {
           companyId={manager.companyId}
           userId={manager.id}
           manager={manager}
-          page={page}
+          page={page} mine={resolvedSearchParams.tab === "my"}
         />
       </Suspense>
     </div>

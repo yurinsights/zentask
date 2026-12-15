@@ -11,6 +11,7 @@ import { hashPassword } from "better-auth/crypto";
 import postgres from "postgres";
 import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
+import { checkConcurrency, checkPages, seedPages } from "./tickets.mjs";
 import roles from "../../src/types/roles.ts";
 const { ROLES } = roles;
 const run = (cmd, ...args) =>
@@ -83,6 +84,8 @@ async function provision() {
   for (let i = 0; i < 2; i++)
     await migrate(db, { migrationsFolder: "drizzle" });
   await seed(sql, password);
+  await seedPages(sql);
+  await checkConcurrency(sql);
 }
 
 async function seed(sql, password) {
@@ -169,10 +172,19 @@ try {
         console.error(page.url(), e.message.slice(0, 34)),
       );
       await visit("/authentication");
+      await page.waitForLoadState("networkidle");
       const login = async (pw) => {
         await page.locator("input[name=email]").fill(c + role + "@example.com");
         await page.locator("input[name=password]").fill(pw);
-        await page.locator("button[type=submit]").click();
+        const [response] = await Promise.all([
+          page.waitForResponse(
+            (r) =>
+              r.request().method() === "POST" &&
+              r.url() === origin + "/authentication",
+          ),
+          page.locator("button[type=submit]").click(),
+        ]);
+        assert.ok(response.status() < 400, "Falha na ação de login");
       };
       if (c === "alpha" && role === "admin") {
         await login("wrongpassword");
@@ -210,6 +222,7 @@ try {
         await visit("/" + c + "/management/collaborators");
         await page.waitForURL(origin + home, { waitUntil: "domcontentloaded" });
       }
+      if (role === "admin" && c === "alpha") await checkPages(page, visit);
       if (role === "admin") {
         await sql`update "user" set role_id='USER' where id=${c + role}`;
         await check(true);

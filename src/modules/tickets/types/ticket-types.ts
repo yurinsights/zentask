@@ -1,16 +1,8 @@
-import { InferSelectModel } from "drizzle-orm";
-import {
-  ticketTable,
-  sectorTable,
-  userTable,
-  ticketAssignmentTable,
-} from "@/db/schema";
+import type { InferSelectModel } from "drizzle-orm";
+import type { ticketTable } from "@/db/schema";
 
-export type TicketWithRelations =
-  InferSelectModel<typeof ticketTable> & {
-    sector: InferSelectModel<typeof sectorTable> | null;
-    createdBy: InferSelectModel<typeof userTable>;
-    assignments: (InferSelectModel<typeof ticketAssignmentTable> & {
-      user: InferSelectModel<typeof userTable>;
-    })[];
-  };
+export type TicketWithRelations = InferSelectModel<typeof ticketTable> & {
+  sector: { name: string } | null;
+  createdBy: { name: string };
+  assignments: { user: { id: string; name: string } }[];
+};

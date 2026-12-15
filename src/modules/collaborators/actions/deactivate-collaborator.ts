@@ -1,5 +1,7 @@
 "use server";
 
+import { checkActiveAssignments } from "@/modules/tickets/mutations";
+
 import { permissionActionClient } from "@/server/action-clients";
 import { db } from "@/db";
 import { sessionTable, userTable } from "@/db/schema";
@@ -36,6 +38,7 @@ export const deactivateCollaborator = permissionActionClient("user:manage")
         return rows;
       }
 
+      await checkActiveAssignments(tx, manager.companyId, parsedInput.id);
       await tx
         .delete(sessionTable)
         .where(eq(sessionTable.userId, parsedInput.id));

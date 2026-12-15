@@ -5,8 +5,6 @@ export function mapTicketsToRows(
   tickets: TicketWithRelations[]
 ): TicketRow[] {
   return tickets.map((t) => {
-    const assigned = t.assignments[0] ?? null;
-
     return {
       id: t.id,
       title: t.title,
@@ -30,8 +28,9 @@ export function mapTicketsToRows(
 
       createdBy: t.createdBy.name,
 
-      assignedTo: assigned?.user.name ?? null,
-      assignedToId: assigned?.user.id ?? null,
+      version: t.version,
+      assignedTo: t.assignments.map(a => a.user.name).join(", ") || null,
+      assignedIds: t.assignments.map(a => a.user.id),
     };
   });
 }

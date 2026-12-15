@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   CircleDashed,
   Clock,
+  Inbox,
   User,
   Users,
 } from "lucide-react";
@@ -17,60 +18,81 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import { Separator } from "@/components/ui/separator";
+import { useState, useTransition } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { loadBoardColumn } from "@/modules/tickets/actions/load-board-column";
+import type { TicketStatus } from "@/modules/tickets/rules/status";
 import { cn } from "@/lib/utils";
 import { TicketCardActions } from "./ticket-card-actions";
 
-interface TicketCardProps {
-  id: string;
-  title: string;
-  description: string;
-  priority?: string | null;
-  ticketNumber: string | null;
-  company: { name: string };
-  sector: { name: string };
-  canChangeStatus: boolean;
-  createdBy: { name: string };
-  assignments: { user: { name: string } }[];
-}
+type Column = Awaited<ReturnType<typeof loadBoardColumn>>;
 
 const STATUS_META: Record<
   string,
   {
     label: string;
+    subtitle: string;
     icon: typeof CircleDashed;
     iconClass: string;
+    columnBg: string;
+    markClass: string;
+    barClass: string;
   }
 > = {
   OPEN: {
     label: "Em aberto",
+    subtitle: "Aguardando triagem",
     icon: CircleDashed,
     iconClass: "text-warning",
+    columnBg:
+      "bg-linear-180 from-warning/5 via-muted/35 to-muted/20 dark:from-warning/9 dark:via-muted/25 dark:to-muted/15",
+    markClass:
+      "text-warning before:bg-warning/15 after:border-warning/25 after:bg-warning/10",
+    barClass: "bg-warning",
   },
   IN_PROGRESS: {
     label: "Em andamento",
+    subtitle: "Em atendimento",
     icon: Clock,
     iconClass: "text-primary",
+    columnBg:
+      "bg-linear-180 from-primary/5 via-muted/35 to-muted/20 dark:from-primary/10 dark:via-muted/25 dark:to-muted/15",
+    markClass:
+      "text-primary before:bg-primary/15 after:border-primary/25 after:bg-primary/10",
+    barClass: "bg-primary",
   },
   DONE: {
     label: "Finalizado",
+    subtitle: "Concluídos recentemente",
     icon: CheckCircle2,
     iconClass: "text-success",
+    columnBg:
+      "bg-linear-180 from-success/5 via-muted/35 to-muted/20 dark:from-success/9 dark:via-muted/25 dark:to-muted/15",
+    markClass:
+      "text-success before:bg-success/15 after:border-success/25 after:bg-success/10",
+    barClass: "bg-success",
   },
 };
 
-const PRIORITY_META: Record<string, { label: string; className: string }> = {
+const PRIORITY_META: Record<
+  string,
+  { label: string; dotClass: string; badgeClass: string }
+> = {
   high: {
     label: "Alta",
-    className: "bg-destructive/10 text-foreground border-destructive/30",
+    dotClass: "bg-destructive",
+    badgeClass: "border-destructive/30 bg-destructive/10 text-foreground",
   },
   medium: {
     label: "Média",
-    className: "bg-warning/10 text-foreground border-warning/30",
+    dotClass: "bg-warning",
+    badgeClass: "border-warning/30 bg-warning/10 text-foreground",
   },
   low: {
     label: "Baixa",
-    className: "bg-muted text-muted-foreground border-border/70",
+    dotClass: "bg-muted-foreground",
+    badgeClass: "border-border/80 bg-muted/60 text-muted-foreground",
   },
 };
 
@@ -86,34 +108,71 @@ function getInitials(name: string): string {
 
 export function TicketsCard({
   status,
-  tickets,
+  column,
 }: {
-  status: string;
-  tickets: TicketCardProps[];
+  status: TicketStatus;
+  column: Column;
 }) {
+  const [extra, setExtra] = useState<Column | null>(null);
+  const [loading, startTransition] = useTransition();
+  const tickets = [...column.tickets, ...(extra?.tickets ?? [])];
+  const { total, next } = extra ?? column;
+
+  function loadMore() {
+    if (!next) return;
+    startTransition(async () => {
+      try {
+        const result = await loadBoardColumn(status, next);
+        const seen = new Set(tickets.map(ticket => ticket.id));
+        setExtra({
+          ...result,
+          tickets: [...(extra?.tickets ?? []), ...result.tickets.filter(ticket => !seen.has(ticket.id))],
+        });
+      } catch {
+        toast.error("Não foi possível carregar os chamados. Tente novamente.");
+      }
+    });
+  }
   const meta = STATUS_META[status] ?? STATUS_META.DONE;
   const StatusIcon = meta.icon;
 
   return (
     <section
       aria-label={meta.label}
-      className="flex min-h-[380px] flex-col gap-2.5 rounded-[20px] border border-border/80 bg-muted/35 p-3.5 md:max-h-[calc(100dvh-13rem)]"
+      className={cn(
+        "flex min-h-[420px] flex-col overflow-hidden rounded-[22px] border border-border/85 shadow-[0_2px_3px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_10px_24px_-14px_color-mix(in_oklab,var(--foreground)_9%,transparent)] md:max-h-[calc(100dvh-16rem)]",
+        meta.columnBg,
+      )}
     >
-      {/* Clean Linear-style Column Header */}
-      <header className="flex shrink-0 items-center justify-between px-1.5 py-1">
-        <div className="flex items-center gap-2">
-          <StatusIcon className={cn("h-4 w-4 shrink-0", meta.iconClass)} />
-          <h2 className="text-sm font-medium tracking-tight text-foreground">
-            {meta.label}
-          </h2>
+      {/* Column Header */}
+      <header className="flex shrink-0 items-center justify-between gap-3 border-b border-border/70 px-4 py-3.5">
+        <div className="flex min-w-0 items-center gap-2.5">
+          <span
+            className={cn(
+              "relative isolate inline-grid size-7.5 shrink-0 place-items-center before:absolute before:inset-0 before:-z-10 before:-translate-x-0.5 before:-translate-y-0.5 before:-rotate-10 before:rounded-lg before:content-[''] after:absolute after:inset-0 after:-z-10 after:rounded-lg after:border after:content-['']",
+              meta.markClass,
+            )}
+            aria-hidden="true"
+          >
+            <StatusIcon className="h-3.5 w-3.5" />
+          </span>
+          <div className="min-w-0">
+            <h2 className="truncate font-display text-sm font-semibold tracking-[-0.02em] text-foreground">
+              {meta.label}
+            </h2>
+            <p className="truncate text-[11px] text-muted-foreground">
+              {meta.subtitle}
+            </p>
+          </div>
         </div>
-        <span className="rounded-md bg-muted px-1.5 py-0.5 text-xs font-medium tabular-nums text-muted-foreground">
-          {tickets.length}
+
+        <span className="inline-flex min-w-7 items-center justify-center rounded-full border border-border/80 bg-card px-2 py-0.5 font-mono text-xs font-semibold tabular-nums text-foreground shadow-2xs">
+          <span aria-live="polite">{tickets.length} de {total}</span>
         </span>
       </header>
 
       {/* Tickets Stack */}
-      <div className="flex flex-1 flex-col gap-2 md:overflow-y-auto md:pr-0.5">
+      <div className="flex flex-1 flex-col gap-2.5 p-3 md:overflow-y-auto [scrollbar-width:thin]">
         {tickets.length > 0 ? (
           tickets.map((ticket) => {
             const priorityKey = ticket.priority?.toLowerCase() ?? "";
@@ -122,21 +181,27 @@ export function TicketsCard({
             return (
               <Dialog key={ticket.id}>
                 <DialogTrigger asChild>
-                  <article className="group flex flex-col gap-2.5 rounded-xl border border-border/80 bg-card p-3.5 text-left shadow-2xs transition-[border-color,background-color] duration-150 hover:border-primary/35 hover:bg-card active:scale-[0.99] cursor-pointer">
-                    {/* Top row: ticket number + priority + actions */}
+                  <article className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-border/85 bg-card p-4 text-left shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_6px_16px_-10px_color-mix(in_oklab,var(--foreground)_9%,transparent)] transition-[border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-[0_2px_6px_color-mix(in_oklab,var(--foreground)_4%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--foreground)_13%,transparent)] active:scale-[0.99]">
+                    {/* Top row: ticket code + priority pill + compact menu */}
                     <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[11px] font-medium tabular-nums text-muted-foreground">
-                          #{ticket.ticketNumber ?? "—"}
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className="font-mono text-[11px] font-semibold tracking-tight tabular-nums text-muted-foreground">
+                          {ticket.ticketNumber ?? "—"}
                         </span>
                         {priorityMeta && (
                           <Badge
                             variant="outline"
                             className={cn(
-                              "h-4.5 rounded px-1.5 text-[10px] font-medium",
-                              priorityMeta.className,
+                              "h-5 gap-1.5 rounded-full px-2 text-[10.5px] font-semibold",
+                              priorityMeta.badgeClass,
                             )}
                           >
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                priorityMeta.dotClass,
+                              )}
+                            />
                             {priorityMeta.label}
                           </Badge>
                         )}
@@ -151,46 +216,44 @@ export function TicketsCard({
                     </div>
 
                     {/* Title + Sector */}
-                    <div className="space-y-1.5">
-                      <h3 className="line-clamp-2 text-sm font-medium leading-snug text-foreground">
+                    <div className="space-y-2">
+                      <h3 className="line-clamp-2 text-[14px] font-semibold leading-snug tracking-[-0.015em] text-foreground transition-colors group-hover:text-primary">
                         {ticket.title}
                       </h3>
-                      <Badge
-                        variant="secondary"
-                        className="h-5 gap-1 rounded-md px-1.5 text-[11px] font-normal text-muted-foreground"
-                      >
-                        <Building2 className="h-3 w-3 opacity-70" />
+                      <span className="inline-flex items-center gap-1.5 rounded-full border border-border/75 bg-muted/45 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground">
+                        <Building2 className="h-3 w-3 opacity-75" />
                         {ticket.sector.name}
-                      </Badge>
+                      </span>
                     </div>
 
                     {/* Footer: creator + assignees */}
-                    <div className="flex items-center justify-between gap-2 border-t border-border/40 pt-2.5">
-                      <span className="truncate text-[11px] text-muted-foreground">
-                        {ticket.createdBy.name}
+                    <div className="flex items-center justify-between gap-2 border-t border-border/60 pt-2.5">
+                      <span className="inline-flex min-w-0 items-center gap-1.5 text-[11.5px] text-muted-foreground">
+                        <User className="h-3 w-3 shrink-0 opacity-70" />
+                        <span className="truncate">{ticket.createdBy.name}</span>
                       </span>
 
                       {ticket.assignments.length > 0 ? (
-                        <div className="flex items-center -space-x-1.5">
+                        <div className="flex shrink-0 items-center -space-x-1.5">
                           {ticket.assignments.slice(0, 3).map((a, idx) => (
                             <Avatar
                               key={`${a.user.name}-${idx}`}
-                              className="h-5 w-5 border border-card"
+                              className="h-6 w-6 ring-2 ring-card"
                               title={a.user.name}
                             >
-                              <AvatarFallback className="bg-muted text-[9px] font-medium text-foreground">
+                              <AvatarFallback className="bg-primary/12 text-[10px] font-semibold text-primary">
                                 {getInitials(a.user.name)}
                               </AvatarFallback>
                             </Avatar>
                           ))}
                           {ticket.assignments.length > 3 && (
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full border border-card bg-muted text-[9px] font-medium text-muted-foreground">
+                            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted font-mono text-[10px] font-semibold text-muted-foreground ring-2 ring-card">
                               +{ticket.assignments.length - 3}
                             </span>
                           )}
                         </div>
                       ) : (
-                        <span className="text-[11px] text-muted-foreground/70">
+                        <span className="shrink-0 rounded-full border border-dashed border-border/80 px-2 py-0.5 text-[10.5px] font-medium text-muted-foreground/80">
                           Sem responsável
                         </span>
                       )}
@@ -198,16 +261,16 @@ export function TicketsCard({
                   </article>
                 </DialogTrigger>
 
-                <DialogContent className="gap-4 border-border/70 sm:max-w-lg">
+                <DialogContent className="gap-5 rounded-[22px] border-border/80 p-6 sm:max-w-lg">
                   <DialogHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pr-6">
-                    <div className="space-y-1.5">
+                    <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="text-xs font-medium tabular-nums text-muted-foreground">
-                          Chamado #{ticket.ticketNumber ?? "—"}
+                        <span className="font-mono text-xs font-semibold tabular-nums text-muted-foreground">
+                          {ticket.ticketNumber ?? "Sem número"}
                         </span>
                         <Badge
-                          variant="secondary"
-                          className="h-5 gap-1 rounded-md px-1.5 text-[11px] font-normal"
+                          variant="outline"
+                          className="h-5.5 gap-1.5 rounded-full border-border/80 bg-muted/45 px-2.5 text-[11px] font-medium text-foreground"
                         >
                           <StatusIcon
                             className={cn("h-3 w-3", meta.iconClass)}
@@ -218,15 +281,21 @@ export function TicketsCard({
                           <Badge
                             variant="outline"
                             className={cn(
-                              "h-5 rounded-md px-1.5 text-[11px] font-medium",
-                              priorityMeta.className,
+                              "h-5.5 gap-1.5 rounded-full px-2.5 text-[11px] font-semibold",
+                              priorityMeta.badgeClass,
                             )}
                           >
+                            <span
+                              className={cn(
+                                "h-1.5 w-1.5 rounded-full",
+                                priorityMeta.dotClass,
+                              )}
+                            />
                             {priorityMeta.label}
                           </Badge>
                         )}
                       </div>
-                      <DialogTitle className="text-base font-semibold leading-snug tracking-tight">
+                      <DialogTitle className="font-display text-lg font-semibold leading-snug tracking-[-0.025em]">
                         {ticket.title}
                       </DialogTitle>
                     </div>
@@ -237,34 +306,32 @@ export function TicketsCard({
                     />
                   </DialogHeader>
 
-                  <div className="rounded-lg border border-border/60 bg-muted/30 p-3.5 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
+                  <div className="rounded-2xl border border-border/75 bg-muted/30 p-4 text-sm leading-relaxed whitespace-pre-wrap text-foreground/90">
                     {ticket.description}
                   </div>
 
-                  <Separator className="bg-border/60" />
-
                   <div className="grid grid-cols-1 gap-2.5 text-xs sm:grid-cols-3">
-                    <div className="space-y-0.5">
-                      <span className="flex items-center gap-1 text-muted-foreground">
+                    <div className="space-y-1 rounded-xl border border-border/75 bg-muted/25 p-3">
+                      <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                         <Building2 className="h-3 w-3" /> Setor
                       </span>
-                      <p className="font-medium text-foreground">
+                      <p className="font-semibold text-foreground">
                         {ticket.sector.name}
                       </p>
                     </div>
-                    <div className="space-y-0.5">
-                      <span className="flex items-center gap-1 text-muted-foreground">
+                    <div className="space-y-1 rounded-xl border border-border/75 bg-muted/25 p-3">
+                      <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                         <User className="h-3 w-3" /> Solicitante
                       </span>
-                      <p className="font-medium text-foreground">
+                      <p className="font-semibold text-foreground">
                         {ticket.createdBy.name}
                       </p>
                     </div>
-                    <div className="space-y-0.5">
-                      <span className="flex items-center gap-1 text-muted-foreground">
+                    <div className="space-y-1 rounded-xl border border-border/75 bg-muted/25 p-3">
+                      <span className="flex items-center gap-1.5 text-[11px] font-medium text-muted-foreground">
                         <Users className="h-3 w-3" /> Responsáveis
                       </span>
-                      <p className="font-medium text-foreground">
+                      <p className="font-semibold text-foreground">
                         {ticket.assignments.map((a) => a.user.name).join(", ") ||
                           "Nenhum"}
                       </p>
@@ -275,9 +342,20 @@ export function TicketsCard({
             );
           })
         ) : (
-          <div className="flex flex-1 items-center justify-center rounded-lg border border-dashed border-border/60 px-4 py-12 text-center text-xs text-muted-foreground">
-            Nenhum chamado nesta coluna
+          <div className="flex flex-1 flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-border/75 bg-card/40 px-4 py-12 text-center">
+            <span className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-card text-muted-foreground">
+              <Inbox className="size-4" />
+            </span>
+            <span className="text-xs font-medium text-muted-foreground">
+              Nenhum chamado nesta coluna
+            </span>
           </div>
+        )}
+        {next && (
+          <Button type="button" variant="outline" disabled={loading} className="shrink-0"
+            aria-label={`Carregar mais chamados · ${meta.label}`} onClick={loadMore}>
+            {loading ? "Carregando…" : "Carregar mais"}
+          </Button>
         )}
       </div>
     </section>

@@ -1,15 +1,10 @@
 import { db } from "@/db";
 import { jobRoleTable, roleTable, userTable } from "@/db/schema";
-import { and, asc, eq, sql } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { requireServerUser } from "@/modules/auth/guards/require-server-user";
 
-export function eligibleTechnician(companyId: string) {
-  return and(
-    eq(userTable.companyId, companyId),
-    eq(userTable.isActive, true),
-    sql`lower(${roleTable.name}) in ('technician', 'admin')`,
-  );
-}
+import { eligibleTechnician } from "./eligibility";
+export { eligibleTechnician };
 
 export async function listTechnicians(companyId: string) {
   const rows = await db

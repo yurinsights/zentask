@@ -6,15 +6,17 @@ type Props = {
   userId: string;
   manager: ServerUser;
   page: number;
+  mine: boolean;
 };
 
-export default async function TicketsContent({ companyId, userId, manager, page }: Props) {
+export default async function TicketsContent({ companyId, userId, manager, page, mine }: Props) {
   return (
     <TicketsTabs
       companyId={companyId}
       userId={userId}
       manager={manager}
       page={page}
+      mine={mine}
     />
   );
 }

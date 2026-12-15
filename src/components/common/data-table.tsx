@@ -14,6 +14,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { Inbox } from "lucide-react";
 import { DataTablePagination } from "./data-table-pagination";
 import { cn } from "@/lib/utils";
 
@@ -50,13 +51,13 @@ export function DataTable<TData>({
   const rows = table.getRowModel().rows;
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-border/60 bg-card/90">
+    <div className="overflow-hidden rounded-[20px] border border-border/85 bg-card shadow-[0_2px_3px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_10px_24px_-12px_color-mix(in_oklab,var(--foreground)_9%,transparent)] dark:shadow-[inset_0_1px_0_color-mix(in_oklab,var(--foreground)_5%,transparent),0_10px_24px_-14px_color-mix(in_oklab,var(--background)_85%,transparent)]">
       <Table>
-        <TableHeader className="bg-muted/35">
+        <TableHeader className="bg-muted/40">
           {table.getHeaderGroups().map((group) => (
             <TableRow
               key={group.id}
-              className="border-border/60 hover:bg-transparent"
+              className="border-border/75 hover:bg-transparent"
             >
               {group.headers.map((header, index) => {
                 const isLast = rightColumn && index === group.headers.length - 1;
@@ -86,7 +87,7 @@ export function DataTable<TData>({
                   return (
                     <TableCell
                       key={cell.id}
-                      className={cn("h-10", isLast && "text-right")}
+                      className={cn(isLast && "text-right")}
                     >
                       {flexRender(
                         cell.column.columnDef.cell,
@@ -101,16 +102,23 @@ export function DataTable<TData>({
             <TableRow className="hover:bg-transparent">
               <TableCell
                 colSpan={columns.length}
-                className="h-28 text-center text-xs text-muted-foreground"
+                className="h-36 text-center"
               >
-                Nenhum registro encontrado.
+                <div className="inline-flex flex-col items-center gap-2 py-4">
+                  <span className="inline-flex size-9 items-center justify-center rounded-xl border border-border/80 bg-muted/50 text-muted-foreground">
+                    <Inbox className="size-4" />
+                  </span>
+                  <span className="text-xs font-medium text-muted-foreground">
+                    Nenhum registro encontrado.
+                  </span>
+                </div>
               </TableCell>
             </TableRow>
           )}
         </TableBody>
       </Table>
 
-      <div className="border-t border-border/50 bg-muted/20 px-4 py-2.5">
+      <div className="border-t border-border/70 bg-muted/25 px-4 py-3">
         <DataTablePagination
           currentPage={currentPage}
           pageCount={pageCount}

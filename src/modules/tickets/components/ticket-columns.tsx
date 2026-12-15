@@ -123,8 +123,11 @@ export function getTicketColumns(
     columns.push({
       id: "actions",
       header: "Ações",
-      cell: ({ row }) => (
+      cell: ({ row }) => row.original.status === "DONE" ? null : (
         <TicketActionsDropdown
+          key={`${row.original.id}-${row.original.version}`}
+          version={row.original.version}
+          assignedIds={row.original.assignedIds}
           ticketId={row.original.id}
           technicians={technicians}
         />

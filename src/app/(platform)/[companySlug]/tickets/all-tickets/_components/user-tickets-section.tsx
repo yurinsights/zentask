@@ -1,3 +1,4 @@
+import { getTechnicians } from "@/modules/collaborators/queries/get-technician";
 import { TicketsTable } from "@/modules/tickets/components/ticket-table";
 import { getTicketsForTable } from "@/modules/tickets/queries/get-tickets";
 import { ServerUser } from "@/types/server-user";
@@ -15,13 +16,17 @@ export default async function UserTicketsContent({
   manager,
   page = 1,
 }: Props) {
-  const rows = await getTicketsForTable(companyId, page, userId);
+  const [rows, technicians] = await Promise.all([
+    getTicketsForTable(companyId, page, userId),
+    manager.permissions.includes("ticket:assign") ? getTechnicians() : undefined,
+  ]);
 
   return rows.rows.length > 0 ? (
     <TicketsTable
       data={rows.rows}
       manager={manager}
-      currentPage={page}
+      technicians={technicians}
+      currentPage={rows.page}
       pageCount={rows.pageCount}
       total={rows.total}
       pageSize={rows.pageSize}
