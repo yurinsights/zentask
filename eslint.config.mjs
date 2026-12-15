@@ -15,7 +15,8 @@ const eslintConfig = defineConfig([
   },
   // Override default ignores of eslint-config-next.
   globalIgnores([
-    ".agents/skills/**",
+    ".agents/**",
+    "drizzle/**",
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",

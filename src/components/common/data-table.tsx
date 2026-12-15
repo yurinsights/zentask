@@ -37,6 +37,10 @@ export function DataTable<TData>({
   total,
   pageSize,
 }: DataTableProps<TData>) {
+  // TanStack Table v8 mutates its instance. Read the row model on every render.
+  "use no memo";
+
+  // eslint-disable-next-line react-hooks/incompatible-library -- Table state stays local to this uncompiled component.
   const table = useReactTable({
     data,
     columns,
