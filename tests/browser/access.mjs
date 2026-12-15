@@ -62,7 +62,7 @@ async function provision() {
     "postgres:16-alpine",
     "sh",
     "-ec",
-    "cp /tls/key.pem /tmp/key.pem && chmod 600 /tmp/key.pem && chown postgres /tmp/key.pem && exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/tls/cert.pem -c ssl_key_file=/tmp/key.pem",
+    "cp /tls/key.pem /tmp/key.pem && chmod 600 /tmp/key.pem && chown postgres /tmp/key.pem && exec docker-entrypoint.sh postgres -c shared_preload_libraries=pg_stat_statements -c ssl=on -c ssl_cert_file=/tls/cert.pem -c ssl_key_file=/tmp/key.pem",
   );
   const port = run("docker", "port", id, "5432/tcp").split(":").at(-1);
   url = "postgres://postgres:" + password + "@127.0.0.1:" + port + "/postgres";
@@ -80,6 +80,7 @@ async function provision() {
       await pause(500);
     }
   }
+  await sql`CREATE EXTENSION pg_stat_statements`;
   const db = drizzle(sql);
   for (let i = 0; i < 2; i++)
     await migrate(db, { migrationsFolder: "drizzle" });
@@ -280,13 +281,32 @@ try {
       }
       if (role === "admin") {
         const report = "/" + c + "/reports?period=custom&from=2019-12-31&to=2020-01-31";
+        const summaryCalls = async () => {
+          const [row] = await sql`
+            SELECT coalesce(sum(calls), 0)::int AS calls FROM pg_stat_statements
+            WHERE query ILIKE '%percentile_cont%' AND query ILIKE '%ticket%'
+          `;
+          return row.calls;
+        };
+        let firstCsv;
         for (const priority of ["low", "high", "low"]) {
+          const before = await summaryCalls();
+          const start = performance.now();
           await visit(report + "&priority=" + priority);
+          const exportButton = page.getByRole("button", { name: "Exportar CSV" });
+          await exportButton.waitFor();
+          const elapsed = Math.round(performance.now() - start);
+          const calls = await summaryCalls() - before;
+          const repeated = priority === "low" && firstCsv !== undefined;
+          console.log("report", { c, priority, repeated, elapsed, calls });
+          assert.equal(calls, repeated ? 0 : 1);
           const [download] = await Promise.all([
             page.waitForEvent("download"),
-            page.getByRole("button", { name: "Exportar CSV" }).click(),
+            exportButton.click(),
           ]);
           const csv = readFileSync(await download.path(), "utf8");
+          if (repeated) assert.equal(csv, firstCsv);
+          if (priority === "low") firstCsv = csv;
           const totals = csv.split("\r\n")[4].split(";").map(cell => Number(cell.replaceAll('"', "")));
           const hasFixtures = c === "alpha" && priority === "low";
           assert.equal(totals[0], hasFixtures ? 248 : 0);

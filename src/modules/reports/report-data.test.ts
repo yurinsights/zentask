@@ -40,9 +40,8 @@ test("dashboard normaliza o filtro e muda o período à meia-noite de São Paulo
   assert.equal(dashboardPeriod("yearly", after).start, "2027-01-01");
 });
 
-test("conclusão em outro mês, vários responsáveis e reabertura", async (t) => {
+async function reportFixture() {
   const client = new PGlite();
-  t.after(() => client.close());
   const db = drizzle(client);
   for (const file of readdirSync("drizzle").filter(f => f.endsWith(".sql")).sort()) {
     await client.exec(readFileSync("drizzle/" + file, "utf8"));
@@ -54,6 +53,48 @@ test("conclusão em outro mês, vários responsáveis e reabertura", async (t) =
     INSERT INTO job_role (id,name,company_id) VALUES ('j','Job','a');
     INSERT INTO "user" (id,name,email,company_id,sector_id,role_id,job_role_id)
       VALUES ('u','U','u@test.com','a','s','r','j'), ('v','V','v@test.com','a','s','r','j');
+  `);
+  return { client, db };
+}
+
+test("virada de domingo para segunda e de ano em São Paulo independe do fuso da sessão", async (t) => {
+  const { client, db } = await reportFixture();
+  t.after(() => client.close());
+  await client.exec(`
+    INSERT INTO ticket (id,title,description,status,priority,company_id,sector_id,created_by_id,created_at,finished_at)
+    VALUES
+      ('a','A','Test','DONE','low','a','s','u','2024-01-01 01:59:59.999999','2024-01-01 02:59:59.999999'),
+      ('b','B','Test','DONE','low','a','s','u','2024-01-01 02:59:59.999999','2024-01-01 03:00'),
+      ('c','C','Test','DONE','low','a','s','u','2024-01-01 03:00','2024-01-01 05:00'),
+      ('d','D','Test','OPEN','low','a','s','u',(now() AT TIME ZONE 'UTC') - interval '25 hours',NULL);
+  `);
+  for (const zone of ["UTC", "America/Sao_Paulo"]) {
+    await client.exec(`SET TIME ZONE '${zone}'`);
+    for (const [date, week, created, resolved] of [
+      ["2023-12-31", "2023-12-25", 2, 1],
+      ["2024-01-01", "2024-01-01", 1, 2],
+    ] as const) {
+      const report = await getReportsData(db, "a", { period: "custom", from: date, to: date });
+      const now = new Date(date + "T12:00Z");
+      assert.deepEqual(report.timeline, [{ date, created, resolved }]);
+      assert.deepEqual(await getTimelineData(db, "a", dashboardPeriod("monthly", now)), report.timeline);
+      assert.deepEqual(await getTimelineData(db, "a", dashboardPeriod("yearly", now)), [
+        { date: date.slice(0, 7), created, resolved },
+      ]);
+      assert.deepEqual(report.resolutionTrend, [{ period: week, avgHours: 1 }]);
+      const csv = reportCsv(report);
+      assert.ok(csv.includes(`${date} a ${date}`));
+      assert.ok(csv.includes(`"${created}";"0";"0";"${resolved}";`));
+      assert.equal(report.oldestTickets[0].ageHours, 25, zone);
+      assert.deepEqual(report.aging.map(row => row.count), [0, 1, 0, 0]);
+    }
+  }
+});
+
+test("conclusão em outro mês, vários responsáveis e reabertura", async (t) => {
+  const { client, db } = await reportFixture();
+  t.after(() => client.close());
+  await client.exec(`
     INSERT INTO ticket (id,title,description,status,priority,company_id,sector_id,created_by_id,created_at,finished_at)
       VALUES ('t','T','Test','DONE','low','a','s','u','2026-12-01 02:00','2026-12-01 04:00');
     INSERT INTO ticket_assignment (id,user_id,ticket_id) VALUES ('1','u','t'),('2','v','t');
@@ -84,6 +125,11 @@ test("conclusão em outro mês, vários responsáveis e reabertura", async (t) =
   assert.equal(data.resolutionTrend[0].avgHours, 2);
   assert.deepEqual(data.timeline, [{ date: "2026-12-01", created: 0, resolved: 1 }]);
   assert.equal(data.technicians.length, 2);
+  const csv = reportCsv({
+    ...data,
+    technicians: [{ ...data.technicians[0], name: '=SUM(1)"Teste";' }],
+  });
+  assert.ok(csv.includes(`"'=SUM(1)""Teste"";"`));
   for (const tech of data.technicians) {
     assert.equal(tech.resolved, 1);
     assert.equal(tech.resolutionRate, null);

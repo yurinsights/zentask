@@ -153,6 +153,15 @@ export async function getReportsData(
   const staticWhere = buildStaticFilterConditions(companyId, filters);
   const currentWhere = and(staticWhere, created);
   const resolvedWhere = and(staticWhere, resolved);
+  const age = sql`(NOW() AT TIME ZONE 'UTC') - ${ticketTable.createdAt}`;
+  const ageBucket = sql<ReportsAgingBucket["bucket"]>`
+    CASE
+      WHEN ${age} < INTERVAL '24 hours' THEN 'lt_24h'
+      WHEN ${age} < INTERVAL '3 days' THEN '1_3d'
+      WHEN ${age} < INTERVAL '7 days' THEN '3_7d'
+      ELSE 'gt_7d'
+    END
+  `;
 
   const [
     { priorities, previousSummary, ...currentSummary },
@@ -206,14 +215,7 @@ export async function getReportsData(
       ),
     db
       .select({
-        bucket: sql<"lt_24h" | "1_3d" | "3_7d" | "gt_7d">`
-          CASE
-            WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '24 hours' THEN 'lt_24h'
-            WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '3 days' THEN '1_3d'
-            WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '7 days' THEN '3_7d'
-            ELSE 'gt_7d'
-          END
-        `,
+        bucket: ageBucket,
         count: sql<number>`COUNT(*)::int`,
       })
       .from(ticketTable)
@@ -223,14 +225,7 @@ export async function getReportsData(
           inArray(ticketTable.status, ["OPEN", "IN_PROGRESS"]),
         ),
       )
-      .groupBy(sql`
-        CASE
-          WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '24 hours' THEN 'lt_24h'
-          WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '3 days' THEN '1_3d'
-          WHEN NOW() - ${ticketTable.createdAt} < INTERVAL '7 days' THEN '3_7d'
-          ELSE 'gt_7d'
-        END
-      `),
+      .groupBy(ageBucket),
     db
       .select({
         id: ticketTable.id,
@@ -240,7 +235,7 @@ export async function getReportsData(
         priority: ticketTable.priority,
         sectorName: sectorTable.name,
         createdAt: ticketTable.createdAt,
-        ageHours: sql<number>`ROUND((EXTRACT(EPOCH FROM (NOW() - ${ticketTable.createdAt})) / 3600)::numeric, 1)`,
+        ageHours: sql<number>`ROUND((EXTRACT(EPOCH FROM (${age})) / 3600)::numeric, 1)`,
       })
       .from(ticketTable)
       .innerJoin(sectorTable, eq(ticketTable.sectorId, sectorTable.id))
