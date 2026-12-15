@@ -1,5 +1,7 @@
 "use client";
 
+import { runMutation } from "@/utils/mutation";
+
 import { assignTicket } from "../actions/assign-ticket";
 import { Button } from "@/components/ui/button";
 import {
@@ -58,16 +60,14 @@ export function TicketActionsDropdown({
     if (selectedTechnicians.length === 0) return;
 
     startTransition(async () => {
-      const result = await assignTicket({
+      const error = await runMutation(() => assignTicket({
         ticketId,
         version,
         userIds: selectedTechnicians,
-      });
+      }));
 
-      if (!result?.data?.success) {
-        toast.error(
-          result?.serverError ?? "Não foi possível atribuir o chamado.",
-        );
+      if (error) {
+        toast.error(error);
         router.refresh();
         return;
       }
@@ -81,7 +81,7 @@ export function TicketActionsDropdown({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button size="icon-sm" aria-label="Alterar responsáveis">
+          <Button size="icon-sm" disabled={isAssigning} aria-label="Alterar responsáveis">
             <EllipsisVertical />
           </Button>
         </DropdownMenuTrigger>
@@ -108,8 +108,9 @@ export function TicketActionsDropdown({
         <DialogContent>
           <DialogTitle>Atribuir técnicos</DialogTitle>
           <DialogDescription>
-            Selecione todos os responsáveis. Quem ficar desmarcado será
-            removido.
+            {technicians.length
+              ? "Selecione todos os responsáveis. Quem ficar desmarcado será removido."
+              : "Não há técnicos disponíveis. Peça à administração para cadastrar ou habilitar um técnico."}
           </DialogDescription>
 
           <div className="mt-4 space-y-2">
@@ -123,6 +124,7 @@ export function TicketActionsDropdown({
                     `}
                   >
                     <Checkbox
+                      disabled={isAssigning}
                       checked={checked}
                       onCheckedChange={() => toggleTechnician(tech.id)}
                     />
@@ -138,13 +140,13 @@ export function TicketActionsDropdown({
             })}
           </div>
 
-          <Button
+          {technicians.length > 0 && <Button
             onClick={handleAssign}
             disabled={selectedTechnicians.length === 0 || isAssigning}
             className="mt-4 w-full"
           >
             {isAssigning ? "Atribuindo..." : "Confirmar atribuição"}
-          </Button>
+          </Button>}
         </DialogContent>
       </Dialog>
     </>

@@ -1,5 +1,8 @@
 "use client";
 
+import { runMutation } from "@/utils/mutation";
+
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { changeTicketStatus } from "@/modules/tickets/actions/change-ticket-status";
@@ -25,7 +28,6 @@ interface TicketCardActionsProps {
   canChangeStatus: boolean;
   status: string;
   ticket: { id: string; version: number };
-  stopPropagation?: boolean;
 }
 
 const STATUS_OPTIONS: {
@@ -58,26 +60,22 @@ export const TicketCardActions = ({
   canChangeStatus,
   status,
   ticket,
-  stopPropagation = false,
 }: TicketCardActionsProps) => {
   const router = useRouter();
+
+  const [pending, startTransition] = useTransition();
 
   if (!canChangeStatus) return null;
 
   const handleChangeStatus = async (newStatus: TicketStatus) => {
-    const result = await changeTicketStatus({
+    const error = await runMutation(() => changeTicketStatus({
       ticketId: ticket.id,
       version: ticket.version,
       newStatus,
-    });
+    }));
 
-    if (!result || result.serverError || result.validationErrors) {
-      toast.error(result?.serverError ?? "Erro ao alterar status");
-      router.refresh();
-      return;
-    }
-
-    toast.success("Status atualizado com sucesso!");
+    if (error) toast.error(error);
+    else toast.success("Status atualizado com sucesso!");
     router.refresh();
   };
 
@@ -86,11 +84,11 @@ export const TicketCardActions = ({
       <DropdownMenuTrigger asChild>
         <Button
           type="button"
-          onClick={(e) => stopPropagation && e.stopPropagation()}
+          disabled={pending}
           size="icon-sm"
           variant="ghost"
           aria-label="Mover status do chamado"
-          className="h-7 w-7 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground"
+          className="relative z-10 h-7 w-7 rounded-lg text-muted-foreground hover:bg-muted/80 hover:text-foreground"
         >
           <Ellipsis className="h-4 w-4" />
         </Button>
@@ -112,7 +110,7 @@ export const TicketCardActions = ({
                 className="cursor-pointer gap-2 rounded-lg text-xs font-medium"
                 onClick={(e) => {
                   e.stopPropagation();
-                  handleChangeStatus(option.value);
+                  startTransition(() => handleChangeStatus(option.value));
                 }}
               >
                 <OptionIcon className={`h-3.5 w-3.5 ${option.iconClass}`} />

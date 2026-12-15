@@ -170,9 +170,14 @@ export function TicketsCard({
 
             return (
               <Dialog key={ticket.id}>
-                <DialogTrigger asChild>
-                  <article className="group flex cursor-pointer flex-col gap-3 rounded-2xl border border-border/85 bg-card p-4 text-left shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_6px_16px_-10px_color-mix(in_oklab,var(--foreground)_9%,transparent)] transition-[border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-[0_2px_6px_color-mix(in_oklab,var(--foreground)_4%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--foreground)_13%,transparent)] active:scale-[0.99]">
-                    {/* Top row: ticket code + priority pill + compact menu */}
+                  <article className="group relative flex cursor-pointer flex-col gap-3 rounded-2xl border border-border/85 bg-card p-4 text-left shadow-[0_1px_2px_color-mix(in_oklab,var(--foreground)_3%,transparent),0_6px_16px_-10px_color-mix(in_oklab,var(--foreground)_9%,transparent)] transition-[border-color,box-shadow] duration-150 hover:border-primary/40 hover:shadow-[0_2px_6px_color-mix(in_oklab,var(--foreground)_4%,transparent),0_10px_22px_-12px_color-mix(in_oklab,var(--foreground)_13%,transparent)] active:scale-[0.99]">
+                    <DialogTrigger asChild>
+                      <button
+                        type="button"
+                        aria-label={"Abrir chamado " + ticket.title}
+                        className="absolute inset-0 cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none"
+                      />
+                    </DialogTrigger>
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className="font-mono text-[11px] font-semibold tracking-tight tabular-nums text-muted-foreground">
@@ -201,7 +206,6 @@ export function TicketsCard({
                         canChangeStatus={ticket.canChangeStatus}
                         status={status}
                         ticket={ticket}
-                        stopPropagation={true}
                       />
                     </div>
 
@@ -232,7 +236,6 @@ export function TicketsCard({
                       )}
                     </div>
                   </article>
-                </DialogTrigger>
 
                 <DialogContent className="gap-5 rounded-[22px] border-border/80 p-6 sm:max-w-lg">
                   <DialogHeader className="flex flex-row items-start justify-between gap-3 space-y-0 pr-6">
