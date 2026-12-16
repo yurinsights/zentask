@@ -13,6 +13,7 @@ import { drizzle } from "drizzle-orm/postgres-js";
 import { migrate } from "drizzle-orm/postgres-js/migrator";
 import { checkConcurrency, checkPages, seedPages } from "./tickets.mjs";
 import { checkDatabase } from "./database.mjs";
+import { checkFirstAccess } from "./first-access.mjs";
 import roles from "../../src/types/roles.ts";
 const { ROLES } = roles;
 const run = (cmd, ...args) =>
@@ -178,7 +179,7 @@ async function startServer() {
         BETTER_AUTH_SECRET: randomUUID(),
         BETTER_AUTH_URL: origin,
         NEXT_PUBLIC_APP_URL: origin,
-        RESEND_API_KEY: "fake",
+        RESEND_API_KEY: "disabled",
         NEXT_TELEMETRY_DISABLED: "1",
       },
     },
@@ -338,6 +339,7 @@ try {
         await page.getByRole("button", { name: "Tentar novamente" }).click();
         await page.getByRole("row").filter({ hasText: "Support" }).waitFor();
         console.log("PASS error boundary and retry");
+        await checkFirstAccess(browser, page, origin, c);
       }
       if (role !== "admin") {
         await visit("/" + c + "/management/collaborators");
