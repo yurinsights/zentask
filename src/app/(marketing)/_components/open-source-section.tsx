@@ -4,12 +4,9 @@ import { useState } from "react";
 import { Icon } from "./icons";
 import { repositoryUrl } from "./navigation";
 
-const setupCommands = `git clone --branch dev https://github.com/yurinsights/zentask.git
+const setupCommands = `git clone --branch dev ${repositoryUrl}.git
 cd zentask
-pnpm install --frozen-lockfile
-pnpm exec drizzle-kit migrate
-pnpm db:seed
-pnpm dev`;
+docker compose up -d --build --wait`;
 
 const stackItems = [
   "Next.js 16",
@@ -98,29 +95,22 @@ export function OpenSourceSection() {
             <pre className="terminal-code">
               <code>
                 <span className="t-comment">
-                  # 1. Clone o repositório e instale as dependências
+                  # 1. Abra o Docker e baixe o projeto
                 </span>
                 {"\n"}
                 <span className="t-prompt">$</span> git clone --branch dev{" "}
                 {repositoryUrl}.git{"\n"}
-                <span className="t-prompt">$</span> cd zentask &amp;&amp; pnpm
-                install --frozen-lockfile{"\n\n"}
-                <span className="t-comment">
-                  # 2. Aplique as migrações e crie os dados iniciais
-                </span>
+                <span className="t-prompt">$</span> cd zentask{"\n\n"}
+                <span className="t-comment"># 2. Inicie o ZenTask</span>
                 {"\n"}
-                <span className="t-prompt">$</span> pnpm exec drizzle-kit
-                migrate{"\n"}
-                <span className="t-prompt">$</span> pnpm db:seed{"\n\n"}
-                <span className="t-comment"># 3. Inicie o servidor local</span>
-                {"\n"}
-                <span className="t-prompt">$</span> pnpm dev
+                <span className="t-prompt">$</span> docker compose up -d --build --wait{"\n\n"}
+                <span className="t-comment"># 3. Crie sua conta em http://127.0.0.1:31370</span>
               </code>
             </pre>
             <div className="terminal-foot">
-              <span>Node.js 22+</span>
+              <span>Docker Compose</span>
               <span>PostgreSQL com TLS</span>
-              <span>Convites via Resend</span>
+              <span>E-mail opcional</span>
             </div>
           </div>
         </div>
