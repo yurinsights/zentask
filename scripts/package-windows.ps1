@@ -14,7 +14,8 @@ try {
     Add-PackageFile 'Iniciar ZenTask.cmd' 'Iniciar ZenTask.cmd'
     Add-PackageFile 'Parar ZenTask.cmd' 'Parar ZenTask.cmd'
     Add-PackageFile 'docker/LEIA-ME.txt' 'LEIA-ME.txt'
-    $files = git ls-files --cached --others --exclude-standard -- src public drizzle
+    Add-PackageFile 'LICENSE' 'LICENSE.txt'
+    $files = git ls-files -- src public drizzle
     if ($LASTEXITCODE -ne 0) { throw 'Falha ao listar arquivos do projeto' }
     $files += @('docker/init.mjs','docker/start.mjs','compose.yaml','Dockerfile','.dockerignore',
         'package.json','pnpm-lock.yaml','pnpm-workspace.yaml','next.config.ts','postcss.config.mjs','tsconfig.json')
