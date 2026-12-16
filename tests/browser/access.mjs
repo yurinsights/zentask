@@ -64,7 +64,8 @@ async function provision() {
     "postgres:16-alpine",
     "sh",
     "-ec",
-    "cp /tls/key.pem /tmp/key.pem && chmod 600 /tmp/key.pem && chown postgres /tmp/key.pem && exec docker-entrypoint.sh postgres -c shared_preload_libraries=pg_stat_statements -c ssl=on -c ssl_cert_file=/tls/cert.pem -c ssl_key_file=/tmp/key.pem",
+    // The host's private mkdtemp directory is inaccessible after dropping privileges on Linux.
+    "cp /tls/key.pem /tls/cert.pem /tmp/ && chmod 600 /tmp/key.pem /tmp/cert.pem && chown postgres /tmp/key.pem /tmp/cert.pem && exec docker-entrypoint.sh postgres -c shared_preload_libraries=pg_stat_statements -c ssl=on -c ssl_cert_file=/tmp/cert.pem -c ssl_key_file=/tmp/key.pem",
   );
   const port = run("docker", "port", id, "5432/tcp").split(":").at(-1);
   url = "postgres://postgres:" + password + "@127.0.0.1:" + port + "/postgres";
