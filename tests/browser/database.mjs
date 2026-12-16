@@ -1,5 +1,6 @@
+import workspace from "../../src/db/provision.ts";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+
 import { randomUUID } from "node:crypto";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -27,9 +28,9 @@ async function migrateTo0004(db) {
 }
 
 // Use the temporary container, with a separate database from browser fixtures.
-export async function checkDatabase(admin, url, ca, origin) {
-  await admin`create database seed_check`;
-  const target = new URL("/seed_check", url).href;
+export async function checkDatabase(admin, url, ca) {
+  await admin`create database setup_check`;
+  const target = new URL("/setup_check", url).href;
   const sql = postgres(target, {
     ssl: { ca, rejectUnauthorized: true },
     onnotice: () => {},
@@ -37,25 +38,16 @@ export async function checkDatabase(admin, url, ca, origin) {
   try {
     const db = drizzle(sql);
     await migrateTo0004(db);
-    const seed = () => execFileSync(process.execPath, ["--import", "tsx", "src/db/seed.ts"], {
-      windowsHide: true,
-      env: {
-        ...process.env,
-        NODE_ENV: "test",
-        DATABASE_URL: target,
-        DATABASE_CA_CERT: ca,
-        SEED_ADMIN_PASSWORD: randomUUID(),
-        BETTER_AUTH_SECRET: randomUUID(),
-        BETTER_AUTH_URL: origin,
-        NEXT_PUBLIC_APP_URL: origin,
-        RESEND_API_KEY: "fake",
-      },
-    });
-    seed();
+    const owner = {
+      email: "owner@example.com", name: "Owner", slug: "test-company",
+      company: "Test Company", password: randomUUID(),
+    };
+    const setup = () => workspace.createWorkspace(db, owner);
+    assert.equal(await setup(), true);
     const snapshot = () => sql`
       select u.id, u.company_id, u.sector_id, u.job_role_id, a.password
       from "user" u join account a on a.user_id = u.id
-      where u.email = 'admin@acme.com' and a.provider_id = 'credential'`;
+      where u.email = 'owner@example.com' and a.provider_id = 'credential'`;
     const [user] = await snapshot();
     assert.ok(user?.password);
     await sql`insert into ticket
@@ -64,7 +56,7 @@ export async function checkDatabase(admin, url, ca, origin) {
     await migrate(db, { migrationsFolder: "drizzle" });
     const [legacy] = await sql`select version from ticket where id = 'legacy'`;
     assert.equal(legacy.version, 1);
-    seed();
+    assert.equal(await setup(), false);
     const after = await snapshot();
     assert.equal(after.length, 1);
     assert.equal(after[0].id, user.id);
@@ -96,7 +88,7 @@ export async function checkDatabase(admin, url, ca, origin) {
     const results = await Promise.allSettled([accept(), accept()]);
     assert.equal(results.filter(r => r.status === "fulfilled").length, 1);
     assert.match(results.find(r => r.status === "rejected").reason.message, /inválido/);
-    console.log("PASS repeated seed, concurrent creation and single invite redemption");
+    console.log("PASS one-time setup, concurrent creation and single invite redemption");
   } finally {
     await sql.end();
   }

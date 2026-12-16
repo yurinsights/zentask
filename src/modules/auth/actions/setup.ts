@@ -20,7 +20,7 @@ export async function setup(data: FormData) {
 
   const slug = company.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "empresa";
-  const created = await createWorkspace({ company, name, email, password, slug }, "setup");
+  const created = await createWorkspace({ company, name, email, password, slug });
   if (!created) return "O cadastro inicial está fechado. Atualize a página para entrar.";
   await signIn(email, password);
   return "Conta criada. Atualize a página para entrar com seu e-mail e senha.";

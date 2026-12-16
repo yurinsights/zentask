@@ -10,8 +10,7 @@
     "typecheck": "next typegen && tsc --noEmit",
     "check": "pnpm lint && pnpm typecheck && pnpm test && pnpm exec drizzle-kit check && pnpm build && pnpm test:browser",
     "test:browser": "node --import tsx tests/browser/access.mjs",
-    "test": "tsx --test \"src/**/*.test.ts\"",
-    "db:seed": "tsx src/db/seed.ts"
+    "test": "tsx --test \"src/**/*.test.ts\""
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",

@@ -82,7 +82,7 @@ async function provision() {
     }
   }
   await sql`CREATE EXTENSION pg_stat_statements`;
-  await checkDatabase(sql, url, ca, origin);
+  await checkDatabase(sql, url, ca);
   const db = drizzle(sql);
   for (let i = 0; i < 2; i++)
     await migrate(db, { migrationsFolder: "drizzle" });
