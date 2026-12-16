@@ -1,0 +1,57 @@
+name: zentask-local
+services:
+  init:
+    image: zentask-pc:local
+    build: .
+    user: root
+    command: ["node", "docker/init.mjs"]
+    volumes:
+      - keys:/keys
+  db:
+    image: postgres:16-alpine
+    depends_on:
+      init:
+        condition: service_completed_successfully
+    environment:
+      POSTGRES_USER: zentask
+      POSTGRES_DB: zentask
+      POSTGRES_PASSWORD_FILE: /keys/database
+    volumes:
+      - data:/var/lib/postgresql/data
+      - keys:/keys:ro
+    command:
+      - sh
+      - -ec
+      - |
+        cp /keys/key.pem /tmp/db.pem
+        chmod 600 /tmp/db.pem
+        chown postgres /tmp/db.pem
+        exec docker-entrypoint.sh postgres -c ssl=on -c ssl_cert_file=/keys/cert.pem -c ssl_key_file=/tmp/db.pem
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "zentask"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    image: zentask-pc:local
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    environment:
+      RESEND_API_KEY: ${ZENTASK_EMAIL_KEY:-disabled}
+      EMAIL_FROM: ${ZENTASK_EMAIL_FROM:-teste@resend.dev}
+    volumes:
+      - keys:/keys:ro
+    ports:
+      - "127.0.0.1:31370:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/authentication').then(r=>process.exit(r.ok?0:1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+volumes:
+  data:
+  keys:
