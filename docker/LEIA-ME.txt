@@ -1,0 +1,30 @@
+ZenTask para Windows | Teste local
+
+1. Instale o Docker Desktop para Windows e abra o programa.
+   https://www.docker.com/products/docker-desktop/
+   Se ele pedir a ativação do WSL 2 ou reinicialização, siga as instruções.
+   Aguarde até o Docker indicar que o mecanismo Linux está em execução.
+
+2. Clique com o botão direito no ZIP e escolha Extrair Tudo.
+   Mantenha a pasta sistema junto aos dois atalhos.
+
+3. Dê dois cliques em Iniciar ZenTask. Na primeira vez, a instalação
+   baixa vários arquivos e pode levar alguns minutos. Mantenha a internet
+   conectada e aguarde até o navegador abrir.
+
+4. No primeiro acesso, preencha o nome da empresa, seu nome, e-mail e
+   senha. Clique em Criar conta. Você será o administrador. Guarde a senha
+   em local seguro. Nos próximos acessos use seu e-mail e senha.
+   Se você já usava uma versão anterior, entre com a conta existente.
+
+Para encerrar, dê dois cliques em Parar ZenTask. Para voltar, abra o
+Docker Desktop e use Iniciar ZenTask novamente. Fechar o navegador
+sozinho mantém o sistema em execução.
+
+O endereço http://127.0.0.1:31370 funciona somente neste computador.
+O envio de e-mails vem desativado. Use dados fictícios para avaliar.
+Os dados ficam nos volumes do Docker neste PC. Não apague os volumes
+nem restaure o Docker de fábrica. Copiar o ZIP não copia seus dados.
+
+Se o navegador não abrir, verifique se o Docker está aberto e se outro
+programa já usa a porta 31370. Consulte instalacao.log junto aos atalhos.
