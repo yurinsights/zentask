@@ -121,7 +121,9 @@ async function checkReportDates(page, visit) {
   const exportButton = page.getByRole("button", { name: "Exportar CSV" });
   const period = page.getByRole("combobox", { name: "Período" });
   async function verifyCsv(from, to) {
-    await page.getByText(`Período de ${from} até ${to}`).waitFor();
+    // During navigation Next can retain the previous report in a hidden tree.
+    await page.getByText(`Período de ${from} até ${to}`, { exact: true })
+      .filter({ visible: true }).waitFor();
     const [file] = await Promise.all([page.waitForEvent("download"), exportButton.click()]);
     assert.equal(file.suggestedFilename(), `relatorio-zentask-${from}_${to}.csv`);
     const csv = readFileSync(await file.path(), "utf8");
@@ -135,7 +137,7 @@ async function checkReportDates(page, visit) {
   await verifyCsv(day, day);
   await page.reload({ waitUntil: "domcontentloaded" });
   await verifyCsv(day, day);
-  await page.getByLabel("Data inicial").fill("2020-01-01");
+  await page.getByLabel("Data inicial").filter({ visible: true }).fill("2020-01-01");
   await page.getByText(/A data inicial deve ser/).waitFor();
   assert.ok(await exportButton.isDisabled());
   await period.click();
