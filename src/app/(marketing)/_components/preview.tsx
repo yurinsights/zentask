@@ -45,7 +45,7 @@ export function Preview({ view }: { view: keyof typeof previews }) {
         <div className="chrome">
           <span className="address">
             <Icon name="lock" />
-            zentask-azure.vercel.app
+            ZenTask · Painel de chamados
           </span>
           <button
             type="button"
