@@ -1,12 +1,16 @@
 # ZenTask em 15/12/2026 após M-07
 
-## Pausa solicitada na Fase 4
+## Fase 4 — Validação local em 15/12/2026
 
-Retomar por `pnpm run check` em uma cópia limpa com variáveis fictícias. A execução foi interrompida a pedido do usuário. As alterações das fases 2 a 4 estão locais na dev, sem commit ou push.
+A cópia limpa de `dc92235` passou em `pnpm install --frozen-lockfile --offline` e `pnpm run check` com Node 22.22.1, pnpm 12.18.0 e variáveis fictícias. O ESLint terminou sem avisos. Passaram a geração de tipos, o TypeScript, os 21 testes, a verificação do Drizzle e o build de 18 páginas.
 
-Foram removidos arquivos órfãos e dependências sem uso, preservando o mapeador de chamados. O aviso do TanStack recebeu uma exceção local documentada. Foram preparados o workflow de CI, o exemplo de ambiente, o seed transacional e os ensaios com PostgreSQL descartável. Os 21 testes passaram e a instalação temporária com lockfile congelado passou após ajustar o pnpm. Faltam confirmar lint completo, tipos, Drizzle, build, atualização desde 0004, seed repetido, concorrência e navegador no conjunto final. O workflow ainda não rodou no GitHub. Não executar migrações automáticas no banco configurado.
+No PostgreSQL 16 descartável com TLS, passaram a atualização da 0004 até a 0006, a preservação do chamado antigo, o seed repetido, dez criações simultâneas e o aceite único de convite. Uma segunda base recebeu as migrações desde o início. O Edge validou as seis contas das duas empresas, a paginação, a concorrência nas alterações, os relatórios e o CSV. A senha inválida e a indisponibilidade da tabela de chamados (`42P01`) foram simuladas. A recuperação funcionou.
 
-Pausa solicitada na branch `dev`. Este checkpoint substitui as orientações de retomada anteriores. O commit que contém este arquivo reúne A-11, M-01, M-02, M-03 e M-07. O commit anterior, `bfbea1d`, contém paginação e concorrência. Nenhum push foi solicitado.
+Após a execução completa, o teste de convites no PGlite passou novamente com casos adicionais da 0005. A migração cancela convites vencidos e duplicados, preserva os aceites e mantém um convite ativo por empresa para o mesmo endereço. O Windows emitiu mensagens de caminho não encontrado durante os testes com PGlite, sem falhas ou testes pulados.
+
+**Retomada.** Conferir o workflow em Linux com Chromium quando houver push ou PR autorizado. O banco configurado permaneceu intacto. Antes de qualquer migração nessa base, reconciliar a 0005 pendente, a 0006 aplicada manualmente e o histórico ausente do Drizzle em uma cópia. Ver [Banco configurado](#banco-configurado).
+
+## Histórico das fases anteriores
 
 ## M-04 e M-05
 
