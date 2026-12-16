@@ -4,6 +4,8 @@ import { Fallback } from "@/components/common/fallback";
 import { getServerUser } from "@/modules/auth/queries/get-server-user";
 import { homePath } from "@/modules/auth/rules/access";
 import { SignInForm } from "./_components/sign-in";
+import { SetupForm } from "./_components/setup";
+import { needsSetup } from "@/modules/auth/queries/needs-setup";
 
 export const metadata = { title: "Login" };
 
@@ -14,7 +16,7 @@ async function Login() {
     if (!path) notFound();
     redirect(path);
   }
-  return <SignInForm />;
+  return (await needsSetup()) ? <SetupForm /> : <SignInForm />;
 }
 
 export default function Authentication() {
