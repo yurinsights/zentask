@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { env } from "@/server/env";
 import { Fallback } from "@/components/common/fallback";
 import { getRolesAndJobRoles } from "@/modules/collaborators/queries/get-roles";
 import { getSectorOptions } from "@/modules/sectors/queries/get-sector-options";
@@ -43,6 +44,7 @@ async function CreateCollaboratorPageContent() {
         </Button>
       </header>
       <InviteCollaboratorForm
+        invitationsEnabled={env.RESEND_API_KEY !== "disabled"}
         roles={roles}
         jobRoles={jobRoles}
         sectors={sectors}
