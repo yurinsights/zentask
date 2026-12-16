@@ -18,14 +18,22 @@ test("convites únicos, reenvio e falhas de entrega em PostgreSQL descartável",
         INSERT INTO job_role (id, name, company_id) VALUES ('j','Job','a'), ('k','Job','b');
         INSERT INTO invite (id,email,company_id,role_id,job_role_id,token,expires_at,created_at)
         VALUES ('old',' X@test.com ','a','r','j','old',now()+interval '1 day',now()-interval '1 hour'),
-               ('new','x@test.com','a','r','j','new',now()+interval '1 day',now());
+               ('new','x@test.com','a','r','j','new',now()+interval '1 day',now()),
+               ('other','x@test.com','b','r','k','other',now()+interval '1 day',now()),
+               ('expired','expired@test.com','a','r','j','expired',now()-interval '1 day',now()-interval '3 days'),
+               ('accepted','x@test.com','a','r','j','accepted',now()-interval '1 day',now()-interval '3 days');
+        UPDATE invite SET accepted_at = now()-interval '2 days' WHERE id = 'accepted';
       `);
     }
     await client.exec(readFileSync("drizzle/" + file, "utf8"));
   }
   const rows = () => db.select().from(inviteTable);
   const active = async () => (await rows()).filter(row => !row.cancelledAt && !row.acceptedAt);
-  assert.deepEqual((await active()).map(row => row.id), ["new"]);
+  const migrated = await rows();
+  assert.equal(migrated.length, 5);
+  assert.deepEqual(migrated.filter(row => row.cancelledAt).map(row => row.id).sort(), ["expired", "old"]);
+  assert.ok(migrated.find(row => row.id === "accepted")?.acceptedAt);
+  assert.deepEqual((await active()).map(row => row.id).sort(), ["new", "other"]);
 
   const input = { name: "Test", email: "Me@test.com", roleId: "r", jobRoleId: "j" };
   let sends = 0;
