@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-export const repositoryUrl = "https://github.com/yurizzxz/zentask";
+export const repositoryUrl = "https://github.com/yurinsights/zentask";
 
 export function Logo() {
   return (

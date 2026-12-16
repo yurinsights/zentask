@@ -4,7 +4,7 @@ import { useState } from "react";
 import { Icon } from "./icons";
 import { repositoryUrl } from "./navigation";
 
-const setupCommands = `git clone --branch dev ${repositoryUrl}.git
+const setupCommands = `git clone ${repositoryUrl}.git
 cd zentask
 docker compose up -d --build --wait`;
 
@@ -98,7 +98,7 @@ export function OpenSourceSection() {
                   # 1. Abra o Docker e baixe o projeto
                 </span>
                 {"\n"}
-                <span className="t-prompt">$</span> git clone --branch dev{" "}
+                <span className="t-prompt">$</span> git clone{" "}
                 {repositoryUrl}.git{"\n"}
                 <span className="t-prompt">$</span> cd zentask{"\n\n"}
                 <span className="t-comment"># 2. Inicie o ZenTask</span>

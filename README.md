@@ -2,7 +2,9 @@
 
 O ZenTask é um sistema de chamados internos para equipes de TI, manutenção e suporte. Colaboradores abrem solicitações por setor e prioridade. A equipe de atendimento atribui responsáveis, acompanha o andamento e analisa os tempos de resolução. Cada empresa tem seu próprio espaço, identificado pelo slug na URL.
 
-**Quer experimentar no Windows?** Você precisa do Docker Desktop e do arquivo `ZenTask-Windows.zip`. Não é preciso instalar Node.js, configurar um banco ou usar o terminal se você recebeu esse pacote.
+**[Baixar ZenTask para Windows · v1.0.0-beta](https://github.com/yurinsights/zentask/releases/download/v1.0.0-beta/ZenTask-Windows.zip)** · [Notas da versão](https://github.com/yurinsights/zentask/releases/tag/v1.0.0-beta)
+
+Você só precisa do Docker Desktop e do ZIP acima. Os iniciadores cuidam da instalação do sistema e do banco de dados sem que você precise usar o terminal.
 
 [Instalar no Windows](#instalar-no-windows) · [Cadastrar a equipe](#cadastrar-a-equipe) · [Resolver problemas](#resolver-problemas) · [Desenvolver](#desenvolvimento-local) · [Licença](#licença)
 
@@ -11,7 +13,7 @@ O ZenTask é um sistema de chamados internos para equipes de TI, manutenção e 
 Esta edição funciona em **um computador**, no endereço [http://127.0.0.1:31370/authentication](http://127.0.0.1:31370/authentication). Cada conta tem seu próprio acesso no mesmo PC. Para usar o sistema em vários computadores, será necessário configurar uma implantação em rede com uma origem compartilhada.
 
 1. **Prepare o Docker.** Baixe o [Docker Desktop para Windows](https://www.docker.com/products/docker-desktop/), instale e abra o programa. Se ele pedir o WSL 2 ou uma reinicialização, siga as instruções na tela. Aguarde o Docker iniciar em modo de contêineres Linux.
-2. **Extraia o pacote.** Clique com o botão direito em `ZenTask-Windows.zip` e escolha **Extrair tudo**. Abra a pasta ZenTask. Mantenha os dois iniciadores junto à pasta `sistema`. O ZIP de código-fonte do GitHub é diferente. Se você baixou o código, veja [Executar pelo repositório](#executar-pelo-repositório).
+2. **[Baixe o ZIP para Windows](https://github.com/yurinsights/zentask/releases/download/v1.0.0-beta/ZenTask-Windows.zip) e extraia tudo.** Clique com o botão direito em `ZenTask-Windows.zip` e escolha **Extrair tudo**. Abra a pasta ZenTask. Mantenha os dois iniciadores junto à pasta `sistema`. Se baixou o código-fonte do GitHub, os iniciadores ficam ao lado de `compose.yaml`.
 3. **Dê dois cliques em Iniciar ZenTask.cmd.** O Windows pode ocultar a extensão `.cmd`. Na primeira vez, mantenha a internet conectada e aguarde o download e a compilação. O navegador abre quando a aplicação estiver pronta.
 4. **Crie sua conta imediatamente.** Use um PC de confiança. A primeira pessoa a preencher empresa, nome, e-mail e senha será a administradora. Use pelo menos oito caracteres e guarde a senha. Não há recuperação automática por e-mail nesta edição.
 5. **Confira o painel.** O cadastro cria o setor Suporte e o cargo Gestor. Nos próximos acessos, use o e-mail e a senha que você escolheu. Uma instalação com empresa cadastrada vai direto para o login.
@@ -71,7 +73,7 @@ Antes de atualizar, pare o ZenTask e faça uma cópia de segurança dos dois vol
 Com Git e Docker Compose instalados, abra um terminal e execute os comandos abaixo. Se o repositório já estiver aberto na pasta do projeto, basta o último comando.
 
 ```bash
-git clone --branch dev https://github.com/yurizzxz/zentask.git
+git clone https://github.com/yurinsights/zentask.git
 cd zentask
 docker compose up -d --build --wait
 ```
