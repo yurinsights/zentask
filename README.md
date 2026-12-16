@@ -2,54 +2,95 @@
 
 O ZenTask é um sistema de chamados internos para equipes de TI, manutenção e suporte. Colaboradores abrem solicitações por setor e prioridade. A equipe de atendimento atribui responsáveis, acompanha o andamento e analisa os tempos de resolução. Cada empresa tem seu próprio espaço, identificado pelo slug na URL.
 
-## Funcionalidades
+**Quer experimentar no Windows?** Você precisa do Docker Desktop e do arquivo `ZenTask-Windows.zip`. Não é preciso instalar Node.js, configurar um banco ou usar o terminal se você recebeu esse pacote.
 
-- **Chamados** com numeração por empresa, prioridades baixa, média e alta, atribuição a técnicos e acompanhamento em lista ou quadro Kanban. Os status são aberto, em andamento e concluído.
-- **Dashboard** com volume de chamados, tempo de resolução e carga por setor, com visão mensal ou anual.
-- **Relatórios** com desempenho por técnico, tempo de resolução e idade dos chamados pendentes. Há filtros por período, setor, prioridade e técnico, além de exportação do resumo em CSV.
-- **Gestão da empresa** com cadastro de setores e cargos, convites por e-mail e edição ou desativação de colaboradores. Papéis e permissões controlam o acesso aos recursos.
+[Instalar no Windows](#instalar-no-windows) · [Cadastrar a equipe](#cadastrar-a-equipe) · [Resolver problemas](#resolver-problemas) · [Desenvolver](#desenvolvimento-local) · [Licença](#licença)
+
+## Instalar no Windows
+
+Esta edição funciona em **um computador**, no endereço [http://127.0.0.1:31370/authentication](http://127.0.0.1:31370/authentication). Cada conta tem seu próprio acesso no mesmo PC. Para usar o sistema em vários computadores, será necessário configurar uma implantação em rede com uma origem compartilhada.
+
+1. **Prepare o Docker.** Baixe o [Docker Desktop para Windows](https://www.docker.com/products/docker-desktop/), instale e abra o programa. Se ele pedir o WSL 2 ou uma reinicialização, siga as instruções na tela. Aguarde o Docker iniciar em modo de contêineres Linux.
+2. **Extraia o pacote.** Clique com o botão direito em `ZenTask-Windows.zip` e escolha **Extrair tudo**. Abra a pasta ZenTask. Mantenha os dois iniciadores junto à pasta `sistema`. O ZIP de código-fonte do GitHub é diferente. Se você baixou o código, veja [Executar pelo repositório](#executar-pelo-repositório).
+3. **Dê dois cliques em Iniciar ZenTask.cmd.** O Windows pode ocultar a extensão `.cmd`. Na primeira vez, mantenha a internet conectada e aguarde o download e a compilação. O navegador abre quando a aplicação estiver pronta.
+4. **Crie sua conta imediatamente.** Use um PC de confiança. A primeira pessoa a preencher empresa, nome, e-mail e senha será a administradora. Use pelo menos oito caracteres e guarde a senha. Não há recuperação automática por e-mail nesta edição.
+5. **Confira o painel.** O cadastro cria o setor Suporte e o cargo Gestor. Nos próximos acessos, use o e-mail e a senha que você escolheu. Uma instalação com empresa cadastrada vai direto para o login.
+
+### Abrir e fechar no dia a dia
+
+- **Abrir** — inicie o Docker Desktop e dê dois cliques em **Iniciar ZenTask**.
+- **Trocar de pessoa** — no menu da conta, escolha **Sair da conta** antes de entregar o PC a outro colaborador.
+- **Encerrar** — dê dois cliques em **Parar ZenTask**. Fechar apenas o navegador mantém o servidor ligado.
+
+## Cadastrar a equipe
+
+1. Entre como administrador. Em **Gestão**, cadastre os setores e os cargos da empresa.
+2. Abra **Colaboradores → Adicionar colaborador**. Informe nome e e-mail. Selecione o cargo, a função e, se desejar, o setor.
+3. Escolha uma senha provisória exclusiva com pelo menos oito caracteres. Clique em **Cadastrar colaborador** e entregue a senha em particular.
+4. Peça à pessoa que entre com o e-mail e a senha provisória. Ela precisa definir uma senha diferente antes de acessar o sistema.
+
+| Função | Para quem serve |
+| --- | --- |
+| `admin` | Administra a equipe, os setores e os cargos, além de acompanhar os chamados. |
+| `technician` | Atende e distribui chamados. |
+| `user` | Abre e acompanha os próprios chamados. |
+
+O cargo descreve o trabalho da pessoa. A função define o acesso ao sistema. Para testar o fluxo, crie um usuário e um técnico. Entre como usuário, abra um chamado e depois entre como técnico para atribuir e acompanhar o atendimento pelo Kanban.
+
+### Convites opcionais
+
+O cadastro direto funciona sem serviço de e-mail. A opção de convite só aparece com o envio habilitado. O link de uma instalação local abre apenas no próprio computador.
+
+Para habilitar o Resend no Docker, crie um arquivo `.env` ao lado de `compose.yaml` na pasta `sistema`. Substitua os exemplos por uma chave válida e um remetente autorizado. Pare e inicie o ZenTask novamente. Guarde esse arquivo em segredo e não o inclua em pacotes para distribuição.
+
+```dotenv
+ZENTASK_EMAIL_KEY=chave_do_resend
+ZENTASK_EMAIL_FROM=convites@seudominio.com
+```
+
+Para desativar os envios, remova essas duas linhas e reinicie pelo iniciador. O cadastro direto permanece disponível.
+
+## Dados e atualizações
+
+O Docker mantém o PostgreSQL e os segredos nos volumes `zentask-local_data` e `zentask-local_keys`. Parar a aplicação preserva os dois volumes. **O ZIP não é um backup.** Não exclua esses volumes, não restaure o Docker de fábrica e não use `docker compose down -v` se deseja manter os dados.
+
+Antes de atualizar, pare o ZenTask e faça uma cópia de segurança dos dois volumes. Extraia a nova versão em outra pasta no mesmo PC e use **Iniciar ZenTask**. O iniciador aplica as migrações no banco local e reutiliza as contas. Se configurou envio de e-mail, transfira o arquivo de configuração separadamente.
+
+## Resolver problemas
+
+| O que aconteceu | O que fazer |
+| --- | --- |
+| O instalador não encontra o Docker | Abra o Docker Desktop, aguarde a inicialização e tente novamente. Após instalar, talvez seja preciso reiniciar o Windows. |
+| A janela diz que a instalação falhou | Verifique internet, espaço livre e se outro programa está usando a porta 31370. Consulte `instalacao.log` ao lado do iniciador. |
+| O navegador não abriu | Abra [o login local](http://127.0.0.1:31370/authentication) no computador em que o Docker está rodando. |
+| Apareceu Entrar em vez de Criar conta | A instalação já tem uma empresa. Use a conta existente. Não apague os volumes para recuperar o acesso. |
+| O convite não aparece | O envio de e-mails está desligado. Use o cadastro com senha provisória ou configure o Resend. |
+
+## Executar pelo repositório
+
+Com Git e Docker Compose instalados, abra um terminal e execute os comandos abaixo. Se o repositório já estiver aberto na pasta do projeto, basta o último comando.
+
+```bash
+git clone --branch dev https://github.com/yurizzxz/zentask.git
+cd zentask
+docker compose up -d --build --wait
+```
+
+Abra [o primeiro acesso](http://127.0.0.1:31370/authentication). Para parar, execute `docker compose stop`. O Compose usa seu próprio banco PostgreSQL com TLS e gera os segredos localmente.
+
+Para preparar o ZIP de distribuição no Windows, use `powershell -File scripts/package-windows.ps1` na raiz do repositório. O resultado fica em `build/ZenTask-Windows.zip`. O script inclui o código rastreado pelo Git, os iniciadores, o guia e a licença. Não inclui o banco nem o arquivo `.env`.
 
 ## Desenvolvimento local
 
-Você precisa de **Node.js 22**, **pnpm** e um **PostgreSQL de desenvolvimento com TLS**.
+Use Node.js 22, pnpm 12.18.0 e PostgreSQL com TLS. Em um clone do repositório:
 
-```bash
-git clone --branch dev https://github.com/yurinsights/zentask.git
-cd zentask
-pnpm install --frozen-lockfile
-```
+1. Execute `pnpm install --frozen-lockfile`.
+2. Copie [`.env.example`](.env.example) para `.env`. Aponte `DATABASE_URL` para um banco de desenvolvimento vazio. Se necessário, informe o certificado PEM em `DATABASE_CA_CERT`.
+3. Gere um segredo com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"` e salve em `BETTER_AUTH_SECRET`. Mantenha `BETTER_AUTH_URL` e `NEXT_PUBLIC_APP_URL` em `http://localhost:3000`.
+4. Execute `pnpm exec drizzle-kit migrate` apenas na base de desenvolvimento preparada para isso. Em bases legadas, confira o histórico das migrações antes de prosseguir.
+5. Com `ZENTASK_LOCAL_SETUP=1`, execute `pnpm dev --hostname 127.0.0.1` e acesse [o cadastro local](http://localhost:3000/authentication). Após criar a conta, desative a opção com `ZENTASK_LOCAL_SETUP=0` e reinicie. Não exponha o cadastro inicial em uma origem pública.
 
-Copie [`.env.example`](.env.example) para `.env` na raiz. Use a URL e as credenciais do seu banco de desenvolvimento e gere um valor exclusivo para `BETTER_AUTH_SECRET` com `node -e "console.log(require('node:crypto').randomBytes(32).toString('base64'))"`.
-
-```dotenv
-DATABASE_URL=postgresql://usuario:senha@host:5432/zentask?sslmode=require
-DB_POOL_MAX=10
-DB_PREPARE=true
-BETTER_AUTH_URL=http://localhost:3000
-BETTER_AUTH_SECRET=seu_segredo_gerado
-NEXT_PUBLIC_APP_URL=http://localhost:3000
-RESEND_API_KEY=sua_chave_resend
-SEED_ADMIN_PASSWORD=sua_senha_de_desenvolvimento
-```
-
-`BETTER_AUTH_URL` define a origem da autenticação. `NEXT_PUBLIC_APP_URL` é a origem usada nos links de convite e na lista de origens confiáveis. Se o certificado do PostgreSQL exigir uma autoridade certificadora própria, defina `DATABASE_CA_CERT` com o conteúdo PEM da CA. `RESEND_API_KEY` configura o cliente de e-mail. Para enviar convites externos, defina `EMAIL_FROM` com um remetente de domínio verificado. O padrão de desenvolvimento é `teste@resend.dev`.
-
-### Banco e primeiro acesso
-
-`DB_POOL_MAX` limita as conexões por instância da aplicação. O padrão é 10. Ajuste o valor considerando quantas instâncias compartilham o banco. Use `DB_PREPARE=false` se o pool de transações não aceitar prepared statements. Por padrão, eles ficam ativos.
-
-Com o Docker em execução, `node --import tsx scripts/measure-reports.mjs` mede o relatório em um PostgreSQL 16 descartável com 20 mil chamados sintéticos. O script compara consultas com e sem reaproveitamento das opções de filtro. Mede o tempo até o envio ao driver e o tempo total em milissegundos, sem incluir a renderização do Next.js.
-
-Em um banco de desenvolvimento vazio, aplique as migrações e execute o seed uma vez. `SEED_ADMIN_PASSWORD` precisa ter pelo menos oito caracteres.
-
-```bash
-pnpm exec drizzle-kit migrate
-pnpm db:seed
-```
-
-O seed cria a empresa `acme` e a conta `admin@acme.com` em uma transação. O administrador inicial já possui uma credencial compatível com o Better Auth e permissão para visualizar o Kanban. Repetir o seed preserva a senha e os dados existentes. Se a empresa já existir sem a conta inicial, o comando interrompe a operação.
-
-Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. Entre com `admin@acme.com` e o valor de `SEED_ADMIN_PASSWORD` para acessar `/acme/dashboard`.
+Fora do Docker, o envio opcional usa `RESEND_API_KEY` e `EMAIL_FROM`. Deixe a chave vazia para desativá-lo. O pool usa até dez conexões por padrão. Ajuste `DB_POOL_MAX` conforme o banco e use `DB_PREPARE=false` para pools incompatíveis com prepared statements.
 
 ### Comandos
 
@@ -59,7 +100,7 @@ Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. E
 | `pnpm test` | Executa os testes de regras, formulários, convites e relatórios em Node e PGlite. |
 | `pnpm lint` | Executa o ESLint e rejeita avisos. |
 | `pnpm typecheck` | Gera os tipos das rotas e executa o TypeScript. |
-| `pnpm test:browser` | Testa migrações, seed, concorrência e navegação após o build. |
+| `pnpm test:browser` | Testa migrações, primeiro acesso, concorrência e navegação após o build. |
 | `pnpm run check` | Executa a sequência local de validação, incluindo Drizzle e navegador. |
 | `pnpm build` | Gera o build de produção. |
 | `pnpm start` | Inicia o servidor com o build de produção. |
@@ -68,7 +109,7 @@ Execute `pnpm dev` e abra a rota `/authentication` em `http://localhost:3000`. E
 
 O [workflow de CI](.github/workflows/ci.yml) roda em pushes e pull requests. Para reproduzir a sequência localmente, use Node 22, pnpm 12.18.0, Docker com contêineres Linux e OpenSSL 3. No Windows, o teste usa o Edge e o OpenSSL do Git. Configure `OPENSSL_BIN` para outro caminho. No Linux, instale o navegador com `pnpm exec playwright-core install --with-deps chromium`. Execute `pnpm run check` com a porta 34987 disponível.
 
-O teste inicia um PostgreSQL 16 temporário com TLS. Uma base verifica a atualização desde a 0004, o seed repetido, dez criações simultâneas de chamados e o aceite único de um convite com e-mail simulado. Outra recebe as migrações desde o início e dados fictícios para testar os três perfis. A recuperação de falhas simula uma tabela indisponível nessa segunda base. O teste descarta o contêiner ao terminar. O CI usa configurações fictícias e não executa migrações no banco da aplicação.
+O teste inicia um PostgreSQL 16 temporário com TLS. Uma base verifica a atualização desde a 0004, o bloqueio de um segundo administrador inicial, dez criações simultâneas de chamados e o aceite único de um convite com e-mail simulado. Outra recebe as migrações desde o início e dados fictícios para testar os três perfis. A recuperação de falhas simula uma tabela indisponível nessa segunda base. O teste descarta o contêiner ao terminar. O CI usa configurações fictícias e não executa migrações no banco da aplicação.
 
 ## Arquitetura
 
@@ -84,7 +125,7 @@ As páginas privadas ficam sob `/{companySlug}`. No servidor, o layout confere o
 | [src/modules/](src/modules/) | Autenticação, chamados, colaboradores, setores, cargos, dashboard e relatórios. |
 | [src/server/](src/server/) | Clientes de Server Actions, escopo de empresa, cache, ambiente e erros. |
 | [src/lib/](src/lib/) | Integrações com Better Auth e Resend e utilitários comuns. |
-| [src/db/](src/db/) e [drizzle/](drizzle/) | Esquema, relações, seed e migrações SQL. |
+| [src/db/](src/db/) e [drizzle/](drizzle/) | Esquema, relações, cadastro inicial e migrações SQL. |
 | [src/components/](src/components/) | Interface compartilhada entre módulos. |
 
 ### Organização de um módulo
@@ -100,4 +141,6 @@ Cada módulo cria apenas as pastas de que precisa. Em [chamados](src/modules/tic
 | [components/](src/modules/tickets/components/) | Interface reutilizável do módulo. |
 | [types/](src/modules/tickets/types/), [mappers/](src/modules/tickets/mappers/) e [constants/](src/modules/tickets/constants/) | Tipos, conversões de dados e constantes do módulo. |
 
-O seed de desenvolvimento cria os papéis de administrador, técnico e usuário comum. Apenas o administrador recebe uma conta inicial. Para testar os outros perfis pela interface, envie convites pela gestão de colaboradores.
+## Licença
+
+O ZenTask é distribuído sob a [licença MIT](LICENSE). As dependências e os recursos de terceiros mantêm suas próprias licenças.

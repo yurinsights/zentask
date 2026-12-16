@@ -17,6 +17,12 @@ ZenTask para Windows | Teste local
    em local seguro. Nos próximos acessos use seu e-mail e senha.
    Se você já usava uma versão anterior, entre com a conta existente.
 
+5. Para cadastrar a equipe, abra Gestão > Colaboradores e clique em
+   Adicionar colaborador. Escolha a função e o cargo. Defina uma senha
+   provisória e entregue-a em particular. A pessoa precisa trocá-la ao
+   entrar pela primeira vez. Cada pessoa deve sair da conta antes de
+   passar o computador para a próxima.
+
 Para encerrar, dê dois cliques em Parar ZenTask. Para voltar, abra o
 Docker Desktop e use Iniciar ZenTask novamente. Fechar o navegador
 sozinho mantém o sistema em execução.
